@@ -7,7 +7,10 @@ PanelWindow {
     WlrLayershell.namespace: "dock"
     anchors { left: true; right: true; bottom: true }
     implicitHeight: bg.height + 260
-    exclusiveZone: Store.data.dockHide === "never" ? bg.height + 24 : 0
+    // Começa sem reservar espaço: o Quickshell perde a mudança feita enquanto a janela ainda está nascendo, e valeria o tamanho errado.
+    property bool settled: false
+    Timer { running: dock.width > 0 && !dock.settled; interval: 150; onTriggered: dock.settled = true }
+    exclusiveZone: settled && Store.data.dockHide === "never" ? bg.height + 24 : 0
     color: "transparent"
     mask: Region { Region { item: dock.away ? strip : bg } Region { item: pv.visible ? pv : null } }
     Loader { Component.onCompleted: setSource("BlurOn.qml", { win: dock, a: bg, b: pv }) }

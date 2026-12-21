@@ -62,7 +62,7 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 - [x] Arrastar um ícone muda a ordem, os outros abrem espaço, e a ordem continua depois de reiniciar
 - [x] Clique curto continua abrindo o app; Esc cancela o arraste
 - [ ] Três modos: sempre visível, some com janela maximizada, ou só com o mouse embaixo
-- [ ] Escondida, a janela maximizada usa a tela até embaixo; quando a dock volta, passa por cima sem redimensionar nada
+- [x] Escondida, a janela maximizada usa a tela até embaixo; quando a dock volta, passa por cima sem redimensionar nada
 - [ ] Encostar na borda abre rápido, passar perto não; miniatura, menu ou arraste aberto não deixam ela fugir
 - [x] Muitas janelas abertas não estouram a tela
 - [x] Botão direito na miniatura ou no ícone também leva a janela para outra área; soltar um arquivo na Lixeira da dock apaga

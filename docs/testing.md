@@ -54,6 +54,7 @@ Testes com mouse e teclado de verdade. Fecham apps e mudam ajustes, então rode 
     scripts/test-settings.py ftest     # janela de Configurações
     scripts/test-config.py ftest       # resolução, papel de parede, atalhos, busca e áreas
     scripts/test-dock.py ftest         # arrastar, menu, nomes e muitas janelas
+    scripts/test-max.py ftest          # até onde vai a janela maximizada com cada opção da dock
     scripts/test-tab.py ftest          # Alt + Tab
     scripts/test-search.py ftest       # busca rápida
     scripts/test-shot.py ftest         # print de tela

@@ -10,7 +10,7 @@ pkg_check_modules(WAYLAND REQUIRED IMPORTED_TARGET wayland-client)
 qt_policy(SET QTP0001 NEW)
 
 set(protocols)
-foreach(p plasma-window-management org-kde-plasma-virtual-desktop zkde-screencast-unstable-v1 kde-output-device-v2 kde-output-management-v2)
+foreach(p plasma-window-management org-kde-plasma-virtual-desktop zkde-screencast-unstable-v1 kde-output-device-v2 kde-output-management-v2 dpms ext-idle-notify-v1)
   set(xml ${CMAKE_SOURCE_DIR}/protocols/${p}.xml)
   add_custom_command(OUTPUT ${p}.h COMMAND wayland-scanner client-header ${xml} ${p}.h DEPENDS ${xml})
   add_custom_command(OUTPUT ${p}.c COMMAND wayland-scanner private-code ${xml} ${p}.c DEPENDS ${xml})
@@ -22,7 +22,7 @@ set_target_properties(protocols PROPERTIES POSITION_INDEPENDENT_CODE ON AUTOMOC 
 target_link_libraries(protocols PUBLIC PkgConfig::WAYLAND)
 
 qt_add_qml_module(duck URI Duck VERSION 1.0 PLUGIN_TARGET duck NO_GENERATE_PLUGIN_SOURCE NO_PLUGIN_OPTIONAL CLASS_NAME DuckPlugin
-  OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/Duck SOURCES plugin.cpp kwin.h kwin.cpp windows.h windows.cpp stream.h stream.cpp share.h share.cpp shot.h shot.cpp keys.h keys.cpp displays.h displays.cpp files.h files.cpp keyboards.h keyboards.cpp)
+  OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/Duck SOURCES plugin.cpp kwin.h kwin.cpp windows.h windows.cpp stream.h stream.cpp share.h share.cpp shot.h shot.cpp keys.h keys.cpp displays.h displays.cpp files.h files.cpp keyboards.h keyboards.cpp power.h power.cpp idle.h idle.cpp)
 target_include_directories(duck PRIVATE ${CMAKE_BINARY_DIR} ${CMAKE_SOURCE_DIR})
 target_link_libraries(duck PRIVATE Qt6::Core Qt6::Gui Qt6::GuiPrivate Qt6::DBus Qt6::Qml Qt6::Quick protocols)
 target_link_options(duck PRIVATE -s -Wl,--as-needed -Wl,-z,defs)

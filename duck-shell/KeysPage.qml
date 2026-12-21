@@ -11,7 +11,7 @@ ColumnLayout {
     property var clash: null        // { name, key, text }
     readonly property string mine: "duck-shell"
     readonly property var groups: [
-        ["Duck Shell", Object.keys(Actions.all).filter(id => !["showDesk", "lock"].includes(id)).map(id => [mine, id, Actions.all[id][0]])],
+        ["Duck Shell", Object.keys(Actions.all).filter(id => !["showDesk", "lock", "powerKey"].includes(id)).map(id => [mine, id, Actions.all[id][0]])],
         ["Janelas", [["kwin", "Walk Through Windows", "Trocar de janela"], ["kwin", "Walk Through Windows of Current Application", "Trocar entre janelas do mesmo app"], ["kwin", "Window Close", "Fechar a janela"], ["kwin", "Window Minimize", "Minimizar"], ["kwin", "Window Maximize", "Maximizar"], ["kwin", "Window Fullscreen", "Tela cheia"], ["kwin", "Window Quick Tile Left", "Encaixar na metade esquerda"], ["kwin", "Window Quick Tile Right", "Encaixar na metade direita"], ["kwin", "Show Desktop", "Mostrar a área de trabalho"]]],
         ["Áreas de trabalho", [["kwin", "Switch One Desktop to the Left", "Ir para a área da esquerda"], ["kwin", "Switch One Desktop to the Right", "Ir para a área da direita"], ...[1, 2, 3, 4].map(n => ["kwin", "Switch to Desktop " + n, "Ir para a área " + n]), ["kwin", "Window One Desktop to the Left", "Levar a janela para a esquerda"], ["kwin", "Window One Desktop to the Right", "Levar a janela para a direita"]]],
         ["Sistema", [["ksmserver", "Lock Session", "Bloquear a tela"], ["KDE Keyboard Layout Switcher", "Switch to Next Keyboard Layout", "Trocar o teclado"]]],

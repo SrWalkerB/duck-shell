@@ -1,4 +1,5 @@
 #include "share.h"
+#include "power.h"
 #include <QDBusArgument>
 #include <QDBusMetaType>
 #include <QDebug>
@@ -27,7 +28,8 @@ QString Share::introspect(const QString &path) const {
 <method name="CreateSession"><arg type="o" direction="in"/><arg type="o" direction="in"/><arg type="s" direction="in"/><arg type="a{sv}" direction="in"/><arg type="u" direction="out"/><arg type="a{sv}" direction="out"/></method>
 <method name="SelectSources"><arg type="o" direction="in"/><arg type="o" direction="in"/><arg type="s" direction="in"/><arg type="a{sv}" direction="in"/><arg type="u" direction="out"/><arg type="a{sv}" direction="out"/></method>
 <method name="Start"><arg type="o" direction="in"/><arg type="o" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="a{sv}" direction="in"/><arg type="u" direction="out"/><arg type="a{sv}" direction="out"/></method>
-<property name="AvailableSourceTypes" type="u" access="read"/><property name="AvailableCursorModes" type="u" access="read"/><property name="version" type="u" access="read"/></interface>)"_s;
+<property name="AvailableSourceTypes" type="u" access="read"/><property name="AvailableCursorModes" type="u" access="read"/><property name="version" type="u" access="read"/></interface>
+<interface name="org.freedesktop.impl.portal.Inhibit"><method name="Inhibit"><arg type="o" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="u" direction="in"/><arg type="a{sv}" direction="in"/></method></interface>)"_s;
 }
 static QString text(const QDBusMessage &m, int i) { const auto v = m.arguments().value(i); return v.canConvert<QDBusObjectPath>() ? v.value<QDBusObjectPath>().path() : v.toString(); }
 
@@ -43,7 +45,13 @@ bool Share::handleMessage(const QDBusMessage &m, const QDBusConnection &bus) {
         if (!waiting.isEmpty() && text(waiting.first(), 1) == m.path()) finish(2);
         end(m.path(), false); return bus.send(m.createReply());
     }
+    if (iface == u"org.freedesktop.impl.portal.Inhibit") { // o app pede para o computador não dormir; vale até o Close
+        if (what != u"Inhibit") return false;
+        Power::one()->hold(text(m, 0), text(m, 1), qdbus_cast<QVariantMap>(m.arguments().value(4)).value(u"reason"_s).toString(), m.arguments().value(3).toUInt());
+        return bus.send(m.createReply());
+    }
     if (what == u"Close" && iface == u"org.freedesktop.impl.portal.Request") { // o app desistiu antes da escolha
+        if (Power::one()->release(m.path())) return bus.send(m.createReply());
         for (int i = 0; i < waiting.size(); i++) if (text(waiting[i], 0) == m.path()) { if (i == 0) cancel(); else waiting.removeAt(i); break; }
         return bus.send(m.createReply());
     }

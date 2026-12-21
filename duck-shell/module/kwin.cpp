@@ -1,4 +1,6 @@
 #include "kwin.h"
+#include "dpms.h"
+#include "ext-idle-notify-v1.h"
 #include "kde-output-device-v2.h"
 #include "kde-output-management-v2.h"
 #include "org-kde-plasma-virtual-desktop.h"
@@ -21,6 +23,8 @@ static void global(void *data, wl_registry *r, uint32_t name, const char *iface,
     take(k->windows, org_kde_plasma_window_management_interface, 16);
     take(k->desktops, org_kde_plasma_virtual_desktop_management_interface, 3);
     take(k->cast, zkde_screencast_unstable_v1_interface, 5); // a 6 troca o número do vídeo por outro que o portal não usa
+    take(k->idle, ext_idle_notifier_v1_interface, 1);
+    take(k->dpms, org_kde_kwin_dpms_manager_interface, 1);
     take(k->outputs, kde_output_management_v2_interface, 12);
     if (!strcmp(iface, kde_output_device_registry_v2_interface.name) && version >= 21) k->displaysName = name;
 }
@@ -40,7 +44,7 @@ KWin &KWin::get() {
         static const wl_registry_listener l{global, gone};
         wl_registry_add_listener(reg, &l, &k);
         wl_display_roundtrip_queue(app->display(), queue);
-        for (void *p : {(void *)k.windows, (void *)k.desktops, (void *)k.cast, (void *)k.outputs}) if (p) wl_proxy_set_queue(static_cast<wl_proxy *>(p), nullptr);
+        for (void *p : {(void *)k.windows, (void *)k.desktops, (void *)k.cast, (void *)k.outputs, (void *)k.dpms, (void *)k.idle}) if (p) wl_proxy_set_queue(static_cast<wl_proxy *>(p), nullptr);
         wl_registry_destroy(reg);
         wl_event_queue_destroy(queue);
         if (!k.windows || !k.desktops || !k.cast) qWarning("Duck: o KWin não liberou a lista de janelas ou as miniaturas");

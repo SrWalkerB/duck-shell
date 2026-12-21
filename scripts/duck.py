@@ -22,7 +22,7 @@ def until(f, want=True, wait=4):
 def choose(text): # item do menu aberto, pelo teclado
     m = probe()["can"]; do(*["key", "down"] * (m.index(text) + 1), "key", "ret", "sleep", .5)
 def fresh(): # escolhas de fábrica, sem apps abertos e com a área de trabalho vazia
-    sh("loginctl unlock-sessions; pkill -x foot; pkill nautilus; pkill -f [g]nome-calculator; pkill -f [g]nome-text-editor; rm -rf ~/.config/duck-shell/settings.json ~/.config/duck-shell/desktop.json ~/Desktop/*; rm -rf ~/.local/share/Trash/files/* ~/.local/share/Trash/info/*; systemctl --user reset-failed duck-shell; systemctl --user restart duck-shell; sleep 2.5")
+    sh("sudo -n loginctl unlock-sessions; pkill -x foot; pkill nautilus; pkill -f [g]nome-calculator; pkill -f [g]nome-text-editor; rm -rf ~/.config/duck-shell/settings.json ~/.config/duck-shell/desktop.json ~/Desktop/*; rm -rf ~/.local/share/Trash/files/* ~/.local/share/Trash/info/*; systemctl --user reset-failed duck-shell; systemctl --user restart duck-shell; sleep 2.5")
     do("move", 1000, 700)
 def end():
     log = [l[-200:] for l in duck("log").splitlines() if "ERROR" in l or "TypeError" in l or "ReferenceError" in l or "Unable to assign" in l]

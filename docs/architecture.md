@@ -22,6 +22,8 @@ Testado no KWin 6.8.4 com o nosso shell, sem Plasma: listar janelas, saber quand
 | Peça do módulo | O que faz |
 |---|---|
 | `WindowList` | janelas abertas, focar, minimizar, fechar, trocar de área, mostrar a área de trabalho |
+| `IdleTimer`, `Power` | há quanto tempo ninguém mexe, apagar as telas e quem pediu para ficar acordado |
+| `Keyboards` | teclados que o sistema conhece, com nome em português |
 | `Stream` | imagem ao vivo de uma janela, só enquanto está na tela |
 | `Share` | responde quando um navegador ou app de reunião pede a tela |
 | `Shot` | print de tela, pedido direto ao KWin; salva, copia e avisa |
@@ -93,7 +95,7 @@ Estado: **ok** = funcionou em teste; **pronto** = a peça existe, falta ligar; *
 | Miniaturas ao passar o mouse na dock | módulo `org.kde.pipewire` | ok nas duas VMs |
 | Botão de mostrar a área de trabalho | nosso módulo | ok nas duas VMs |
 | Janela de arquivos | app que já vem no Fedora (Arquivos) | não é do shell |
-| Apagar a tela e suspender sozinho | nosso shell + systemd | criar |
+| Apagar a tela e suspender sozinho | nosso shell conta com o KWin (`IdleTimer`) e apaga por ele (`Power`); o systemd suspende | ok |
 | Abrir apps junto com o sistema | systemd | criar |
 | Ordem dos ícones da dock | nosso shell | ok nas duas VMs |
 | Desinstalar app | Flatpak, dnf no Fedora, pacman no Arch; nosso shell mostra o botão | investigar: são dois caminhos diferentes |

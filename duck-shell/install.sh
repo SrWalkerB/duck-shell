@@ -31,8 +31,7 @@ if [[ -z $(kreadconfig6 --file kxkbrc --group Layout --key LayoutList) ]]; then
   [[ -z $l || $l == *unset* ]] || { kwriteconfig6 --file kxkbrc --group Layout --key Use true; kwriteconfig6 --file kxkbrc --group Layout --key LayoutList "$l"; kwriteconfig6 --file kxkbrc --group Layout --key VariantList "$v"; }
 fi
 sh "$src/look.sh" "$(grep -q '"dark": true' "$conf/duck-shell/settings.json" 2>/dev/null && echo dark || echo light)" "$(sed -n 's/.*"accent": "\(#[0-9a-fA-F]*\)".*/\1/p' "$conf/duck-shell/settings.json" 2>/dev/null)"
-if [[ -e /etc/pam.d/kde || -e /usr/lib/pam.d/kde ]]; then kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock --delete; kwriteconfig6 --file kscreenlockerrc --group Daemon --key LockOnResume --delete
-else kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock false; kwriteconfig6 --file kscreenlockerrc --group Daemon --key LockOnResume false; echo "Bloqueio desligado: falta rodar install-system.sh" >&2; fi # senão nenhuma senha destravaria
+sh "$src/lock-rule.sh" "$(grep -q '"askPassword": false' "$conf/duck-shell/settings.json" 2>/dev/null && echo false || echo true)"
 # Sobras de versões antigas, de quando peças do KDE faziam parte.
 rm -rf "$data/duck-shell-modules" "$conf/xdg-desktop-portal/kde-portals.conf" "$conf/systemd/user/plasma-xdg-desktop-portal-kde.service.d"
 systemctl --user daemon-reload; timeout 10 kbuildsycoca6 >/dev/null 2>&1 || true

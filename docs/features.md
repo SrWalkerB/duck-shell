@@ -39,15 +39,16 @@ O que o shell faz, em que pé está e quando conta como pronto. Por que e com o 
 | F16 | [Bloqueio e desligar](#f16-bloqueio-e-desligar) | pronto | ver | fazendo | fazendo | 1 |
 | F17 | [Configurações](#f17-configurações) | pronto | ver | fazendo | fazendo | 1 |
 | F18 | [Boas-vindas](#f18-boas-vindas) | pronto | ver | não | não | 2 |
-| F19 | [Animações](#f19-animações) | pronto | sim | pronto | testar | 1 |
+| F19 | [Animações](#f19-animações) | pronto | sim | pronto | pronto | 1 |
 | F20 | [Pendrive e discos](#f20-pendrive-e-discos) | parte | ver | não | não | 1 |
 | F21 | [Histórico do que foi copiado](#f21-histórico-do-que-foi-copiado) | não | ver | testar | testar | 2 |
 | F22 | [Compartilhar tela](#f22-compartilhar-tela) | não | ver | fazendo | fazendo | 1 |
 | F23 | [Tela de login](#f23-tela-de-login) | não | ver | não | não | 3 |
 | F24 | [Desinstalar apps](#f24-desinstalar-apps) | pronto | ver | testar | testar | 2 |
 | F25 | [Terminal](#f25-terminal) | não | ver | pronto | pronto | 1 |
+| F26 | [Energia](#f26-energia) | não | ver | fazendo | fazendo | 1 |
 
-**Falta no mock:** levar uma janela para outra área (F06), aviso e atalho ao conectar um pendrive (F20), e F21, F22 e F23 inteiras.
+**Falta no mock:** levar uma janela para outra área (F06), aviso e atalho ao conectar um pendrive (F20), e F21, F22, F23, F25 e F26 inteiras.
 
 ## Pronto quando
 
@@ -223,3 +224,12 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 - [x] Programas de texto, como o htop, abrem dentro dele
 - [x] No primeiro uso a dock copia os favoritos do GNOME
 - [x] Sem nenhum terminal, pergunta antes de instalar
+
+### F26 Energia
+- [x] Sem ninguém mexer, a tela escurece por 5 segundos e apaga; mexer cancela ou acende. De fábrica, 5 minutos
+- [x] Pede a senha na volta, quando a tela apaga e quando o computador suspende; dá para desligar
+- [x] Suspender sozinho; de fábrica, nunca, porque downloads e máquinas virtuais param
+- [x] Vídeo, chamada ou download seguram a tela ou a suspensão, e a página Energia mostra quem está segurando
+- [x] Botão de ligar do computador: perguntar (de fábrica), suspender, desligar ou nada
+- [ ] Testar com um navegador e um vídeo de verdade
+- [ ] Testar suspender e voltar no PC. Nas VMs suspende e acorda, mas a placa de vídeo virtual não volta e a tela trava

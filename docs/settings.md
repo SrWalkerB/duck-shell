@@ -9,7 +9,7 @@ Comparação feita em 2026-12-21 com o GNOME 51.2 instalado no PC (24 seções) 
 - **3**: raro. No começo usamos uma ferramenta que já existe.
 - **não**: não serve para este PC, ou não faz sentido no nosso shell.
 
-**Quem aplica** é a peça que faz a mudança acontecer. O nosso shell mostra o controle. No Duck Shell só entra na janela o que já funciona: rede, Bluetooth, resolução, Hz, tamanho de tudo, luz noturna, volume e saídas, tema, papel de parede, cor de destaque, animações, estilo, tamanho e esconder da dock, ícones da área de trabalho, quantas áreas, não perturbe, teclados (adicionar, tirar, ordem e qual usar), atalhos e terminal padrão. O resto ainda está só no `mock/`.
+**Quem aplica** é a peça que faz a mudança acontecer. O nosso shell mostra o controle. No Duck Shell só entra na janela o que já funciona: rede, Bluetooth, resolução, Hz, tamanho de tudo, luz noturna, volume e saídas, tema, papel de parede, cor de destaque, animações, estilo, tamanho e esconder da dock, ícones da área de trabalho, quantas áreas, não perturbe, teclados (adicionar, tirar, ordem e qual usar), atalhos, terminal padrão, apagar a tela, suspender, senha ao voltar e botão de ligar. O resto ainda está só no `mock/`.
 
 ## O que o PC tem
 
@@ -108,7 +108,7 @@ Desktop, placa AMD, rede com cabo e Wi-Fi, Bluetooth, um monitor, teclado em ing
 | Permissões e espaço por app | sim | Apps instalados | 2 | Flatpak; app comum não tem essa trava |
 | Abrir com o sistema | sim, no Tweaks | Abrir com o sistema | 1 | systemd |
 | Reabrir o que estava aberto | sim | Abrir com o sistema | 3 | a investigar |
-| Apagar tela, suspender, botão de ligar | sim | Energia | 1 | nosso shell + systemd |
+| Apagar tela, suspender, botão de ligar | sim | Energia | 1, feito | nosso shell + systemd |
 | Modo de energia | sim | Energia | 2 | tuned |
 | Bateria | sim | aviso em Energia | não | sem bateria |
 | Bloqueio automático e espera | sim | Bloqueio e privacidade | 1 | bloqueio do KWin |

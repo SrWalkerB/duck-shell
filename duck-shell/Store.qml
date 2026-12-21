@@ -7,7 +7,7 @@ import Quickshell.Io
 Singleton {
     readonly property alias data: adapter
     // O que vem de fábrica, para o "Voltar ao padrão".
-    readonly property var factory: ({ dark: false, accent: "#a3213f", glass: 0.74, night: false, nightTemp: 4300, motion: 1, iconSize: 52, dockHide: "never", dockNames: false, wallpaper: "", deskIcons: true, deskPlaces: true, terminal: "" })
+    readonly property var factory: ({ dark: false, accent: "#a3213f", glass: 0.74, night: false, nightTemp: 4300, motion: 1, iconSize: 52, dockHide: "never", dockNames: false, wallpaper: "", deskIcons: true, deskPlaces: true, terminal: "", blankAfter: 5, suspendAfter: 0, askPassword: true, powerKey: "ask" })
     function same(keys) { return keys.every(k => String(adapter[k]) === String(factory[k])); }
     function restore(keys) { keys.forEach(k => adapter[k] = factory[k]); }
     FileView {
@@ -36,6 +36,10 @@ Singleton {
             property list<string> pinned: ["org.mozilla.firefox", "org.gnome.Nautilus", "org.gnome.Ptyxis", "foot", "org.gnome.TextEditor", "org.gnome.Calculator", "duck-settings"] // só aparecem os que existem
             property list<string> order: []
             property string terminal // vazio: automático
+            property real blankAfter: 5 // minutos sem mexer até apagar a tela; 0 é nunca
+            property real suspendAfter: 0
+            property bool askPassword: true // na volta da tela apagada ou da suspensão
+            property string powerKey: "ask" // botão de ligar: ask | suspend | off | none
         }
     }
 }

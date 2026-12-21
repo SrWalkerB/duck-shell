@@ -20,6 +20,7 @@ Singleton {
         shotWindow: ["Print da janela em uso", "window", "Alt+Print", "captura foto", () => root.now("window"), false],
         lock: ["Bloquear a tela", "lock", "", "travar sair", () => Session.lock(), true],
         power: ["Desligar, reiniciar ou sair", "power", "Ctrl+Alt+Del", "suspender encerrar", () => Ui.show("power", Quickshell.screens[0]), true],
+        powerKey: ["Botão de ligar do computador", "power", "Power Off", "", () => Session.powerKey(), false],
         newFolder: ["Nova pasta na área de trabalho", "folder", "", "criar diretorio", () => Desktop.make(true), true],
         newFile: ["Novo arquivo na área de trabalho", "file", "", "criar texto documento", () => Desktop.make(false), true],
         dark: ["Trocar entre claro e escuro", "moon", "", "tema modo noite dark", () => Store.data.dark = !Store.data.dark, true],

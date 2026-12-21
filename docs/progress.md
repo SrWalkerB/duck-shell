@@ -4,7 +4,7 @@ O que estamos fazendo agora. Atualizar no fim de cada etapa.
 
 **Agora:** etapa 1, no Duck Shell de verdade (`duck-shell/`).
 **Peças do KDE que faltam trocar:** só a que desenha as miniaturas (`kpipewire`).
-**Próxima:** apagar a tela e suspender sozinho, pendrive (F20).
+**Próxima:** pendrive (F20), várias telas, instalar e remover com um comando.
 
 ## Etapas
 
@@ -36,6 +36,7 @@ Cada etapa termina com testes nas duas VMs e a sua aprovação.
 
 ### 3. Uso diário
 - [x] F07, F09, F10 e F11
+- [x] Apagar a tela, suspender e botão de ligar (F26)
 - [ ] O que falta em F06, F08, F12, F13 e F14
 - [ ] F03, F18 e F21 logo depois
 

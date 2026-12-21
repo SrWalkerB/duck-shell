@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Controla a VM por fora (VM_NAME=dms|kwin escolhe outra): qmp.py shot ARQ.png | click X Y | drag X1 Y1 X2 Y2 | double X Y | right X Y | down X Y, glide X1 Y1 X2 Y2, up | hold TECLA, release TECLA | key meta_l-spc | sleep S (encadeáveis)."""
+"""Controla a VM por fora (VM_NAME=dms|kwin escolhe outra): qmp.py shot ARQ.png | click X Y | drag X1 Y1 X2 Y2 | double X Y | right X Y | down X Y, glide X1 Y1 X2 Y2, up | hold TECLA, release TECLA | key meta_l-spc | powerbutton | wake | sleep S (encadeáveis)."""
 import json, os, pathlib, socket, subprocess, sys, time
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 NAME = os.environ.get("VM_NAME", "main")
@@ -46,6 +46,8 @@ while a:
     elif op == "wheel": # wheel X Y up|down
         move(int(a.pop(0)), int(a.pop(0))); w = "wheel-" + a.pop(0)
         for d in (True, False): cmd("input-send-event", events=[{"type": "btn", "data": {"down": d, "button": w}}])
+    elif op == "powerbutton": cmd("system_powerdown") # o botão de ligar do gabinete
+    elif op == "wake": cmd("system_wakeup") # acorda a VM suspensa
     elif op == "text":
         for c in a.pop(0): cmd("send-key", keys=[{"type": "qcode", "data": {" ": "spc"}.get(c, c)}]); time.sleep(.04)
     elif op == "key": cmd("send-key", keys=[{"type": "qcode", "data": k} for k in a.pop(0).split("-")])

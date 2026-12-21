@@ -36,6 +36,7 @@ ShellRoot {
     LazyLoader { active: Apps.asking; component: NoTerminal {} }
     LazyLoader { active: Desktop.emptying; component: EmptyTrash {} }
     LazyLoader { active: Ui.menu !== null; component: Menu {} }
+    Idle { id: idle }
     readonly property bool keys: Actions.ready // registra os atalhos desde o começo
     readonly property bool ready: Session.user !== "" // liga o tema e a luz noturna desde o começo
 
@@ -48,7 +49,7 @@ ShellRoot {
         function close(): void { Ui.close(); }
         function act(id: string): void { Actions.run(id); }
         function status(): string { return JSON.stringify({ open: Ui.open, page: Ui.page, settings: Ui.settings, net: Net.label, wifi: Net.list, vol: Sound.volume, muted: Sound.muted, outs: Sound.outs.map(Sound.label), layouts: Session.layouts, layout: Session.layout, notices: Notices.list.map(n => n.summary), toasts: Notices.toasts.length, background: Background.list, units: Background.units, dnd: Store.data.dnd, night: Store.data.night, dark: Store.data.dark, apps: Apps.visible.map(a => a.id), sharing: Share.active, asking: polkit.isActive, polkit: polkit.isRegistered }); }
-        function probe(): string { return JSON.stringify({ blur: Theme.blur, said: Ui.said?.text ?? "", capture: Ui.capture, search: Ui.search, menu: (Ui.menu?.items ?? []).filter(i => i).map(i => i.text), can: (Ui.menu?.items ?? []).filter(i => i && !i.off).map(i => i.text), sel: Desktop.sel, cells: Desktop.cells, grid: [Desktop.cols, Desktop.rows], naming: Desktop.naming, trial: Screens.trial !== null, emptying: Desktop.emptying, noTerminal: Apps.asking, terminals: Apps.terminals.map(e => e.id), terminal: Apps.terminal?.id ?? "", dock: Ui.dock, screens: Displays.list.map(d => ({ mode: d.modes[d.mode], scale: d.scale })) }); }
+        function probe(): string { return JSON.stringify({ blur: Theme.blur, held: Power.holders, power: [Store.data.blankAfter, Store.data.suspendAfter, Store.data.askPassword, Store.data.powerKey, ...idle.now], said: Ui.said?.text ?? "", capture: Ui.capture, search: Ui.search, menu: (Ui.menu?.items ?? []).filter(i => i).map(i => i.text), can: (Ui.menu?.items ?? []).filter(i => i && !i.off).map(i => i.text), sel: Desktop.sel, cells: Desktop.cells, grid: [Desktop.cols, Desktop.rows], naming: Desktop.naming, trial: Screens.trial !== null, emptying: Desktop.emptying, noTerminal: Apps.asking, terminals: Apps.terminals.map(e => e.id), terminal: Apps.terminal?.id ?? "", dock: Ui.dock, screens: Displays.list.map(d => ({ mode: d.modes[d.mode], scale: d.scale })) }); }
         function hide(mode: string): void { Store.data.dockHide = mode; }
     }
 }

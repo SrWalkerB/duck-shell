@@ -90,7 +90,6 @@ Todos podem ser trocados em Configurações → Atalhos.
 ## O que falta
 
 - visão geral das áreas
-- apagar a tela e suspender sozinho
 - aviso ao conectar pendrive
 - várias telas
 - aparecer na tela de login, e um comando que instala e outro que remove tudo

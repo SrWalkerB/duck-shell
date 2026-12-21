@@ -10,7 +10,9 @@ Singleton {
     readonly property string user: Quickshell.env("USER") ?? ""
     function run(...cmd) { Quickshell.execDetached(cmd); }
     // Sem o arquivo do PAM a tela travaria e nenhuma senha serviria.
-    function lock() { run("sh", "-c", "if [ -e /etc/pam.d/kde ] || [ -e /usr/lib/pam.d/kde ]; then busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver Lock; else notify-send -a 'Duck Shell' 'Não dá para bloquear ainda' 'Falta o arquivo que confere a senha. Rode duck-shell/install-system.sh.'; fi"); }
+    // quiet: chamado sozinho pela tela que apagou, sem reclamar se não der.
+    function lock(quiet) { run("sh", "-c", "if [ -e /etc/pam.d/kde ] || [ -e /usr/lib/pam.d/kde ]; then busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver Lock; elif [ -z \"$1\" ]; then notify-send -a 'Duck Shell' 'Não dá para bloquear ainda' 'Falta o arquivo que confere a senha. Rode duck-shell/install-system.sh.'; fi", "sh", quiet === true ? "1" : ""); }
+    function powerKey() { const k = Store.data.powerKey; if (k === "ask") Ui.show("power", Quickshell.screens[0]); else if (k === "suspend") suspend(); else if (k === "off") off(); }
     function suspend() { run("systemctl", "suspend"); }
     function reboot() { run("systemctl", "reboot"); }
     function off() { run("systemctl", "poweroff"); }
@@ -20,7 +22,7 @@ Singleton {
     function applyDark() { run("sh", Quickshell.shellPath("look.sh"), Store.data.dark ? "dark" : "light", Store.data.accent); }
     // O KWin multiplica a duração de todos os efeitos dele por este número.
     function applyMotion() { run("kwriteconfig6", "--notify", "--file", "kdeglobals", "--group", "KDE", "--key", "AnimationDurationFactor", String(Store.data.motion)); }
-    Connections { target: Store.data; function onMotionChanged() { s.applyMotion(); } function onNightChanged() { s.applyNight(); } function onNightTempChanged() { nightSoon.restart(); } function onDarkChanged() { s.applyDark(); } function onAccentChanged() { s.applyDark(); } function onWallpaperChanged() { s.run("sh", Quickshell.shellPath("wall.sh"), Store.data.wallpaper); } }
+    Connections { target: Store.data; function onAskPasswordChanged() { s.run("sh", Quickshell.shellPath("lock-rule.sh"), String(Store.data.askPassword)); } function onMotionChanged() { s.applyMotion(); } function onNightChanged() { s.applyNight(); } function onNightTempChanged() { nightSoon.restart(); } function onDarkChanged() { s.applyDark(); } function onAccentChanged() { s.applyDark(); } function onWallpaperChanged() { s.run("sh", Quickshell.shellPath("wall.sh"), Store.data.wallpaper); } }
 
     Timer { id: nightSoon; interval: 250; onTriggered: s.applyNight() } // o controle manda muitos valores enquanto é arrastado
 

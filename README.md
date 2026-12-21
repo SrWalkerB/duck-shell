@@ -8,12 +8,24 @@ Um desktop leve e bonito para o Fedora e o Arch: dock, barra, busca, painéis e 
 
 ## O que já faz
 
-| | |
-|---|---|
-| ![Busca rápida](docs/images/search.webp) **Busca rápida** · Super + Espaço acha apps, janelas, arquivos, configurações e ações, e faz conta | ![Alt + Tab](docs/images/alt-tab.webp) **Alt + Tab** com miniaturas ao vivo |
-| ![Miniatura na dock](docs/images/preview.webp) **Dock** com miniaturas, arrastar para ordenar, só ícones ou com nomes | ![Painel rápido](docs/images/quick.webp) **Painel rápido** de rede, som, luz noturna, tema e teclado |
-| ![Print de tela](docs/images/capture.webp) **Print** de um pedaço, de uma janela ou da tela toda | ![Tela de apps](docs/images/apps.webp) **Tela de apps** com busca |
-| ![Configurações no tema escuro](docs/images/settings-dark.webp) **Configurações**: resolução, papel de parede, cores, atalhos e mais | ![Tema escuro](docs/images/dark.webp) **Tema escuro** que vale também para os apps |
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/search.webp" alt="Busca rápida" width="100%"><br><b>Busca rápida</b> acha apps, janelas, arquivos, configurações e ações, e faz conta</td>
+    <td width="50%" valign="top"><img src="docs/images/alt-tab.webp" alt="Alt + Tab" width="100%"><br><b>Alt + Tab</b> com miniaturas ao vivo</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/preview.webp" alt="Dock" width="100%"><br><b>Dock</b> com miniaturas, arrastar para ordenar, só ícones ou com nomes</td>
+    <td width="50%" valign="top"><img src="docs/images/quick.webp" alt="Painel rápido" width="100%"><br><b>Painel rápido</b> de rede, som, luz noturna, tema e teclado</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/capture.webp" alt="Print" width="100%"><br><b>Print</b> de um pedaço, de uma janela ou da tela toda</td>
+    <td width="50%" valign="top"><img src="docs/images/apps.webp" alt="Tela de apps" width="100%"><br><b>Tela de apps</b> com busca</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/settings-dark.webp" alt="Configurações" width="100%"><br><b>Configurações</b> de tela, papel de parede, cores, atalhos e mais</td>
+    <td width="50%" valign="top"><img src="docs/images/dark.webp" alt="Tema escuro" width="100%"><br><b>Tema escuro</b> que vale também para os apps</td>
+  </tr>
+</table>
 
 E ainda: arquivos na área de trabalho com ícones em grade, avisos, apps em segundo plano com a memória de cada um, tela de bloqueio, compartilhamento de tela, quatro áreas de trabalho e terminal com Super + Enter.
 

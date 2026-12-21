@@ -11,9 +11,9 @@ cp "$src"/system/duck-session.target "$src"/system/duck-shell.service "$conf/sys
 cp "$src/system/portals.conf" "$conf/xdg-desktop-portal/duck-portals.conf"
 cp "$src/system/duck.portal" "$data/xdg-desktop-portal/portals/"; cp "$src/system/portal.service" "$data/dbus-1/services/org.freedesktop.impl.portal.desktop.duck.service"
 rm -rf "$data/plasma/shells/duck.shell"; cp -r "$src/system/lock" "$data/plasma/shells/duck.shell"; sh "$src/wall.sh" "$(sed -n 's/.*"wallpaper": "\(.*\)".*/\1/p' "$conf/duck-shell/settings.json" 2>/dev/null)"
-rm -rf "$data"/aurorae/themes/Duck{,Dark}; cp -r "$src"/system/frame/Duck{,Dark} "$data/aurorae/themes/"
+rm -rf "$data"/aurorae/themes/Duck{,Dark,Dots,DotsDark}; cp -r "$src"/system/frame/Duck{,Dark,Dots,DotsDark} "$data/aurorae/themes/"
 # Nos apps GTK só acrescenta uma linha, para não apagar o que a pessoa já tinha.
-for v in 3 4; do f="$conf/gtk-$v.0/gtk.css"; touch "$f"; cp -r "$src/system/frame/gtk$v.css" "$conf/gtk-$v.0/duck.css"; cp "$src"/system/frame/*.svg "$conf/gtk-$v.0/"; grep -q duck.css "$f" || { echo "@import 'duck.css';" | cat - "$f" > "$f.new" && mv "$f.new" "$f"; }; done
+for v in 3 4; do f="$conf/gtk-$v.0/gtk.css"; touch "$f"; cp "$src"/system/frame/*.svg "$conf/gtk-$v.0/"; grep -q duck.css "$f" || { echo "@import 'duck.css';" | cat - "$f" > "$f.new" && mv "$f.new" "$f"; }; done
 if [[ ! -f $conf/duck-shell/first-run ]]; then
   # A dock começa com os favoritos do GNOME, se houver.
   l=$(gsettings get org.gnome.shell favorite-apps 2>/dev/null | grep -oE "[^' ]+\.desktop" | sed 's/\.desktop$//; s/.*/"&"/' | paste -sd,) || l=
@@ -30,7 +30,8 @@ if [[ -z $(kreadconfig6 --file kxkbrc --group Layout --key LayoutList) ]]; then
   l=$(localectl | sed -n 's/^ *X11 Layout: //p'); v=$(localectl | sed -n 's/^ *X11 Variant: //p')
   [[ -z $l || $l == *unset* ]] || { kwriteconfig6 --file kxkbrc --group Layout --key Use true; kwriteconfig6 --file kxkbrc --group Layout --key LayoutList "$l"; kwriteconfig6 --file kxkbrc --group Layout --key VariantList "$v"; }
 fi
-sh "$src/look.sh" "$(grep -q '"dark": true' "$conf/duck-shell/settings.json" 2>/dev/null && echo dark || echo light)" "$(sed -n 's/.*"accent": "\(#[0-9a-fA-F]*\)".*/\1/p' "$conf/duck-shell/settings.json" 2>/dev/null)"
+saved() { sed -n "s/.*\"$1\": \"\{0,1\}\([^\",]*\).*/\1/p" "$conf/duck-shell/settings.json" 2>/dev/null || true; }
+sh "$src/look.sh" "$([[ $(saved dark) == true ]] && echo dark || echo light)" "$(saved accent)" "$(saved buttons)" "$(saved buttonSide)"
 sh "$src/lock-rule.sh" "$(grep -q '"askPassword": false' "$conf/duck-shell/settings.json" 2>/dev/null && echo false || echo true)"
 # Sobras de versões antigas, de quando peças do KDE faziam parte.
 rm -rf "$data/duck-shell-modules" "$conf/xdg-desktop-portal/kde-portals.conf" "$conf/systemd/user/plasma-xdg-desktop-portal-kde.service.d"

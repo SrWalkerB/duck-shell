@@ -41,7 +41,7 @@ start() {
 }
 
 case "${1:-start}" in
-  start)    start gtk,gl=on,zoom-to-fit=on pipewire ;;
+  start)    start gtk,gl=on,zoom-to-fit=on,grab-on-hover=on pipewire ;; # com o mouse na janela, as teclas (Super + Espaço) vão para a VM e não para o PC
   headless) start egl-headless none ;;
   stop)     running || { echo "A VM $NAME já está desligada"; exit 0; }; echo "Desligando a VM $NAME..."; "${SSH[@]}" sudo poweroff || true; for _ in $(seq 75); do running || { echo "VM desligada"; exit 0; }; sleep 1; done; echo "A VM não desligou" >&2; exit 1 ;;
   ssh)      shift; on; "${SSH[@]}" "$@" ;;

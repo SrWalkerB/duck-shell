@@ -79,7 +79,7 @@ duck-shell/start.sh
 | Teclas | O que fazem |
 |---|---|
 | Super | tela de apps |
-| Super + Espaço | busca rápida |
+| Super + Espaço, ou a lupa da barra | busca rápida |
 | Super + Enter | terminal |
 | Super + E | arquivos |
 | Super + S, Super + N, Super + I | painel rápido, calendário, configurações |

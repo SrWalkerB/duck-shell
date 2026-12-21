@@ -41,7 +41,7 @@ GNOME no PC, em uso real: cerca de 590 MB. Não dá para comparar direto com a V
 
 ## Duck Shell nas VMs
 
-    scripts/vm.sh -n fedora start      # abre a VM em janela; o Arch é -n kwin
+    scripts/vm.sh -n fedora start      # abre a VM em janela; o Arch é -n kwin. Com o mouse nela, Super e os outros atalhos vão para a VM
     scripts/vm.sh -n fedora use duck   # entra na sessão do Duck Shell
     scripts/duck.sh fedora run         # recarrega depois de editar duck-shell/
     scripts/duck.sh fedora log         # erros do shell
@@ -54,6 +54,7 @@ Testes com mouse e teclado de verdade. Fecham apps e mudam ajustes, então rode 
     scripts/test-settings.py ftest     # janela de Configurações
     scripts/test-config.py ftest       # resolução, papel de parede, atalhos, busca e áreas
     scripts/test-dock.py ftest         # arrastar, menu, nomes e muitas janelas
+    scripts/test-buttons.py ftest      # botões das janelas em ícones ou bolinhas, dos dois lados, e a lupa da barra
     scripts/test-max.py ftest          # até onde vai a janela maximizada com cada opção da dock
     scripts/test-tab.py ftest          # Alt + Tab
     scripts/test-search.py ftest       # busca rápida

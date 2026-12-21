@@ -26,7 +26,7 @@ A sensação de rapidez do Hyprland vem mais de resposta imediata, animação cu
 | D2 | Uso pessoal: primeiro VM, depois o PC com Fedora. O GNOME fica instalado para voltar. |
 | D3 | Desktop normal: tudo visível, janelas soltas, minimizar. Não copia GNOME, Mac nem Android. |
 | D4 | Janela é sempre sólida. Vidro só na barra, dock, menus, avisos e telas do sistema. |
-| D5 | Botões da janela à direita, com ícones: minimizar, maximizar, fechar. |
+| D5 | Botões da janela à direita, com ícones: minimizar, maximizar, fechar. Dá para trocar por bolinhas e pelo lado esquerdo. |
 | D6 | Dock embaixo, visível por padrão; dá para escolher que só apareça com o mouse na borda. Em cima: áreas numeradas à esquerda, relógio no meio, bandeja e controles à direita. |
 | D7 | Nenhuma função depende de plugin de terceiros. |
 | D8 | Leve: mais que o GNOME e no nível do Hyprland com Arch. Números em "Metas". |

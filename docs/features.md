@@ -89,7 +89,7 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 ### F05 Janelas
 - [ ] Mover, redimensionar, minimizar, maximizar, fechar
 - [ ] Encaixar ao encostar na borda
-- [ ] Botões à direita ou à esquerda, em ícones ou bolinhas
+- [x] Botões à direita ou à esquerda, em ícones ou bolinhas: Configurações → Janelas
 - [x] Apps que desenham a própria barra continuam usáveis
 - [x] Minimizar, maximizar e fechar iguais em todos os apps, inclusive GTK (pedido seu)
 
@@ -112,7 +112,7 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 - [ ] Cabe em janela estreita
 
 ### F09 Busca rápida
-- [x] Super + Espaço abre no centro
+- [x] Super + Espaço ou a lupa da barra abre no centro
 - [x] Acha apps, janelas, arquivos, configurações e ações; faz conta e copia o resultado
 - [x] Não precisa de acento
 - [x] Setas e Enter bastam; Esc fecha

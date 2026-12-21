@@ -62,6 +62,7 @@ PanelWindow {
         Behavior on width { NumberAnimation { duration: Theme.ms(180); easing.type: Easing.OutCubic } }
         Row {
             id: status; x: 3; y: 4; spacing: 2
+            Pill { hint: "Busca rápida"; current: Ui.search; onClicked: Actions.run("search"); Icon { name: "search"; color: Ui.search ? "#fff" : Theme.ink } }
             // Fica à vista enquanto alguém recebe a imagem da tela; um clique corta.
             Pill { visible: Share.active.length > 0; current: true; hint: "Sua tela está sendo mostrada. Clique para parar"; onClicked: Share.stop(); Row { spacing: 6; Icon { name: "share"; anchors.verticalCenter: parent.verticalCenter; color: "#fff" } Text { text: "Parar"; color: "#fff"; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } } } }
             Pill {

@@ -20,7 +20,7 @@ FloatingWindow {
     property string wanted // texto da busca
     function plain(t) { return t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
     readonly property var hits: { const q = plain(wanted.trim()); if (!q) return []; const ok = (n, x) => plain(n).includes(q) || plain(x ?? "").split(" ").some(w => w.startsWith(q)); return [...Pages.list.filter(p => ok(p[1])).map(p => [p[1], p[0], ""]), ...Pages.items.filter(i => ok(i[0], i[2])).map(i => [i[0], i[1], Pages.find(i[1])[1]])].slice(0, 12); }
-    readonly property var pages: ({ net: netC, bt: btC, screen: screenC, sound: soundC, look: lookC, dock: dockC, desk: deskC, keys: keysC, apps: appsC, notices: noticesC, keyboard: keyboardC, power: powerC, system: systemC })
+    readonly property var pages: ({ net: netC, bt: btC, screen: screenC, sound: soundC, look: lookC, dock: dockC, desk: deskC, win: winC, keys: keysC, apps: appsC, notices: noticesC, keyboard: keyboardC, power: powerC, system: systemC })
 
     component Section: ColumnLayout {
         id: sec
@@ -93,7 +93,7 @@ FloatingWindow {
         contentHeight: body.y + body.implicitHeight + 32; clip: true; boundsBehavior: Flickable.StopAtBounds
         RowLayout {
             id: head
-            readonly property var keys: ({ look: ["dark", "accent", "wallpaper", "glass", "motion"], dock: ["iconSize", "dockHide", "dockNames"], desk: ["deskIcons", "deskPlaces"], screen: ["night", "nightTemp"], apps: ["terminal"], power: ["blankAfter", "askPassword", "suspendAfter", "powerKey"] })[win.page[0]] ?? []
+            readonly property var keys: ({ look: ["dark", "accent", "wallpaper", "glass", "motion"], win: ["buttons", "buttonSide"], dock: ["iconSize", "dockHide", "dockNames"], desk: ["deskIcons", "deskPlaces"], screen: ["night", "nightTemp"], apps: ["terminal"], power: ["blankAfter", "askPassword", "suspendAfter", "powerKey"] })[win.page[0]] ?? []
             x: 32; y: 22; width: scroll.width - 64; height: 36
             Label { Layout.fillWidth: true; text: win.page[1]; font { pixelSize: 24; weight: Font.Bold } }
             TextButton { visible: !Store.same(head.keys); text: "Voltar ao padrão"; onClicked: Store.restore(head.keys) }
@@ -227,6 +227,15 @@ FloatingWindow {
                 Line { name: "Tamanho dos ícones"; Slide { Layout.preferredWidth: 300; hint: "Tamanho dos ícones"; value: (Store.data.iconSize - 32) / 40; shown: Store.data.iconSize + " px"; onMoved: v => Store.data.iconSize = 32 + Math.round(v * 20) * 2 } }
                 Line { name: "Quando mostrar"; note: "Escondida, ela volta ao encostar o mouse na borda de baixo" }
                 Segment { Layout.topMargin: 12; value: Store.data.dockHide; options: [["never", "Sempre"], ["max", "Some com janela maximizada"], ["auto", "Só com o mouse embaixo"]]; onPicked: v => Store.data.dockHide = v }
+            }
+        }
+    }
+    Component {
+        id: winC
+        Page {
+            Section {
+                Line { name: "Botões"; note: "Apps já abertos mudam ao abrir de novo"; Segment { value: Store.data.buttons; options: [["icons", "Ícones"], ["dots", "Bolinhas"]]; onPicked: v => Store.data.buttons = v } }
+                Line { name: "Lado dos botões"; Segment { value: Store.data.buttonSide; options: [["left", "Esquerda"], ["right", "Direita"]]; onPicked: v => Store.data.buttonSide = v } }
             }
         }
     }

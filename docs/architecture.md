@@ -73,7 +73,7 @@ Estado: **ok** = funcionou em teste; **pronto** = a peça existe, falta ligar; *
 | Barra de cima, dock, menu, busca | nosso shell | ok nas duas VMs |
 | Lista de janelas na dock | nosso módulo | ok nas duas VMs |
 | Áreas de trabalho | KWin | ok |
-| Título, minimizar, encaixar | KWin | ok; moldura gerada por `scripts/make-frame.py` |
+| Título, minimizar, encaixar | KWin | ok; moldura gerada por `scripts/make-frame.py`, um tema para cada estilo de botão e cor |
 | Ícones de bandeja | Quickshell | ok |
 | Apps sem janela e sem ícone | lista de apps abertos do systemd | ok nas duas VMs |
 | Memória por app, encerrar | systemd | ok nas duas VMs |

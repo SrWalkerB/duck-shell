@@ -1,0 +1,13 @@
+headerbar button.titlebutton, headerbar button.titlebutton:hover, headerbar button.titlebutton:active { min-width: 22px; min-height: 30px; padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -gtk-icon-shadow: none; }
+headerbar button.titlebutton image { opacity: 0; min-width: 0; min-height: 0; margin: 0; padding: 0; }
+headerbar button.titlebutton.minimize { background-image: url("duck-dot-minimize.svg"); background-size: 22px 30px; background-position: center; background-repeat: no-repeat; }
+headerbar button.titlebutton.minimize:backdrop { background-image: url("duck-dot-off.svg"); background-size: 22px 30px; background-position: center; background-repeat: no-repeat; }
+headerbar button.titlebutton.minimize:hover { background-image: url("duck-dot-minimize-on.svg"); background-size: 22px 30px; background-position: center; background-repeat: no-repeat; }
+headerbar button.titlebutton.maximize { background-image: url("duck-dot-maximize.svg"); background-size: 22px 30px; background-position: center; background-repeat: no-repeat; }
+headerbar button.titlebutton.maximize:backdrop { background-image: url("duck-dot-off.svg"); background-size: 22px 30px; background-position: center; background-repeat: no-repeat; }
+headerbar button.titlebutton.maximize:hover { background-image: url("duck-dot-maximize-on.svg"); background-size: 22px 30px; background-position: center; background-repeat: no-repeat; }
+headerbar button.titlebutton.close { background-image: url("duck-dot-close.svg"); background-size: 22px 30px; background-position: center; background-repeat: no-repeat; }
+headerbar button.titlebutton.close:backdrop { background-image: url("duck-dot-off.svg"); background-size: 22px 30px; background-position: center; background-repeat: no-repeat; }
+headerbar button.titlebutton.close:hover { background-image: url("duck-dot-close-on.svg"); background-size: 22px 30px; background-position: center; background-repeat: no-repeat; }
+window.maximized headerbar button.titlebutton.maximize:hover { background-image: url("duck-dot-restore-on.svg"); background-size: 22px 30px; background-position: center; background-repeat: no-repeat; }
+headerbar button.titlebutton:active { opacity: .82; }

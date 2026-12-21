@@ -19,11 +19,12 @@ Singleton {
     function logout() { run("sh", "-c", "loginctl terminate-session \"${XDG_SESSION_ID:-$(loginctl show-user \"$USER\" -p Display --value)}\""); }
 
     function applyNight() { run("sh", "-c", `kwriteconfig6 --file kwinrc --group NightColor --key Mode Constant; kwriteconfig6 --file kwinrc --group NightColor --key NightTemperature ${Store.data.nightTemp}; kwriteconfig6 --notify --file kwinrc --group NightColor --key Active ${Store.data.night}`); }
-    function applyDark() { run("sh", Quickshell.shellPath("look.sh"), Store.data.dark ? "dark" : "light", Store.data.accent); }
+    function applyLook() { run("sh", Quickshell.shellPath("look.sh"), Store.data.dark ? "dark" : "light", Store.data.accent, Store.data.buttons, Store.data.buttonSide); }
     // O KWin multiplica a duração de todos os efeitos dele por este número.
     function applyMotion() { run("kwriteconfig6", "--notify", "--file", "kdeglobals", "--group", "KDE", "--key", "AnimationDurationFactor", String(Store.data.motion)); }
-    Connections { target: Store.data; function onAskPasswordChanged() { s.run("sh", Quickshell.shellPath("lock-rule.sh"), String(Store.data.askPassword)); } function onMotionChanged() { s.applyMotion(); } function onNightChanged() { s.applyNight(); } function onNightTempChanged() { nightSoon.restart(); } function onDarkChanged() { s.applyDark(); } function onAccentChanged() { s.applyDark(); } function onWallpaperChanged() { s.run("sh", Quickshell.shellPath("wall.sh"), Store.data.wallpaper); } }
+    Connections { target: Store.data; function onAskPasswordChanged() { s.run("sh", Quickshell.shellPath("lock-rule.sh"), String(Store.data.askPassword)); } function onMotionChanged() { s.applyMotion(); } function onNightChanged() { s.applyNight(); } function onNightTempChanged() { nightSoon.restart(); } function onDarkChanged() { lookSoon.restart(); } function onAccentChanged() { lookSoon.restart(); } function onButtonsChanged() { lookSoon.restart(); } function onButtonSideChanged() { lookSoon.restart(); } function onWallpaperChanged() { s.run("sh", Quickshell.shellPath("wall.sh"), Store.data.wallpaper); } }
 
+    Timer { id: lookSoon; interval: 30; onTriggered: s.applyLook() } // "Voltar ao padrão" muda várias de uma vez
     Timer { id: nightSoon; interval: 250; onTriggered: s.applyNight() } // o controle manda muitos valores enquanto é arrastado
 
     // Teclados: a lista é a que a pessoa escolheu; qual está valendo agora é o KWin que diz.

@@ -9,7 +9,7 @@ Comparação feita em 2026-12-21 com o GNOME 51.2 instalado no PC (24 seções) 
 - **3**: raro. No começo usamos uma ferramenta que já existe.
 - **não**: não serve para este PC, ou não faz sentido no nosso shell.
 
-**Quem aplica** é a peça que faz a mudança acontecer. O nosso shell mostra o controle. No Duck Shell só entra na janela o que já funciona: rede, Bluetooth, resolução, Hz, tamanho de tudo, luz noturna, volume e saídas, tema, papel de parede, cor de destaque, animações, estilo, tamanho e esconder da dock, ícones da área de trabalho, quantas áreas, não perturbe, teclados (adicionar, tirar, ordem e qual usar), atalhos, terminal padrão, apagar a tela, suspender, senha ao voltar e botão de ligar. O resto ainda está só no `mock/`.
+**Quem aplica** é a peça que faz a mudança acontecer. O nosso shell mostra o controle. No Duck Shell só entra na janela o que já funciona: rede, Bluetooth, resolução, Hz, tamanho de tudo, luz noturna, volume e saídas, tema, papel de parede, cor de destaque, animações, estilo e lado dos botões das janelas, estilo, tamanho e esconder da dock, ícones da área de trabalho, quantas áreas, não perturbe, teclados (adicionar, tirar, ordem e qual usar), atalhos, terminal padrão, apagar a tela, suspender, senha ao voltar e botão de ligar. O resto ainda está só no `mock/`.
 
 ## O que o PC tem
 
@@ -69,8 +69,8 @@ Desktop, placa AMD, rede com cabo e Wi-Fi, Bluetooth, um monitor, teclado em ing
 
 | Configuração | No GNOME | No mock | Quando | Quem aplica |
 |---|---|---|---|---|
-| Lado dos botões da janela | Tweaks | Janelas | 1 | KWin |
-| Estilo dos botões | não | Janelas | 1 | tema do KWin |
+| Lado dos botões da janela | Tweaks | Janelas | 1, feito | KWin e GTK |
+| Estilo dos botões | não | Janelas | 1, feito | tema do KWin e do GTK |
 | Dois cliques e clique do meio no título | Tweaks | Janelas | 2 | KWin |
 | Encaixar na borda, espaço entre janelas | sim, sem o espaço | Janelas | 1 | KWin |
 | Foco ao clicar ou ao passar o mouse | Tweaks | Janelas | 2 | KWin |

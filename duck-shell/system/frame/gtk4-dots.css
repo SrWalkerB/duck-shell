@@ -1,0 +1,40 @@
+windowcontrols { border-spacing: 0; margin: 0 7px; }
+windowcontrols > button, windowcontrols > button:hover, windowcontrols > button:active { min-width: 22px; min-height: 30px; padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -gtk-icon-shadow: none; }
+windowcontrols > button > image { opacity: 0; min-width: 0; min-height: 0; margin: 0; padding: 0; }
+windowcontrols > button.minimize { background-image: url("duck-dot-minimize.svg"); background-size: 22px 30px; background-position: center; background-repeat: no-repeat; }
+windowcontrols > button.minimize:backdrop { background-image: url("duck-dot-off.svg"); background-size: 22px 30px; background-position: center; background-repeat: no-repeat; }
+windowcontrols > button.minimize:hover { background-image: url("duck-dot-minimize-on.svg"); background-size: 22px 30px; background-position: center; background-repeat: no-repeat; }
+windowcontrols > button.maximize { background-image: url("duck-dot-maximize.svg"); background-size: 22px 30px; background-position: center; background-repeat: no-repeat; }
+windowcontrols > button.maximize:backdrop { background-image: url("duck-dot-off.svg"); background-size: 22px 30px; background-position: center; background-repeat: no-repeat; }
+windowcontrols > button.maximize:hover { background-image: url("duck-dot-maximize-on.svg"); background-size: 22px 30px; background-position: center; background-repeat: no-repeat; }
+windowcontrols > button.close { background-image: url("duck-dot-close.svg"); background-size: 22px 30px; background-position: center; background-repeat: no-repeat; }
+windowcontrols > button.close:backdrop { background-image: url("duck-dot-off.svg"); background-size: 22px 30px; background-position: center; background-repeat: no-repeat; }
+windowcontrols > button.close:hover { background-image: url("duck-dot-close-on.svg"); background-size: 22px 30px; background-position: center; background-repeat: no-repeat; }
+window.maximized windowcontrols > button.maximize:hover { background-image: url("duck-dot-restore-on.svg"); background-size: 22px 30px; background-position: center; background-repeat: no-repeat; }
+windowcontrols > button:active { filter: brightness(.82); }
+:root {
+  --accent-bg-color: #a3213f;
+  --window-bg-color: #fffdfb;
+  --view-bg-color: #fffdfb;
+  --headerbar-bg-color: #fdf4ee;
+  --headerbar-backdrop-color: #fdf4ee;
+  --sidebar-bg-color: #fdf4ee;
+  --sidebar-backdrop-color: #fdf4ee;
+  --window-fg-color: #33191c;
+  --view-fg-color: #33191c;
+  --headerbar-fg-color: #33191c;
+  --sidebar-fg-color: #33191c;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --accent-bg-color: #a3213f;
+  --window-bg-color: #2a1a22;
+  --view-bg-color: #2a1a22;
+  --headerbar-bg-color: #35222b;
+  --headerbar-backdrop-color: #35222b;
+  --sidebar-bg-color: #35222b;
+  --sidebar-backdrop-color: #35222b;
+  --window-fg-color: #f8ecec;
+  --view-fg-color: #f8ecec;
+  --headerbar-fg-color: #f8ecec;
+  --sidebar-fg-color: #f8ecec;
+} }

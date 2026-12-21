@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Arquivos e grade da área de trabalho com o mouse: scripts/test-desk.py VM"""
+from duck import *
+def ls(): return sh("ls ~/Desktop | tr '\\n' ' '")
+def xy(c, r): return 14 + c * 108 + 54, 58 + r * 108 + 34 # centro do ícone de uma célula
+def cell(k): return probe()["cells"].get(k)
+def pick(i): do(*(["key", "down"] * i), "key", "ret")
+fresh(); sh("pkill -x gvfsd-trash") # ele esquece arquivos de nome repetido na lixeira
+do("right", 500, 300, "sleep", .4); pick(1); eq("Nova pasta nasce renomeando", until(lambda: probe()["naming"], "Nova pasta"), "Nova pasta")
+do("text", "pato", "key", "ret"); eq("nome novo vale", (until(ls, "pato"), cell("pato")), ("pato", [4, 2]))
+do("right", 700, 500, "sleep", .4); pick(2); do("sleep", .8, "text", "nota", "key", "ret"); eq("arquivo mantém o .txt, e o Enter não abre nada", (until(ls, "nota.txt pato"), windows()), ("nota.txt pato", []))
+do("click", *xy(*cell("nota.txt")), "key", "f2", "sleep", .4, "key", "ctrl-a", "text", "pato", "key", "ret"); eq("nome repetido é recusado", (until(lambda: probe()["said"], "Já existe um item com esse nome aqui"), ls()), ("Já existe um item com esse nome aqui", "nota.txt pato")); do("key", "esc")
+sh("echo x > ~/Desktop/fora.md"); eq("arquivo criado por outro app aparece", until(lambda: "fora.md" in probe()["cells"]), True)
+x, y = xy(4, 2); do("drag", x, y, *xy(9, 4)); eq("arrastar muda de célula", until(lambda: cell("pato"), [9, 4]), [9, 4])
+nx, ny = xy(*cell("nota.txt")); do("drag", nx, ny, *xy(*cell("fora.md"))); c = until(lambda: cell("nota.txt") != [6, 4])and cell("nota.txt"); p = probe()["cells"]; eq("célula ocupada desvia para a vizinha", (c in ([0, 4], [1, 3]), len({tuple(v) for v in p.values()}) == len(p)), (True, True))
+a, b = xy(9, 4); do("down", a, b, "glide", a, b, 900, 200, "key", "esc", "sleep", .3, "up", "sleep", .3); eq("Esc cancela o arraste", cell("pato"), [9, 4])
+do("drag", 1300, 780, 900, 420, "sleep", .3); eq("retângulo seleciona", probe()["sel"], ["pato"])
+fx, fy = xy(*cell("fora.md")); do("hold", "ctrl", "click", fx, fy, "release", "ctrl"); eq("Ctrl + clique soma", sorted(probe()["sel"]), ["fora.md", "pato"])
+f0 = cell("fora.md"); do("drag", a, b, *xy(10, 3)); g = [f0[0] + 1, f0[1] - 1]; eq("o grupo anda junto", (until(lambda: cell("pato"), [10, 3]), cell("fora.md")), ([10, 3], g))
+sh("systemctl --user restart duck-shell; sleep 2.5"); eq("o lugar continua depois de reiniciar", (cell("pato"), cell("fora.md")), ([10, 3], g))
+do("drag", *xy(*cell("fora.md")), *xy(10, 3)); eq("soltar na pasta guarda", until(lambda: sh("ls ~/Desktop/pato"), "fora.md"), "fora.md")
+do("click", *xy(*cell("nota.txt")), "key", "ctrl-c", "sleep", .2, "key", "ctrl-v"); eq("copiar e colar não troca nada", until(ls, "nota 2.txt nota.txt pato"), "nota 2.txt nota.txt pato")
+do("click", *xy(*cell("nota 2.txt")), "key", "delete"); eq("Del manda para a lixeira", (until(ls, "nota.txt pato"), sh("ls ~/.local/share/Trash/files")), ("nota.txt pato", "nota 2.txt"))
+sh("gio trash --restore \"$(gio trash --list | cut -f1)\""); eq("dá para restaurar", until(ls, "nota 2.txt nota.txt pato"), "nota 2.txt nota.txt pato")
+do("drag", *xy(*cell("nota 2.txt")), *xy(0, 2)); eq("arrastar para a Lixeira apaga", until(ls, "nota.txt pato"), "nota.txt pato")
+do("right", 1200, 200, "sleep", .4); choose("Organizar por nome"); eq("organizar por nome", (until(lambda: cell("pato"), [0, 3]), cell("nota.txt")), ([0, 3], [0, 4]))
+do("drag", *xy(*cell("nota.txt")), *xy(0, 0)); eq("soltar em Documentos guarda lá", (until(ls, "pato"), sh("ls ~/Documents/nota.txt && rm ~/Documents/nota.txt")), ("pato", "/home/dev/Documents/nota.txt"))
+sh("touch ~/Desktop/a.txt ~/Desktop/b.md ~/Desktop/c.txt"); time.sleep(.8); do("right", 1200, 200, "sleep", .4); choose("Organizar por tipo"); eq("organizar por tipo", [until(lambda: cell(k), [0, i + 3]) for i, k in enumerate(("pato", "b.md", "a.txt"))] + [cell("c.txt")], [[0, 3], [0, 4], [0, 5], [1, 0]])
+do("click", *xy(0, 4), "key", "ctrl-x", "sleep", .3, "right", *xy(0, 3), "sleep", .4); choose("Colar dentro"); eq("recortar e colar na pasta move", (until(ls, "a.txt c.txt pato"), "b.md" in sh("ls ~/Desktop/pato")), ("a.txt c.txt pato", True))
+for i in (1, 2): sh("echo a > ~/Desktop/igual.txt"); time.sleep(.8); do("click", *xy(*cell("igual.txt")), "key", "delete", "sleep", 1.2); do("right", *xy(0, 2), "sleep", .4); choose("Esvaziar a lixeira"); do("sleep", .4, "click", 942, 483); eq(f"esvaziar, mesmo com nome repetido ({i})", until(lambda: sh("ls -A ~/.local/share/Trash/files ~/.local/share/Trash/info | grep -c igual"), "0"), "0")
+end()

@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<labwc_config>
+  <core><gap>0</gap><decoration>server</decoration></core>
+  <theme>
+    <cornerRadius>12</cornerRadius>
+    <titlebar><layout>icon:iconify,max,close</layout><showTitle>yes</showTitle></titlebar>
+    <font place=""><name>Inter</name><size>10</size></font>
+  </theme>
+  <desktops number="4" />
+  <placement><policy>cascade</policy></placement>
+  <snapping><topMaximize>yes</topMaximize></snapping>
+  <keyboard>
+    <default />
+    <keybind key="W-Left"><action name="SnapToEdge" direction="left" /></keybind>
+    <keybind key="W-Right"><action name="SnapToEdge" direction="right" /></keybind>
+    <keybind key="W-Up"><action name="ToggleMaximize" /></keybind>
+    <keybind key="W-Down"><action name="Iconify" /></keybind>
+    <keybind key="W-q"><action name="Close" /></keybind>
+    <keybind key="W-Return"><action name="Execute" command="foot" /></keybind>
+    <keybind key="W-space"><action name="Execute" command="qs -p /mnt/project/shell ipc call launcher toggle" /></keybind>
+    <keybind key="W-1"><action name="GoToDesktop" to="1" /></keybind>
+    <keybind key="W-2"><action name="GoToDesktop" to="2" /></keybind>
+    <keybind key="W-3"><action name="GoToDesktop" to="3" /></keybind>
+    <keybind key="W-4"><action name="GoToDesktop" to="4" /></keybind>
+  </keyboard>
+  <mouse><default /></mouse>
+</labwc_config>

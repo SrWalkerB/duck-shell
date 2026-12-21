@@ -1,0 +1,7 @@
+# discos e chaves das máquinas virtuais
+vm/
+# fotos soltas; as do README ficam em docs/images
+shots/
+# resultado da compilação: duck-shell/build.sh
+duck-shell/lib/
+__pycache__/

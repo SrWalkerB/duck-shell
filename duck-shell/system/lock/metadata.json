@@ -1,0 +1,1 @@
+{ "KPackageStructure": "Plasma/Shell", "KPlugin": { "Id": "duck.shell", "Name": "Duck Shell", "Description": "Tela de bloqueio do Duck Shell", "License": "MIT", "Version": "0.1" }, "X-Plasma-APIVersion": "2" }

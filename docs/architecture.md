@@ -1,0 +1,127 @@
+# Arquitetura
+
+Quem faz o quê por baixo. O que cada função precisa entregar está em [features.md](features.md).
+
+Desenho das telas: `mock/index.html`. Apps em segundo plano: `docs/background-apps.png`.
+
+## Base: KWin (escolhido em 2026-12-21)
+
+| Precisamos de | labwc | KWin | Hyprland |
+|---|---|---|---|
+| Título e minimizar sem plugin | sim | sim | não |
+| Animação de janela | não, recusada pelo projeto | sim | sim |
+| Vidro (desfoque) | não | sim | sim |
+| Nossa dock enxerga as janelas | sim | pela API de scripts | sim |
+
+Wayfire foi avaliado como alternativa e ficou como plano B: traz tudo pronto, mas depende de poucas pessoas, e o Raspberry Pi OS trocou ele pelo labwc em 2024. O KWin continua como recomendação.
+
+Testado no KWin 6.8.4 com o nosso shell, sem Plasma: listar janelas, saber quando minimiza ou volta, focar, fechar, trocar de área e mostrar ícone de bandeja.
+
+**Como a dock vê as janelas:** pelo nosso módulo, em `duck-shell/module`. Ele fala direto com o KWin pelo Wayland, na mesma ligação que o shell já tem aberta.
+
+| Peça do módulo | O que faz |
+|---|---|
+| `WindowList` | janelas abertas, focar, minimizar, fechar, trocar de área, mostrar a área de trabalho |
+| `Stream` | imagem ao vivo de uma janela, só enquanto está na tela |
+| `Share` | responde quando um navegador ou app de reunião pede a tela |
+| `Shot` | print de tela, pedido direto ao KWin; salva, copia e avisa |
+| `Files` e `Folder` | arquivos da área de trabalho: ver, criar, renomear, mover, lixeira, copiar e colar; e a busca de arquivos |
+| `Shortcuts` | atalhos do shell e troca de qualquer atalho do KWin |
+| `Displays` | resolução, Hz e tamanho de tudo |
+| `duck-cast` | programinha à parte que pega a imagem compartilhada. Separado porque o KWin esconde do vídeo as janelas de quem pede, e sumiriam a barra, a dock e o fundo |
+
+O módulo vai compilado em `duck-shell/lib`; o PC não precisa de compilador. Depois de mudar o código, rode `duck-shell/build.sh`, ou `scripts/build-module.sh` para compilar na VM do Arch. O resultado serve para Qt 6.12 ou mais novo, nos dois sistemas.
+
+O KWin só libera isso para programas autorizados. A autorização são dois arquivos em `~/.local/share/applications` que o `install.sh` cria: `duck-shell.desktop` e `duck-cast.desktop`.
+
+O KWin decide como tratar cada janela do shell pelo nome (`namespace`): `desktop` no papel de parede, `dock` na barra e na dock, `notification` nos avisos. Com outro nome elas somem junto com as janelas comuns ao mostrar a área de trabalho.
+
+A senha do bloqueio é conferida pelo arquivo `/etc/pam.d/kde`, criado por `duck-shell/install-system.sh`, a única parte que pede administrador. Sem ele o Duck Shell se recusa a bloquear, porque nenhuma senha serviria. No Arch, três senhas erradas travam a conta por dez minutos; é regra do Arch.
+
+A sessão se apresenta aos apps como `Duck`. Ferramentas feitas só para GNOME ou só para KDE não aparecem na tela de apps.
+
+O Alt + Tab é o do próprio KWin, com o nosso desenho em `duck-shell/system/switcher`. O `look.sh` gera uma cópia para cada tema e cor, porque o KWin guarda o desenho na memória e só troca quando o nome muda.
+
+No Fedora, os papéis de parede são `.webp` e `.jxl`. Para abrir os dois: `qt6-qtimageformats` e `kf6-kimageformats`. Sem eles o shell só deixa de listar essas fotos.
+
+O portal do GTK cuida de abrir arquivo, imprimir e avisos dos apps. Ainda sem dono: foto da tela pedida por um app, atalhos globais de apps e controle remoto.
+
+**Regra:** o Duck Shell não instala app nenhum sozinho. A única exceção é o terminal: se não houver nenhum e a pessoa pedir um, ele oferece instalar o Ptyxis. A tela de apps mostra o que já existe no computador. Os apps das VMs estão lá só para testar.
+
+## Como a sessão sobe
+
+1. `duck-shell/start.sh` chama o `install.sh`, que copia para a pasta da pessoa o que o sistema precisa achar lá: autorização, bloqueio, moldura, teclas e serviços. Não pede senha de administrador.
+2. O KWin abre e roda `duck-shell/session.sh`, que avisa o systemd que há uma sessão gráfica. Sem isso o compartilhamento de tela não funciona.
+3. O systemd sobe o shell (`duck-shell.service`) e religa se ele cair.
+4. Cada app aberto pela dock ou pelo menu roda separado, no systemd. Por isso reiniciar o shell não fecha nada, e dá para saber a memória de cada um.
+
+| Camada | Quem é |
+|---|---|
+| Sistema, drivers, pacotes | Fedora ou Arch |
+| Janelas, animações, bloqueio | KWin |
+| Barra, dock, painéis, visual | Duck Shell |
+| Calculadora, Arquivos, terminal | programas à parte, que já vêm no Fedora; não são do shell |
+
+## Funções
+
+Estado: **ok** = funcionou em teste; **pronto** = a peça existe, falta ligar; **criar** = trabalho nosso; **investigar** = pode mudar o plano.
+
+| Função | De onde vem | Estado |
+|---|---|---|
+| Barra de cima, dock, menu, busca | nosso shell | ok nas duas VMs |
+| Lista de janelas na dock | nosso módulo | ok nas duas VMs |
+| Áreas de trabalho | KWin | ok |
+| Título, minimizar, encaixar | KWin | ok; moldura gerada por `scripts/make-frame.py` |
+| Ícones de bandeja | Quickshell | ok |
+| Apps sem janela e sem ícone | lista de apps abertos do systemd | ok nas duas VMs |
+| Memória por app, encerrar | systemd | ok nas duas VMs |
+| Avisos | Quickshell | ok nas duas VMs |
+| Som, microfone, volume por app | Quickshell + PipeWire | ok; volume por app falta testar |
+| Rede | NetworkManager, pelo `nmcli` | ok; Wi-Fi testado no Arch |
+| Bluetooth | Quickshell | pronto, falta um adaptador para testar |
+| Música tocando | Quickshell | pronto |
+| Pedido de senha de administrador | Quickshell | ok nas duas VMs |
+| Idioma do teclado | KWin | ok nas duas VMs |
+| Busca rápida no centro (Super + Espaço): apps, janelas, arquivos, contas e ações | nosso shell | ok nas duas VMs |
+| Alt + Tab e visão geral com miniatura | recursos do próprio KWin, em QML | Alt + Tab ok nas duas VMs; visão geral por fazer |
+| Tela de bloqueio | bloqueio do KWin, com o nosso visual | ok nas duas VMs |
+| Compartilhamento de tela | nosso módulo | ok nas duas VMs |
+| Captura de tela | nosso módulo, pelo KWin | ok nas duas VMs; vídeo por fazer |
+| Histórico do que foi copiado | a definir | investigar |
+| Papel de parede | nosso shell | ok nas duas VMs |
+| Área de trabalho com arquivos: criar, renomear, copiar, mover, lixeira, ícones em grade | nosso shell, sobre a pasta Desktop de verdade | ok nas duas VMs |
+| Miniaturas ao passar o mouse na dock | módulo `org.kde.pipewire` | ok nas duas VMs |
+| Botão de mostrar a área de trabalho | nosso módulo | ok nas duas VMs |
+| Janela de arquivos | app que já vem no Fedora (Arquivos) | não é do shell |
+| Apagar a tela e suspender sozinho | nosso shell + systemd | criar |
+| Abrir apps junto com o sistema | systemd | criar |
+| Ordem dos ícones da dock | nosso shell | ok nas duas VMs |
+| Desinstalar app | Flatpak, dnf no Fedora, pacman no Arch; nosso shell mostra o botão | investigar: são dois caminhos diferentes |
+| Montar pendrive e disco externo | udisks | criar |
+| Luz noturna, telas e resolução | KWin aplica, nosso shell mostra os controles | ok nas duas VMs com uma tela; várias telas por fazer |
+| Login | GDM no começo; o nosso depois | adiar |
+
+Configurações: mapa completo em [settings.md](settings.md), comparado com o GNOME.
+
+## Animações
+
+| Momento | Movimento | Tempo | Quem faz |
+|---|---|---|---|
+| Abrir menu ou painel | cresce do botão e aparece | 180 ms | shell |
+| Fechar menu ou painel | some, mais rápido que abrir | 120 ms | shell |
+| Mouse na dock | ícone sobe um pouco | 120 ms | shell |
+| App abrindo | ícone pulsa até a janela chegar | até abrir | shell |
+| Aviso novo | desliza da direita | 220 ms | shell |
+| Volume | aparece e some | 150 ms | shell |
+| Abrir e fechar janela | cresce e encolhe | 200 ms | KWin |
+| Minimizar | encolhe até o ícone na dock | 250 ms | KWin |
+| Maximizar e encaixar | estica até o lugar | 200 ms | KWin |
+| Trocar de área | desliza para o lado | 250 ms | KWin |
+
+Regras: animar só posição, escala e transparência; nada anima parado; dá para interromper no meio; opção "reduzir movimento" desliga tudo.
+
+## Telas que ainda faltam desenhar
+
+- Bluetooth, idioma do teclado e música em tela própria
+- Histórico do que foi copiado
+- Indicador de câmera, microfone e gravação em uso

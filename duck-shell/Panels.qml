@@ -1,0 +1,48 @@
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+
+// Janela transparente que segura o painel aberto. Só existe enquanto há painel; clicar fora ou Esc fecha.
+PanelWindow {
+    id: win
+    screen: Ui.screen
+    WlrLayershell.namespace: "duck-panel"
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+    anchors { top: true; bottom: true; left: true; right: true }
+    exclusionMode: ExclusionMode.Ignore
+    // A barra e a dock continuam clicáveis com um painel aberto.
+    mask: Region { item: free }
+    Item { id: free; anchors { fill: parent; topMargin: 46; bottomMargin: Store.data.dockHide === "never" ? Theme.iconSize + 56 : 0 } }
+    color: "transparent"
+    readonly property string kind: Ui.open
+    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: Ui.close() }
+    Loader { Component.onCompleted: setSource("BlurOn.qml", { win: win, a: box }) }
+
+    FocusScope {
+        id: scope
+        anchors.fill: parent; focus: true
+        Keys.onEscapePressed: Ui.page && win.kind === "quick" ? Ui.page = "" : Ui.close()
+        Glass {
+            id: box
+            property real shown: 0
+            readonly property bool gone: Ui.leaving
+            color: Theme.panel; radius: 18
+            x: win.kind === "apps" ? 20 : win.kind === "cal" ? (parent.width - width) / 2 : parent.width - width - 20
+            y: 48
+            width: (body.item?.wide ?? 0) + 32; height: Math.min(free.height - 12, (body.item?.implicitHeight ?? 0) + 32)
+            clip: false
+            opacity: shown; scale: .9 + .1 * shown
+            transformOrigin: win.kind === "apps" ? Item.TopLeft : win.kind === "cal" ? Item.Top : Item.TopRight
+            Behavior on height { enabled: box.shown === 1; NumberAnimation { duration: Theme.ms(200); easing.type: Easing.OutCubic } }
+            NumberAnimation on shown { running: true; to: 1; duration: Theme.ms(180); easing.type: Easing.OutCubic }
+            onGoneChanged: if (gone) fade.start()
+            NumberAnimation { id: fade; target: box; property: "shown"; to: 0; duration: Theme.ms(120); easing.type: Easing.InCubic }
+            MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
+            Item {
+                anchors { fill: parent; margins: 16 }
+                clip: true
+                Loader { id: body; focus: true; anchors { left: parent.left; right: parent.right; top: parent.top } source: ({ apps: "AppsPanel.qml", quick: "QuickPanel.qml", cal: "CalendarPanel.qml", back: "BackgroundPanel.qml" })[win.kind] ?? "" }
+            }
+        }
+    }
+}

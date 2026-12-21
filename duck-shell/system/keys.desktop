@@ -1,0 +1,25 @@
+[Desktop Entry]
+Type=Application
+Name=Duck Shell
+Exec=true
+Actions=up;down;mute;mic;
+
+[Desktop Action up]
+Name=Aumentar o volume
+Exec=wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
+X-KDE-Shortcuts=Volume Up
+
+[Desktop Action down]
+Name=Diminuir o volume
+Exec=wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+X-KDE-Shortcuts=Volume Down
+
+[Desktop Action mute]
+Name=Silenciar
+Exec=wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+X-KDE-Shortcuts=Volume Mute
+
+[Desktop Action mic]
+Name=Silenciar o microfone
+Exec=wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+X-KDE-Shortcuts=Microphone Mute

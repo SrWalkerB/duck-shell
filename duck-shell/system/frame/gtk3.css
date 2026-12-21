@@ -1,0 +1,8 @@
+headerbar button.titlebutton { min-width: 36px; min-height: 30px; padding: 0; margin: 0; border: 0; border-radius: 9px; background: none; box-shadow: none; -gtk-icon-shadow: none; }
+headerbar button.titlebutton:hover { background-color: alpha(#a3213f, .15); }
+headerbar button.titlebutton.close:hover { background-color: #d3304a; color: #fff; }
+headerbar button.titlebutton image { opacity: 0; min-width: 0; min-height: 0; margin: 0; padding: 0; }
+headerbar button.titlebutton.minimize { background-image: -gtk-recolor(url("duck-minimize-symbolic.svg")); background-size: 24px 24px; background-position: center; background-repeat: no-repeat; }
+headerbar button.titlebutton.maximize { background-image: -gtk-recolor(url("duck-maximize-symbolic.svg")); background-size: 24px 24px; background-position: center; background-repeat: no-repeat; }
+window.maximized headerbar button.titlebutton.maximize { background-image: -gtk-recolor(url("duck-restore-symbolic.svg")); background-size: 24px 24px; background-position: center; background-repeat: no-repeat; }
+headerbar button.titlebutton.close { background-image: -gtk-recolor(url("duck-close-symbolic.svg")); background-size: 24px 24px; background-position: center; background-repeat: no-repeat; }

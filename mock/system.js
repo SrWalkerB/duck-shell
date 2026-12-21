@@ -1,0 +1,142 @@
+// Barra de cima, controles rápidos, avisos, Alt+Tab, visão geral, captura, bloqueio e desligar.
+let bg = [{ id: 'dc', s: 'Esperando mensagens', m: 412 }, { id: 'steam', s: 'Baixando atualização, 64%', m: 388 }, { id: 'obs', s: 'Gravando a tela há 3 min', m: 296 }, { id: 'mail', s: 'Sem janela aberta', m: 131 }];
+const TRAY = ['dc', 'steam', 'obs'], DAYS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], MON = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const clock = (secs = S.secs) => new Date().toLocaleTimeString(S.h24 ? 'pt-BR' : 'en-US', { hour: S.h24 ? '2-digit' : 'numeric', minute: '2-digit', second: secs ? '2-digit' : undefined, hour12: !S.h24 });
+const LAYS = { US: 'Inglês (EUA, internacional)', BR: 'Português (Brasil)', PT: 'Português (Portugal)', ES: 'Espanhol', FR: 'Francês', DE: 'Alemão' };
+const longDate = () => new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+function buildTop() {
+  $('#topL').append(h('button.pb', { id: 'btApps', 'aria-label': 'Aplicativos', style: 'width:36px', onclick: e => launcher(e.currentTarget) }, svg('grid')), h('span.bar', { id: 'barApps' }),
+    h('div', { id: 'areas', onwheel: e => goArea(area + Math.sign(e.deltaY)) }, h('span', { id: 'areaDot' }), [0, 1, 2, 3].map(n => h('button.pb', { 'aria-label': `Área de trabalho ${n + 1}`, title: 'Clique de novo na área atual para ver todas', onclick: () => n === area ? startOverview() : goArea(n) }, n + 1))));
+  $('#topR').append(h('span.row', { id: 'tray', style: 'gap:2px' }), h('button.pb', { id: 'btBg', 'aria-label': 'Apps em segundo plano', onclick: e => bgPanel(e.currentTarget) }), h('span.bar'),
+    h('button.pb', { id: 'btKb', title: 'Trocar o idioma do teclado', onclick: () => { set('kb', S.kbs[(S.kbs.indexOf(S.kb) + 1) % S.kbs.length]); osd(h('div.row', { style: 'justify-content:center;font-weight:600' }, svg('keyb', 20), LAYS[S.kb])); } }),
+    h('button.pb', { id: 'btQ', 'aria-label': 'Controles rápidos', title: 'Role o mouse aqui para mudar o volume', onclick: e => quick(e.currentTarget), onwheel: e => volume(S.vol - Math.sign(e.deltaY) * 4) }), h('button.pb', { id: 'btC', 'aria-label': 'Calendário e avisos', onclick: e => calendar(e.currentTarget) }));
+}
+let topSig = '';
+function placeClock() { // no meio, a não ser que não caiba entre as duas pontas
+  const c = $('#btC'), C = $('#topC'), put = p => { if (c.parentNode !== p) p.append(c); }; C.hidden = S.clockAt !== 'center'; if (C.hidden) return put($('#topR'));
+  put(C); const r = C.getBoundingClientRect(), l = $('#topL').hidden ? 0 : $('#topL').getBoundingClientRect().right; if (r.left < l + 10 || r.right > $('#topR').getBoundingClientRect().left - 10) { put($('#topR')); C.hidden = true; }
+}
+function renderTop() {
+  if (!$('#btC')) return; const names = S.dock === 'names'; $('#btApps').hidden = $('#barApps').hidden = names;
+  $('#areaDot').style.transform = `translateX(${area * 38}px)`; [...$('#areas').children].slice(1).forEach((b, i) => { b.setAttribute('aria-current', i === area); b.hidden = i >= S.areas; }); $('#areas').hidden = !S.showAreas; $('#topL').hidden = names && !S.showAreas; if (!S.showAreas) $('#barApps').hidden = true; $('#btKb').hidden = !S.showKb || S.kbs.length < 2; $('#tray').hidden = !S.showTray;
+  const d = new Date(), slim = vw() < 780, txt = [!slim && S.showWd && DAYS[d.getDay()] + '.' + (S.showDate ? ',' : ''), !slim && S.showDate && `${d.getDate()} ${MON[d.getMonth()].slice(0, 3).toLowerCase()}. `, clock()].filter(Boolean).join(' '), sig = [txt, bg.map(b => b.id), S.showBg, S.wifi, S.vol === 0, S.dnd, S.kb, notes.length, S.clockAt, vw(), S.showAreas, S.areas, S.showKb, S.showTray, names].join(); if (sig === topSig) return; topSig = sig;
+  $('#btC').replaceChildren(S.dnd ? svg('moon', 15) : '', txt, notes.length && !S.dnd ? h('span', { style: 'width:7px;height:7px;border-radius:50%;background:var(--acT);margin-left:-3px' }) : ''); $('#btKb').textContent = S.kb;
+  $('#btQ').replaceChildren(svg(S.wifi ? 'wifi' : 'x'), svg('vol')); $('#btQ').lastChild.style.opacity = S.vol ? 1 : .4;
+  $('#tray').replaceChildren(...bg.filter(b => TRAY.includes(b.id)).map(b => h('button.pb.tray', { 'aria-label': APPS[b.id].n, title: APPS[b.id].n + ': ' + b.s, onclick: () => launch(b.id) }, img(APPS[b.id].icon, 18))));
+  $('#btBg').hidden = !bg.length || !S.showBg; $('#btBg').replaceChildren(svg('window', 16), String(bg.length));
+  placeClock();
+}
+function bgPanel(a) {
+  const el = h('div', { style: 'width:430px;max-width:calc(100vw - 24px)' }), draw = () => {
+    el.replaceChildren(h('div.row', {}, h('span.ttl.grow', {}, 'Em segundo plano'), h('span.dim', {}, (bg.reduce((s, b) => s + b.m, 0) / 1000).toFixed(1).replace('.', ',') + ' GB no total')),
+      h('div.col', { style: 'gap:8px' }, bg.map(b => { const r = h('div.row', { style: 'gap:12px;height:60px;padding:0 6px 0 12px;border-radius:14px;background:var(--sk)' }, img(APPS[b.id].icon, 34), h('div.grow', { style: 'line-height:1.35' }, h('b', { style: 'font-weight:600' }, APPS[b.id].n), h('div.dim.cut', {}, b.s)), h('span.dim', {}, b.m + ' MB'), btn('Abrir', () => launch(b.id), '.sm'),
+        rb('Encerrar ' + APPS[b.id].n, 'x', () => { r.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(40px)' }], { duration: D(160), fill: 'forwards' }).onfinish = () => { bg = bg.filter(x => x !== b); renderTop(); bg.length ? draw() : closePanel(); }; }, '.s.t')); return r; })), h('span.sep'), mi('Escolher o que abre com o sistema', 'gear', () => { closePanel(); openSet('Abrir com o sistema'); }));
+  }; draw(); openPanel('bg', a, el, { align: 'right', label: 'Apps em segundo plano' });
+}
+
+/* ---------- controles rápidos ---------- */
+const NETS = [['Casa', true], ['Casa 5G', true], ['Visitantes', false], ['Celular', true]], OUTS = [['Fone Bluetooth', 'head'], ['Monitor HDMI', 'screen'], ['Caixas de som', 'vol']], BTS = [['Fone Bluetooth', 'head', true], ['Teclado', 'keyb', true], ['Controle', 'spark', false]];
+const dyn = (tag, f) => { const e = h(tag); return watch(e, () => e.replaceChildren(...[f()].flat(9).filter(Boolean))); };
+const netList = () => dyn('div.col', () => S.wifi ? NETS.map(([n, lk]) => h('button.mi' + (S.net === n ? '.pick' : ''), { style: 'min-height:50px', onclick: () => { S.net = n + '…'; apply(); setTimeout(() => set('net', n), 700); } }, svg('wifi', 20), h('span.grow', {}, h('b', { style: 'font-weight:600;display:block' }, n), S.net === n ? h('small', {}, 'Conectada') : S.net === n + '…' ? h('small.dim', {}, 'Conectando…') : !lk ? h('small.dim', {}, 'Aberta, sem senha') : ''), S.net === n ? svg('check', 18, 2.2) : lk ? svg('lock', 16) : '')) : h('p.dim', { style: 'padding:14px 12px' }, 'A rede sem fio está desligada.'));
+const outList = () => dyn('div.col', () => OUTS.map(([n, ic]) => mi(n, ic, () => set('out', n), { pick: S.out === n })));
+const btList = () => dyn('div.col', () => S.bt ? BTS.map(b => h('button.mi' + (b[2] ? '.pick' : ''), { style: 'min-height:50px;margin-bottom:3px', onclick: () => { b[2] = !b[2]; apply(); } }, svg(b[1], 20), h('span.grow', {}, h('b', { style: 'font-weight:600;display:block' }, b[0]), h('small', {}, b[2] ? 'Conectado' : 'Clique para conectar')), b[2] && svg('check', 18, 2.2))) : h('p.dim', { style: 'padding:14px 12px' }, 'O Bluetooth está desligado.'));
+const appVol = () => [['sp', 'Spotify'], ['web', 'Firefox']].filter(([k]) => !gone(k)).map(([k, n]) => h('div.row', {}, img(APPS[k].icon, 28), range('Volume do ' + n, () => S.av[k], v => { S.av[k] = v; apply(); })));
+const volRange = () => range('Volume', () => S.vol, v => set('vol', v), { icon: 'vol' });
+const MUS = { on: false, i: 0, L: [['Faixa de exemplo', 'Artista de exemplo'], ['Segunda faixa', 'Outro artista'], ['Terceira faixa', 'Mais um artista']] };
+function player(big) {
+  return dyn('div', () => { const [n, a] = MUS.L[MUS.i], go = d => () => { MUS.i = (MUS.i + d + 3) % 3; apply(); }; return h('div.' + (big ? 'col' : 'row'), { style: big ? 'align-items:center;gap:16px;text-align:center' : 'gap:8px' }, img('spotify', big ? 130 : 40), h('div.grow', { style: 'line-height:1.35' }, h('b.cut', { style: 'font-weight:600;display:block' + (big ? ';font-size:20px' : '') }, n), h('span.dim', {}, a)), h('div.row', { style: 'gap:4px' }, rb('Anterior', 'prev', go(-1), '.s.t'), rb(MUS.on ? 'Pausar' : 'Tocar', MUS.on ? 'pause' : 'play', () => { MUS.on = !MUS.on; apply(); }, big ? '' : '.s'), rb('Próxima', 'next', go(1), '.s.t'))); });
+}
+function quick(a) {
+  const el = h('div', { style: 'width:372px;overflow-x:hidden' });
+  const go = (f, dir) => { const old = el.offsetHeight; el.replaceChildren(...f()); if (dir) { const now = el.offsetHeight; el.animate([{ height: old + 'px' }, { height: now + 'px' }], { duration: D(200), easing: 'cubic-bezier(.2,.8,.2,1)' }); [...el.children].forEach(c => c.animate([{ opacity: 0, transform: `translateX(${dir * 40}px)` }, { opacity: 1, transform: 'none' }], { duration: D(200), easing: 'cubic-bezier(.2,.8,.2,1)' })); } };
+  const back = (t, ctl) => h('div.row', {}, rb('Voltar', 'back', () => go(main, -1), '.s'), h('span.ttl.grow', {}, t), ctl), cfg = (t, p) => [h('span.sep'), mi(t, 'gear', () => { closePanel(); openSet(p); })];
+  const pages = { net: () => [back('Rede', tg('wifi', 'Rede sem fio')), netList(), ...cfg('Configurações de rede', 'Rede')], bt: () => [back('Bluetooth', tg('bt', 'Bluetooth')), btList(), ...cfg('Configurações de Bluetooth', 'Bluetooth')], snd: () => [back('Som'), volRange(), h('span.lab', {}, 'Sair por'), outList(), h('span.lab', {}, 'Microfone'), range('Microfone', () => S.mic, v => set('mic', v), { icon: 'mic' }), h('span.lab', {}, 'Volume por app'), ...appVol(), ...cfg('Configurações de som', 'Som')] };
+  const tile = (k, ic, n, sub, pg) => { const t = h('div.tile', {}, h('button', { 'aria-label': n, onclick: () => set(k, !S[k]) }, svg(ic, 20), h('span.cut', {}, h('b', {}, n), h('small.cut'))), pg && h('button.more', { 'aria-label': 'Abrir ' + n, onclick: () => go(pages[pg], 1) }, svg('fwd', 16))); return watch(t, () => { t.classList.toggle('on', S[k]); t.querySelector('small').textContent = sub(); }); };
+  const main = () => [h('div.tiles', {}, tile('wifi', 'wifi', 'Rede', () => S.wifi ? S.net : 'Desligada', 'net'), tile('bt', 'bt', 'Bluetooth', () => S.bt ? (BTS.filter(b => b[2]).length || 'Nenhum') + ' conectado' + (BTS.filter(b => b[2]).length > 1 ? 's' : '') : 'Desligado', 'bt'), tile('dnd', 'bell', 'Não perturbe', () => S.dnd ? 'Ligado' : 'Desligado'), tile('night', 'moon', 'Luz noturna', () => S.night ? 'Ligada' : 'Desligada')),
+    h('div.row', { style: 'gap:4px' }, volRange(), rb('Opções de som', 'fwd', () => go(pages.snd, 1), '.s.t')), h('div.row', { style: 'gap:4px' }, range('Microfone', () => S.mic, v => set('mic', v), { icon: 'mic' }), rb('Escolher o microfone', 'fwd', () => go(pages.snd, 1), '.s.t')), range('Brilho', () => S.bright, v => set('bright', v), { icon: 'sun', min: 10 }), h('span.sep'), player(), h('span.sep'), h('div.row', {}, av(34), h('b.grow', { style: 'font-weight:600' }, 'Usuário'), rb('Capturar a tela', 'camera', () => { closePanel(true); capture(); }), rb('Bloquear', 'lock', () => { closePanel(); lock(); }), rb('Desligar', 'power', () => { closePanel(); power(); }))];
+  go(main); openPanel('quick', a, el, { align: 'right', label: 'Controles rápidos' });
+}
+let osdT, osdEl;
+function osd(c) { if (!osdEl) { osdEl = h('div.glass.osd', { role: 'status' }); $('#layer').append(osdEl); osdEl.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], D(150)); } osdEl.replaceChildren(c); clearTimeout(osdT); osdT = setTimeout(() => { const e = osdEl; osdEl = null; e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D(150), fill: 'forwards' }).onfinish = () => e.remove(); }, 1300); }
+function volume(v) { set('vol', Math.max(0, Math.min(100, v))); if (panel?.key !== 'quick') osd(volRange()); }
+
+/* ---------- calendário e avisos ---------- */
+let notes = [{ app: 'tg', t: 'Contato de exemplo', x: 'Consegue olhar o arquivo que mandei?', w: 'há 3 min' }, { app: 'mail', t: '2 mensagens novas', x: 'Orçamento de dezembro e mais 1', w: 'há 20 min' }, { app: 'set', n: 'Sistema', t: 'Atualizações prontas', x: 'Instale quando quiser, sem reiniciar agora', w: 'há 1 h', acts: [['Instalar', () => polkit()]] }];
+const note = (o, done) => h('div.note', {}, h('div.row.dim', { style: 'gap:9px' }, img(APPS[o.app].icon, 20), h('span.grow', {}, o.n || APPS[o.app].n), o.w, rb('Dispensar', 'x', done, '.t')), h('div', {}, h('b', { style: 'font-weight:600' }, o.t), h('div', { style: 'font-size:13px' }, o.x)), o.acts?.length === 0 ? '' : h('div.row', { style: 'gap:8px' }, (o.acts || [['Abrir', () => launch(o.app)]]).map(([n, f], i) => btn(n, () => { done(); closePanel(); f(); }, i ? '.sm' : '.sm.p'))));
+function notify(o, force) {
+  if (S.mute[o.app] && !force) return;
+  notes.unshift({ w: 'agora', ...o }); topSig = ''; renderTop(); if (S.dnd && !force) return;
+  const el = h('div.glass.toast'); let t; const out = () => { clearTimeout(t); el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(60px)' }], { duration: D(160), easing: 'ease-in', fill: 'forwards' }).onfinish = () => { const H = el.offsetHeight; el.replaceChildren(); el.style.border = 0; el.animate([{ height: H + 'px' }, { height: 0 }], { duration: D(120), fill: 'forwards' }).onfinish = () => el.remove(); }; };
+  el.append(note({ w: 'agora', ...o }, out)); $('#toasts').append(el); el.animate([{ opacity: 0, transform: S.tpos === 'tc' ? 'translateY(-60px)' : 'translateX(100%)' }, { opacity: 1, transform: 'none' }], { duration: D(260), easing: 'cubic-bezier(.2,.9,.2,1)' });
+  const arm = () => t = setTimeout(out, S.toast * 1000); arm(); el.onpointerenter = () => clearTimeout(t); el.onpointerleave = arm;
+}
+function calendar(a) {
+  const now = new Date(); let m = new Date(now.getFullYear(), now.getMonth(), 1); const list = h('div.col', { style: 'gap:10px;width:350px;max-width:100%;flex:1 1 300px' }), cal = h('div.col', { style: 'gap:10px;width:300px;flex:none' });
+  const L = () => list.replaceChildren(h('div.row', {}, h('span.ttl.grow', {}, 'Avisos'), notes.length ? btn('Limpar tudo', () => { [...list.querySelectorAll('.note')].forEach((n, i, A) => { const an = n.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(60px)' }], { duration: D(180), delay: i * D(50), fill: 'forwards' }); if (i === A.length - 1) an.onfinish = () => { notes = []; topSig = ''; renderTop(); L(); }; }); }, '.sm') : ''), ...notes.slice(0, 4).map(o => note(o, () => { notes = notes.filter(x => x !== o); topSig = ''; renderTop(); L(); })), notes.length ? '' : h('p.dim', { style: 'padding:50px 0;text-align:center' }, 'Nenhum aviso novo.'));
+  const C = d => { const n = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate(), go = k => () => { m = new Date(m.getFullYear(), m.getMonth() + k, 1); C(k); }, g = h('div.cal', {}, [...DAYS.slice(S.week), ...DAYS.slice(0, S.week)].map(x => h('span.wd', {}, x)), Array((m.getDay() - S.week + 7) % 7).fill(0).map(() => h('span')), [...Array(n)].map((_, i) => h('span' + (i + 1 === now.getDate() && m.getMonth() === now.getMonth() && m.getFullYear() === now.getFullYear() ? '.today' : ''), {}, i + 1)));
+    cal.replaceChildren(h('div.row', {}, h('span.ttl.grow', {}, `${MON[m.getMonth()]} de ${m.getFullYear()}`), rb('Mês anterior', 'back', go(-1), '.s.t'), rb('Próximo mês', 'fwd', go(1), '.s.t')), g, h('span.sep'), h('span.lab', {}, 'Hoje'), h('div.row', {}, h('span', { style: 'width:4px;height:36px;border-radius:2px;background:var(--ac)' }), h('div', { style: 'line-height:1.35' }, h('b', { style: 'font-weight:600' }, 'Reunião de exemplo'), h('div.dim', {}, '15:00 às 15:30'))));
+    if (d) g.animate([{ opacity: 0, transform: `translateX(${d * 30}px)` }, { opacity: 1, transform: 'none' }], D(200)); };
+  L(); C(); openPanel('cal', a, h('div', { style: 'flex-direction:row;flex-wrap:wrap;gap:22px;padding:18px;max-width:min(716px, calc(100vw - 24px))' }, list, cal), { align: a.parentNode.id === 'topC' ? '' : 'right', label: 'Calendário e avisos' });
+}
+
+/* ---------- visão geral ---------- */
+let ovEls = [];
+function startOverview() {
+  if (overview) return endOverview(); closePanel(true); const L = wins().filter(w => !w.min); overview = true; document.body.classList.add('overview'); L.forEach(w => w.anim?.cancel());
+  const strip = h('div.ovl', { style: 'left:0;right:0;top:40px;gap:22px' }, [0, 1, 2, 3].slice(0, S.areas).map(n => h('button', { 'aria-label': 'Ir para a área ' + (n + 1), onclick: () => { endOverview(); goArea(n); }, style: 'display:flex;flex-direction:column;align-items:center;gap:8px' }, h('span.wsc' + (n === area ? '.on' : ''), { style: `background-image:url("img/${S.wall}.jpg")` }, wins(n).filter(w => !w.min).sort((a, b) => a.z - b.z).map(w => h('i', { style: `left:${w.left / vw() * 100}%;top:${w.top / vh() * 100}%;width:${w.width / vw() * 100}%;height:${w.height / vh() * 100}%` }, img(APPS[w.app].icon)))), n + 1)));
+  ovEls = [strip];
+  if (!L.length) ovEls.push(h('div.ovl', { style: 'left:0;right:0;top:55%' }, 'Nenhuma janela aberta nesta área'));
+  const top = 230, X = vw() * .06, aw = vw() * .88, ah = vh() - top - 40, n = L.length || 1; let best = [0, 1]; for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), s = Math.min(aw / c / 940, ah / r / 660); if (s > best[0]) best = [s, c]; } const cols = best[1], rows = Math.ceil(n / cols), cw = aw / cols, ch = ah / rows;
+  L.sort((a, b) => a.id - b.id).forEach((w, i) => { const r = Math.floor(i / cols), inRow = r === rows - 1 ? n - r * cols : cols, s = Math.min((cw - 36) / w.width, (ch - 58) / w.height, .95), x = X + (aw - inRow * cw) / 2 + (i % cols) * cw + (cw - w.width * s) / 2, y = top + r * ch + (ch - 40 - w.height * s) / 2; void w.el.offsetWidth; w.el.style.transform = `translate(${x - w.left}px, ${y - w.top}px) scale(${s})`;
+    ovEls.push(h('button.ovl', { onclick: () => endOverview(w), style: `left:${x}px;width:${w.width * s}px;top:${y + w.height * s + 8}px` }, img(APPS[w.app].icon), h('span.cut', {}, w.title))); });
+  ovEls.forEach(e => { document.body.append(e); e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D(260) }); });
+}
+function endOverview(w) {
+  if (!overview) return; overview = false; ovEls.forEach(e => e.remove()); ovEls = []; if (w) { w.z = w.el.style.zIndex = ++Z; }
+  W.forEach(x => { if (x.el.style.transform) { const t = getComputedStyle(x.el).transform; x.el.style.transform = ''; x.el.animate([{ transform: t }, { transform: 'none' }], { duration: D(260), easing: 'cubic-bezier(.2,.8,.2,1)' }); } }); document.body.classList.remove('overview'); mark();
+}
+
+/* ---------- trocar de janela ---------- */
+let at = null;
+function altTab(d = 1) {
+  if (!at) {
+    const L = (S.tabAll ? [...W] : wins()).filter(w => S.tabMin || !w.min).sort((a, b) => a.min - b.min || b.z - a.z).slice(0, 10); if (!L.length) return; closePanel(true); endOverview();
+    const el = h('div.glass.panel.at', { role: 'dialog', 'aria-label': 'Trocar de janela', style: 'position:relative;flex-direction:row' }, L.map((w, i) => { return h('button', { onclick: () => { at.i = i; endAlt(); }, onpointermove: e => { if (at && (e.movementX || e.movementY) && at.i !== i) { at.i = i; paint(); } } }, thumb(w, 230, 144), h('span.row', { style: 'max-width:220px' }, img(APPS[w.app].icon, 22), h('span.cut', {}, w.title))); }));
+    const box = h('div.scrim', { style: 'background:rgb(40 8 18 / .26)', onclick: e => { if (e.target === box) endAlt(true); } }, el); $('#layer').append(box); el.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: D(150), easing: 'ease-out' }); at = { L, el, box, i: 0 };
+  }
+  at.i = (at.i + d + at.L.length) % at.L.length; paint(); clearTimeout(at.t); at.t = setTimeout(endAlt, 2200);
+}
+const paint = () => [...at.el.children].forEach((b, i) => b.classList.toggle('sel', i === at.i));
+function endAlt(cancel) { if (!at) return; const { L, i, box, t } = at; clearTimeout(t); at = null; box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D(110), fill: 'forwards' }).onfinish = () => box.remove(); if (cancel !== true) focusW(L[i]); }
+
+/* ---------- captura ---------- */
+function modal(el, o = {}) { const old = document.activeElement; $('#layer').append(el); el.animate([{ opacity: 0 }, { opacity: 1 }], D(o.d || 160)); const c = () => { el.inert = true; el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D(140), fill: 'forwards' }).onfinish = () => el.remove(); mods.splice(mods.indexOf(m), 1); document.body.classList.toggle('modal', !!mods.length); old?.focus?.({ preventScroll: true }); }; const m = { close: c, esc: o.esc !== false, el }; mods.push(m); document.body.classList.add('modal'); return c; }
+const mods = [];
+function capture() {
+  const w = act(); let mode = 'Área', kind = 'Foto', r = w ? [w.left - 20, w.top - 20, w.width + 40, w.height + 40] : [vw() * .25, vh() * .2, vw() * .5, vh() * .5];
+  const lab = h('span'), sel = h('div.shot', {}, lab), put = () => { Object.assign(sel.style, { left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px' }); lab.textContent = `${Math.round(r[2])} × ${Math.round(r[3])}`; lab.style.top = r[1] < 44 ? '10px' : ''; };
+  const tools = h('div.glass.panel', { style: 'position:fixed;left:50%;bottom:30px;translate:-50% 0;flex-direction:row;align-items:center;gap:4px;padding:8px;max-width:calc(100vw - 20px)' });
+  const T = () => tools.replaceChildren(...[['Área', 'crop'], ['Janela', 'window'], ['Tela inteira', 'screen']].map(([n, i]) => h('button.mi' + (mode === n ? '.sel' : ''), { style: 'width:auto;font-weight:600;white-space:nowrap', onclick: () => { mode = n; if (n === 'Tela inteira') r = [0, 0, vw(), vh()]; if (n === 'Janela' && w) r = [w.left, w.top, w.width, w.height]; sel.style.transition = `all ${D(180)}ms`; put(); setTimeout(() => sel.style.transition = '', D(200)); T(); } }, svg(i, 19), n)), h('span.bar'), ...[['Foto', 'camera'], ['Vídeo', 'video']].map(([n, i]) => h('button.mi' + (kind === n ? '.sel' : ''), { style: 'width:auto;font-weight:600', onclick: () => { kind = n; T(); } }, svg(i, 19), n)), h('span.bar'), btn(kind === 'Foto' ? 'Capturar' : 'Gravar', () => { close(); const f = h('div', { style: 'position:fixed;inset:0;background:#fff' }); $('#layer').append(f); f.animate([{ opacity: .9 }, { opacity: 0 }], { duration: D(320), fill: 'forwards' }).onfinish = () => f.remove(); setTimeout(() => notify({ app: 'files', n: 'Captura de tela', t: kind === 'Foto' ? 'Captura salva' : 'Vídeo salvo', x: 'Em Imagens, e já copiada', acts: [['Abrir pasta', () => openApp('files', { dir: 'Imagens' })]] }), D(300)); }, '.p'), rb('Cancelar', 'x', () => close(), '.t'));
+  const el = h('div', { style: 'position:fixed;inset:0;overflow:hidden;cursor:crosshair', role: 'dialog', 'aria-label': 'Captura de tela', onpointerdown: e => { if (tools.contains(e.target)) return; mode = 'Área'; T(); el.setPointerCapture(e.pointerId); const x = e.clientX, y = e.clientY, mv = e => { r = [Math.min(x, e.clientX), Math.min(y, e.clientY), Math.abs(e.clientX - x), Math.abs(e.clientY - y)]; put(); }; el.addEventListener('pointermove', mv); el.addEventListener('pointerup', () => el.removeEventListener('pointermove', mv), { once: true }); } }, sel, tools);
+  put(); T(); const close = modal(el);
+}
+
+/* ---------- senha, desligar, bloqueio ---------- */
+const pass = (go, ph = 'Qualquer senha serve') => { const i = h('input', { type: 'password', placeholder: ph, 'aria-label': 'Senha', autocomplete: 'off', onkeydown: e => { if (e.key === 'Enter') i.value ? go() : f.animate([0, -9, 8, -5, 3, 0].map(x => ({ transform: `translateX(${x}px)` })), D(320)); } }), f = h('label.field', {}, i, rb('Mostrar senha', 'eye', () => i.type = i.type === 'password' ? 'text' : 'password', '.s.t')); f.inp = i; return f; };
+function polkit() {
+  const ok = () => { close(); setTimeout(() => notify({ app: 'set', n: 'Sistema', t: 'Atualizações instaladas', x: 'Tudo em dia. Não precisa reiniciar agora.', acts: [] }), D(700)); }, f = pass(ok), box = h('div.glass.dlg', { style: 'width:440px;max-width:calc(100vw - 24px)', role: 'dialog', 'aria-label': 'Confirme sua senha' }, h('div.row', { style: 'gap:16px' }, h('span', { style: 'width:52px;height:52px;flex:none;border-radius:16px;display:grid;place-items:center;background:var(--ac);color:#fff' }, svg('lock', 26)), h('div', {}, h('div', { style: 'font-size:18px;font-weight:700' }, 'Confirme sua senha'), h('div.dim', {}, 'Para instalar as atualizações do sistema'))), f, h('div.row', { style: 'justify-content:flex-end' }, btn('Cancelar', () => close()), btn('Confirmar', () => f.inp.value ? ok() : f.inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })), '.p')));
+  const close = modal(h('div.scrim', {}, box)); box.animate([{ transform: 'scale(.92)' }, { transform: 'none' }], { duration: D(200), easing: 'cubic-bezier(.2,.9,.2,1)' }); f.inp.focus();
+}
+function power() {
+  const go = f => () => { close(); f(); }, un = W.find(w => w.dirty), off = t => () => { const b = h('button', { style: 'position:fixed;inset:0;background:#000;color:#b9a5aa;font-size:15px;width:100%', onclick: () => { c(); lock(true); } }, t); const c = modal(b, { d: 600, esc: false }); };
+  const box = h('div.glass.dlg', { role: 'dialog', 'aria-label': 'Desligar o computador' }, h('div.row', {}, h('span.grow', { style: 'font-size:22px;font-weight:700' }, 'Desligar o computador?'), btn('Cancelar', () => close())), h('div.row', { style: 'gap:12px;flex-wrap:wrap' }, [['Bloquear', 'lock', () => lock()], ['Suspender', 'moon', off('Suspenso. Clique para voltar.')], ['Sair', 'logout', () => lock(true)], ['Reiniciar', 'reload', off('Reiniciando… Clique para continuar.')], ['Desligar', 'power', off('Desligado. Clique para ligar.')]].map(([n, i, f]) => h('button.pw', { onclick: go(f) }, svg(i, 36, 1.5), n))),
+    un && h('div.row', { style: 'padding:12px 16px;border-radius:14px;background:var(--hv)' }, img(APPS[un.app].icon, 26), h('span.grow', {}, `"${un.title}" tem mudanças que ainda não foram salvas.`), btn('Ver janela', go(() => focusW(un)), '.sm')));
+  const s = h('div.scrim.b', { onclick: e => { if (e.target === s) close(); } }, box), close = modal(s); box.animate([{ transform: 'scale(.92)' }, { transform: 'none' }], { duration: D(200), easing: 'cubic-bezier(.2,.9,.2,1)' }); box.querySelector('.pw').focus();
+}
+function lock(login) {
+  let user = 'Usuário'; const t = h('div.bigT', login ? { style: 'font-size:48px' } : {}), go = () => { el.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.06)', opacity: 0 }], { duration: D(320), fill: 'forwards' }); clearInterval(tm); close(); if (login) notify({ app: 'set', n: 'Sistema', t: 'Bem-vindo de volta', x: 'Suas janelas continuam onde estavam.', acts: [] }); };
+  const f = pass(go), us = h('div.row', { style: 'gap:36px;justify-content:center' }), U = () => us.replaceChildren(...(login ? [['Usuário', 'U'], ['Convidado', 'C', '#6a4b78']] : [['Usuário', 'U']]).map(([n, l, c]) => h('button', { onclick: () => { user = n; U(); f.inp.focus(); }, style: 'display:flex;flex-direction:column;align-items:center;gap:10px;font-size:17px;font-weight:600' }, h('span', { style: `padding:5px;border-radius:50%;border:3px solid ${login && user === n ? '#fff' : 'transparent'}` }, av(84, l, c)), n))); U();
+  const el = h('div.lock', { role: 'dialog', 'aria-label': login ? 'Entrar no sistema' : 'Tela bloqueada', style: `background-image:url("img/${S.wall}.jpg");display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12vh 20px 11vh` }, h('div', { style: 'text-align:center' }, t, h('div', { style: 'margin-top:14px;font-size:22px;font-weight:500' }, longDate())), h('div.col', { style: 'align-items:center;gap:18px' }, us, h('div.row', {}, f, h('button.btn.p', { 'aria-label': 'Entrar', style: 'height:46px;padding:0 13px', onclick: () => f.inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })) }, svg('fwd', 20, 2)))));
+  const tick = () => t.textContent = clock(false); tick(); const tm = setInterval(tick, 5000), close = modal(el, { d: 300, esc: false }); t.animate([{ transform: 'translateY(-30px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: D(420), easing: 'cubic-bezier(.2,.8,.2,1)' }); f.inp.focus();
+}

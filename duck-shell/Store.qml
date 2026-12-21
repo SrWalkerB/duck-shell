@@ -1,0 +1,41 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// Todas as escolhas da pessoa, num arquivo só.
+Singleton {
+    readonly property alias data: adapter
+    // O que vem de fábrica, para o "Voltar ao padrão".
+    readonly property var factory: ({ dark: false, accent: "#a3213f", glass: 0.74, night: false, nightTemp: 4300, animations: true, iconSize: 52, dockHide: "never", dockNames: false, wallpaper: "", deskIcons: true, deskPlaces: true, terminal: "" })
+    function same(keys) { return keys.every(k => String(adapter[k]) === String(factory[k])); }
+    function restore(keys) { keys.forEach(k => adapter[k] = factory[k]); }
+    FileView {
+        path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/duck-shell/settings.json"
+        blockLoading: true
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onAdapterUpdated: writeAdapter()
+        JsonAdapter {
+            id: adapter
+            property bool dark: false
+            property string accent: "#a3213f"
+            property real glass: 0.74
+            property bool dnd: false
+            property bool night: false
+            property int nightTemp: 4300 // de 2500 (forte) a 6000 (fraca)
+            property bool animations: true
+            property int iconSize: 52
+            property string dockHide: "never" // never | max | auto
+            property bool dockNames: false // mostra o título de cada janela aberta
+            property string wallpaper // vazio: o que vem com o shell
+            property bool deskIcons: true
+            property bool deskPlaces: true // Documentos, Downloads e Lixeira na área de trabalho
+            property list<string> appKeys: [] // apps com atalho próprio; as teclas ficam com o KWin
+            property list<string> pinned: ["org.mozilla.firefox", "org.gnome.Nautilus", "org.gnome.Ptyxis", "foot", "org.gnome.TextEditor", "org.gnome.Calculator", "duck-settings"] // só aparecem os que existem
+            property list<string> order: []
+            property string terminal // vazio: automático
+        }
+    }
+}

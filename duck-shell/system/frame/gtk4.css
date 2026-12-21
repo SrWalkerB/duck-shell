@@ -1,0 +1,35 @@
+windowcontrols { border-spacing: 2px; }
+windowcontrols > button { min-width: 36px; min-height: 30px; padding: 0; margin: 0; border: 0; border-radius: 9px; background: none; box-shadow: none; -gtk-icon-shadow: none; }
+windowcontrols > button:hover { background-color: alpha(#a3213f, .15); }
+windowcontrols > button.close:hover { background-color: #d3304a; color: #fff; }
+windowcontrols > button > image { opacity: 0; min-width: 0; min-height: 0; margin: 0; padding: 0; }
+windowcontrols > button.minimize { background-image: -gtk-recolor(url("duck-minimize-symbolic.svg")); background-size: 24px 24px; background-position: center; background-repeat: no-repeat; }
+windowcontrols > button.maximize { background-image: -gtk-recolor(url("duck-maximize-symbolic.svg")); background-size: 24px 24px; background-position: center; background-repeat: no-repeat; }
+window.maximized windowcontrols > button.maximize { background-image: -gtk-recolor(url("duck-restore-symbolic.svg")); background-size: 24px 24px; background-position: center; background-repeat: no-repeat; }
+windowcontrols > button.close { background-image: -gtk-recolor(url("duck-close-symbolic.svg")); background-size: 24px 24px; background-position: center; background-repeat: no-repeat; }
+:root {
+  --accent-bg-color: #a3213f;
+  --window-bg-color: #fffdfb;
+  --view-bg-color: #fffdfb;
+  --headerbar-bg-color: #fdf4ee;
+  --headerbar-backdrop-color: #fdf4ee;
+  --sidebar-bg-color: #fdf4ee;
+  --sidebar-backdrop-color: #fdf4ee;
+  --window-fg-color: #33191c;
+  --view-fg-color: #33191c;
+  --headerbar-fg-color: #33191c;
+  --sidebar-fg-color: #33191c;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --accent-bg-color: #a3213f;
+  --window-bg-color: #2a1a22;
+  --view-bg-color: #2a1a22;
+  --headerbar-bg-color: #35222b;
+  --headerbar-backdrop-color: #35222b;
+  --sidebar-bg-color: #35222b;
+  --sidebar-backdrop-color: #35222b;
+  --window-fg-color: #f8ecec;
+  --view-fg-color: #f8ecec;
+  --headerbar-fg-color: #f8ecec;
+  --sidebar-fg-color: #f8ecec;
+} }

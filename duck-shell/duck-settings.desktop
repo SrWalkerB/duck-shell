@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Configurações
+Comment=Rede, som, visual, dock e teclado
+Keywords=ajustes;settings;wifi;som;tema;dock;teclado;
+Icon=preferences-system
+Exec=sh -c 'exec quickshell -p "$HOME/.local/share/duck-shell" ipc call duck open settings ""'
+Categories=Settings;

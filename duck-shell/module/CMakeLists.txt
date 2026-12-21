@@ -1,0 +1,37 @@
+cmake_minimum_required(VERSION 3.22)
+project(duck LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_VISIBILITY_PRESET hidden)
+set(CMAKE_AUTOMOC ON)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui DBus Qml Quick)
+find_package(Qt6 COMPONENTS GuiPrivate) # nem toda versão do Qt separa esta parte
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(WAYLAND REQUIRED IMPORTED_TARGET wayland-client)
+qt_policy(SET QTP0001 NEW)
+
+set(protocols)
+foreach(p plasma-window-management org-kde-plasma-virtual-desktop zkde-screencast-unstable-v1 kde-output-device-v2 kde-output-management-v2)
+  set(xml ${CMAKE_SOURCE_DIR}/protocols/${p}.xml)
+  add_custom_command(OUTPUT ${p}.h COMMAND wayland-scanner client-header ${xml} ${p}.h DEPENDS ${xml})
+  add_custom_command(OUTPUT ${p}.c COMMAND wayland-scanner private-code ${xml} ${p}.c DEPENDS ${xml})
+  list(APPEND protocols ${CMAKE_BINARY_DIR}/${p}.h ${CMAKE_BINARY_DIR}/${p}.c)
+endforeach()
+
+add_library(protocols OBJECT ${protocols})
+set_target_properties(protocols PROPERTIES POSITION_INDEPENDENT_CODE ON AUTOMOC OFF)
+target_link_libraries(protocols PUBLIC PkgConfig::WAYLAND)
+
+qt_add_qml_module(duck URI Duck VERSION 1.0 PLUGIN_TARGET duck NO_GENERATE_PLUGIN_SOURCE NO_PLUGIN_OPTIONAL CLASS_NAME DuckPlugin
+  OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/Duck SOURCES plugin.cpp kwin.h kwin.cpp windows.h windows.cpp stream.h stream.cpp share.h share.cpp shot.h shot.cpp keys.h keys.cpp displays.h displays.cpp files.h files.cpp)
+target_include_directories(duck PRIVATE ${CMAKE_BINARY_DIR} ${CMAKE_SOURCE_DIR})
+target_link_libraries(duck PRIVATE Qt6::Core Qt6::Gui Qt6::GuiPrivate Qt6::DBus Qt6::Qml Qt6::Quick protocols)
+target_link_options(duck PRIVATE -s -Wl,--as-needed -Wl,-z,defs)
+
+add_executable(duck-cast cast.cpp)
+target_include_directories(duck-cast PRIVATE ${CMAKE_BINARY_DIR})
+target_link_libraries(duck-cast PRIVATE protocols)
+target_link_options(duck-cast PRIVATE -s)
+option(PORTABLE "Resultado que serve em outra distribuição; pede a libstdc++ estática" OFF)
+if(PORTABLE)
+  target_link_options(duck-cast PRIVATE -static-libstdc++ -static-libgcc)
+endif()

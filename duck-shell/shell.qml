@@ -1,0 +1,54 @@
+//@ pragma UseQApplication
+//@ pragma IconTheme Papirus
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Services.Polkit
+import Duck
+
+ShellRoot {
+    Variants {
+        model: Quickshell.screens
+        Scope {
+            id: per
+            required property var modelData
+            Wallpaper { screen: per.modelData }
+            TopBar { screen: per.modelData }
+            Dock { screen: per.modelData }
+        }
+    }
+    // Cada painel só existe, e só ocupa memória, enquanto está aberto.
+    LazyLoader { active: Ui.open !== "" && Ui.open !== "power"; component: Panels {} }
+    LazyLoader { active: Ui.open === "power"; component: PowerDialog {} }
+    LazyLoader { active: Ui.settings !== ""; component: Settings {} }
+    Binding { target: Share; property: "helper"; value: Quickshell.shellPath("lib/duck-cast") }
+    PolkitAgent { id: polkit }
+    LazyLoader { active: polkit.isActive; component: AuthDialog { flow: polkit.flow } }
+    LazyLoader { active: Share.request.app !== undefined; component: SharePicker {} }
+    LazyLoader { active: Notices.toasts.length > 0 && !["quick", "back", "cal"].includes(Ui.open); component: Toasts {} }
+    LazyLoader { id: osd; property bool on: false; active: on; component: Osd {} }
+    Timer { id: osdOff; interval: 1300; onTriggered: osd.on = false }
+    Connections { target: Sound; function onChanged() { if (Ui.open !== "quick") { osd.on = true; osdOff.restart(); } } }
+    LazyLoader { active: Ui.said !== null; component: Say {} }
+    LazyLoader { active: Ui.capture !== ""; component: Variants { model: Quickshell.screens; Capture { required property var modelData; screen: modelData } } }
+    LazyLoader { active: Ui.search; component: Search {} }
+    LazyLoader { active: Screens.trial !== null; component: KeepScreen {} }
+    LazyLoader { active: Apps.asking; component: NoTerminal {} }
+    LazyLoader { active: Desktop.emptying; component: EmptyTrash {} }
+    LazyLoader { active: Ui.menu !== null; component: Menu {} }
+    readonly property bool keys: Actions.ready // registra os atalhos desde o começo
+    readonly property bool ready: Session.user !== "" // liga o tema e a luz noturna desde o começo
+
+    // Usado pelos testes: qs -p duck-shell ipc call duck state
+    IpcHandler {
+        target: "duck"
+        function state(): string { return JSON.stringify({ desktop: Windows.desktop, windows: Windows.list.map(w => ({ app: w.appId, title: w.title, active: w.active, minimized: w.minimized })) }); }
+        function go(i: int): string { Windows.goDesktop(i); return JSON.stringify(Windows.desktops); }
+        function open(name: string, page: string): string { if (name === "settings") { Ui.openSettings(page); return Ui.settings; } Ui.show(name, Quickshell.screens[0], page); return Ui.open; }
+        function close(): void { Ui.close(); }
+        function act(id: string): void { Actions.run(id); }
+        function status(): string { return JSON.stringify({ open: Ui.open, page: Ui.page, settings: Ui.settings, net: Net.label, wifi: Net.list, vol: Sound.volume, muted: Sound.muted, outs: Sound.outs.map(Sound.label), layouts: Session.layouts, layout: Session.layout, notices: Notices.list.map(n => n.summary), toasts: Notices.toasts.length, background: Background.list, units: Background.units, dnd: Store.data.dnd, night: Store.data.night, dark: Store.data.dark, apps: Apps.visible.map(a => a.id), sharing: Share.active, asking: polkit.isActive, polkit: polkit.isRegistered }); }
+        function probe(): string { return JSON.stringify({ said: Ui.said?.text ?? "", capture: Ui.capture, search: Ui.search, menu: (Ui.menu?.items ?? []).filter(i => i).map(i => i.text), can: (Ui.menu?.items ?? []).filter(i => i && !i.off).map(i => i.text), sel: Desktop.sel, cells: Desktop.cells, grid: [Desktop.cols, Desktop.rows], naming: Desktop.naming, trial: Screens.trial !== null, emptying: Desktop.emptying, noTerminal: Apps.asking, terminals: Apps.terminals.map(e => e.id), terminal: Apps.terminal?.id ?? "", dock: Ui.dock, screens: Displays.list.map(d => ({ mode: d.modes[d.mode], scale: d.scale })) }); }
+        function hide(mode: string): void { Store.data.dockHide = mode; }
+    }
+}

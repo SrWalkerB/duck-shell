@@ -1,0 +1,6 @@
+#%PAM-1.0
+# Como a tela de bloqueio confere a senha: do mesmo jeito que o login do sistema.
+auth        include       password-auth
+account     include       password-auth
+password    include       password-auth
+session     include       password-auth

@@ -1,0 +1,119 @@
+# Testes
+
+## Onde testar
+
+| VM | Para quê | Estado |
+|---|---|---|
+| Arch | referência de velocidade, com Hyprland, e nosso shell no KWin | existe |
+| Fedora 45 | igual ao PC; é a que decide se vai para o PC | existe |
+| PC | teste final, com a placa de vídeo real | só na etapa 6 |
+
+Arch e Fedora têm versões diferentes de Qt, KWin e Quickshell. Anotar a versão junto do resultado quando algo falhar só em uma.
+
+## O que medir
+
+Sempre com a VM recém-ligada, sem apps abertos, mesma memória e mesmos núcleos. Repetir três vezes e usar o valor do meio.
+
+| Medida | Como |
+|---|---|
+| Memória da sessão e CPU parado | `scripts/session-mem.sh` |
+| Memória do sistema todo | `free -m` |
+| Tempo do login até a dock | criar |
+| Tempo para abrir menu | criar |
+| Quadros perdidos na animação | criar; o número que vale é o do PC |
+
+## Resultados
+
+Memória da sessão sem apps, em 2026-12-21, VM com 8 núcleos e 8 GB. Uma ou duas medidas cada, então servem de ideia, não de prova.
+
+| Sessão | Arch | Fedora | CPU parado |
+|---|---|---|---|
+| **KWin + Duck Shell** (barra, dock e papel de parede) | 362 MB | 316 MB | 0,1% a 0,3% |
+| **KWin + Duck Shell completo** (mais rede, som, avisos, painéis e compartilhamento) | 394 MB | 370 MB | 0,0% a 0,1% |
+| **KWin + Duck Shell completo, sem peças do Plasma** | falta | 323 a 334 MB | 0,0% a 0,1% |
+| KWin + primeira versão do shell | 310 MB | não roda | 0,0% |
+| Hyprland + nosso shell | 334 MB | falta | perto de 0% |
+| Hyprland + DMS | 423 a 465 MB | falta | 0,0% a 4,4% |
+| KWin + Plasma | 564 a 708 MB | falta | 0,0% |
+| GNOME | falta | falta | falta |
+
+GNOME no PC, em uso real: cerca de 590 MB. Não dá para comparar direto com a VM, por isso ele também entra na lista.
+
+## Duck Shell nas VMs
+
+    scripts/vm.sh -n fedora start      # abre a VM em janela; o Arch é -n kwin
+    scripts/vm.sh -n fedora use duck   # entra na sessão do Duck Shell
+    scripts/duck.sh fedora run         # recarrega depois de editar duck-shell/
+    scripts/duck.sh fedora log         # erros do shell
+    scripts/shots.sh fedora PASTA      # foto de cada painel
+
+Testes com mouse e teclado de verdade. Fecham apps e mudam ajustes, então rode nas VMs de teste (`kwin` é o Arch, `ftest` é um Fedora separado):
+
+    scripts/test-duck.py ftest         # dock, miniaturas e áreas
+    scripts/test-bar.py ftest          # barra, painéis, avisos, som e teclado
+    scripts/test-settings.py ftest     # janela de Configurações
+    scripts/test-config.py ftest       # resolução, papel de parede, atalhos, busca e áreas
+    scripts/test-dock.py ftest         # arrastar, menu, nomes e muitas janelas
+    scripts/test-tab.py ftest          # Alt + Tab
+    scripts/test-search.py ftest       # busca rápida
+    scripts/test-shot.py ftest         # print de tela
+    scripts/test-desk.py ftest         # arquivos e grade da área de trabalho
+    scripts/test-term.py ftest         # terminal; tira e põe o foot e o ptyxis na VM
+    scripts/test-files.py ftest        # arrastar entre a área de trabalho e o app Arquivos
+    scripts/test-lock.sh ftest PASTA   # bloqueia, erra e acerta a senha
+    scripts/test-share.sh ftest PASTA  # compartilha a tela e confere a imagem
+    scripts/test-auth.sh ftest PASTA   # pede a senha de administrador, erra, acerta e cancela
+    scripts/test-wifi.sh kwin PASTA    # cria uma rede Wi-Fi de mentira; só no Arch
+
+As ajudas dos testes novos ficam em `scripts/duck.py`. Um teste por vez em cada VM: eles dividem o mesmo mouse.
+
+Memória só do shell depois dessas seis partes, sem apps abertos: 118 MB no Arch e 130 MB no Fedora (Pss), sem gastar processador em 15 s parado.
+
+A VM `fedora` fica só com o shell, sem app nenhum, para ver o que é nosso e o que falta. Para pôr ou tirar os apps de teste: `scripts/test-apps.sh fedora on` ou `off`.
+
+Desligue a VM com `scripts/vm.sh -n fedora stop` ou pelo botão de desligar do shell. Fechar a janela dela é como tirar da tomada: o que acabou de ser instalado pode se perder.
+
+Recriar a VM Fedora: `scripts/vm.sh -n fedora ssh 'bash -s' < scripts/provision-fedora.sh`.
+
+## Usar as VMs
+
+    scripts/vm.sh start            # abre a VM em janela
+    scripts/vm.sh use labwc        # troca o compositor: labwc | hyprland | kwin
+    scripts/vm.sh stop
+    scripts/vm.sh restore hyprland # volta ao snapshot limpo (VM desligada)
+    scripts/compare.sh labwc hyprland kwin   # memória + teste do dock + prints em shots/
+
+Usuário e senha da VM: `dev` / `dev`. Depois de editar o shell, rode `scripts/vm.sh use labwc` para recarregar.
+
+- `shell/Theme.qml`: cores, tamanhos e apps fixados
+- `shell/{Bar,Dock,Launcher,Workspaces}.qml`: as peças
+- `compositors/hyprland/hyprland.lua`: tudo flutuante, minimizar, metades de tela, barra de título
+- `compositors/`: config de cada compositor (atalhos, bordas)
+
+Atalhos: Super+Espaço apps, Super+Enter terminal, Super+Q fecha, Super+setas encaixa/maximiza/minimiza, Super+1..4 workspace, Alt+Tab troca de janela. No Hyprland, Super+arrastar move de qualquer ponto.
+
+### Hyprland
+
+A barra de título é o plugin hyprbars, compilado para a versão exata do Hyprland. Depois de atualizar o Hyprland:
+
+    scripts/vm.sh ssh 'bash /mnt/project/scripts/hyprbars.sh'
+
+Apps que desenham a própria barra entram na regra `own-titlebar` e em `has_bar` do `hyprland.lua`.
+
+Recriar do zero: `vm.sh reset`, `vm.sh start`, `vm.sh ssh 'bash -s' < scripts/provision.sh`, reiniciar a VM.
+
+### Comparar lado a lado
+
+Três VMs independentes; `-n` escolhe qual (sem `-n` é a nossa):
+
+| VM | O que roda |
+|---|---|
+| `main` | Hyprland + nosso shell |
+| `dms` | Hyprland + DMS (antigo DankMaterialShell, hoje Dux Modular Shell) |
+| `kwin` | KWin + Plasma, layout em `scripts/plasma-layout.js` |
+
+    scripts/vm.sh -n dms start
+    scripts/vm.sh -n kwin stop
+    scripts/vm.sh -n dms restore pronto   # volta ao estado inicial (VM desligada)
+
+`vm/golden.qcow2` é a base das VMs `dms` e `kwin`: não apague enquanto usar as duas.

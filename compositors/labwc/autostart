@@ -1,0 +1,4 @@
+gsettings set org.gnome.desktop.wm.preferences button-layout ':minimize,maximize,close'
+wlr-randr --output Virtual-1 --custom-mode 1600x900
+swaybg -c '#2b3a55' >/dev/null 2>&1 &
+qs -p /mnt/project/shell >/tmp/shell.log 2>&1 &

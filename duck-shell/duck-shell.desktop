@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Duck Shell
+Comment=Libera para o Duck Shell a lista de janelas, as áreas, as miniaturas e o print de tela do KWin
+Exec=/usr/bin/quickshell
+NoDisplay=true
+X-KDE-Wayland-Interfaces=org_kde_plasma_window_management,org_kde_plasma_virtual_desktop_management,zkde_screencast_unstable_v1
+X-KDE-DBUS-Restricted-Interfaces=org.kde.KWin.ScreenShot2

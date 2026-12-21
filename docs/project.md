@@ -8,6 +8,7 @@ Um shell leve e bonito para usar no Fedora: dock, barra, menus, busca, avisos e 
 
 | O quê | Alvo | Medido até agora |
 |---|---|---|
+| Computador mínimo | 4 GB de RAM, com navegador e alguns apps abertos sem travar | falta testar; as VMs de teste já têm 4 GB |
 | Memória da sessão, sem apps | até 400 MB com tudo pronto, sempre abaixo do GNOME | KWin + nosso shell 310 MB; Hyprland + nosso shell 334 MB |
 | CPU parado | perto de 0% | 0,0% |
 | Abrir menu, painel ou busca | menos de 100 ms | falta medir |

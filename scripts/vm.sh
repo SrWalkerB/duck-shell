@@ -10,6 +10,13 @@ case "$NAME" in
   kwin) VM="$ROOT/vm/kwin"; PORT=2224; BASE="$ROOT/vm/golden.qcow2" ;;
   fedora) VM="$ROOT/vm/fedora"; PORT=2225; BASE="$VM/image/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2" ;;
   ftest)  VM="$ROOT/vm/ftest";  PORT=2226; BASE="$ROOT/vm/fedora/image/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2" ;; # Fedora para testes automáticos
+  # Só para comparar a memória com outros desktops (scripts/bench.sh); podem ser apagadas à vontade.
+  arch-gnome) VM="$ROOT/vm/bench/$NAME"; PORT=2231; BASE="$ROOT/vm/Arch-Linux-x86_64-cloudimg.qcow2" ;;
+  arch-hyprland) VM="$ROOT/vm/bench/$NAME"; PORT=2235; BASE="$ROOT/vm/golden.qcow2" ;;
+  dev) VM="$ROOT/vm/dev"; PORT=2236; BASE="$ROOT/vm/golden.qcow2"; VM_SRC="$VM/src" ;; # cópia da kwin com a própria pasta de código (git worktree), para desenvolver enquanto as outras são medidas
+  arch-kde)   VM="$ROOT/vm/bench/$NAME"; PORT=2232; BASE="$ROOT/vm/Arch-Linux-x86_64-cloudimg.qcow2" ;;
+  fedora-gnome) VM="$ROOT/vm/bench/$NAME"; PORT=2233; BASE="$ROOT/vm/fedora/image/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2" ;;
+  fedora-kde)   VM="$ROOT/vm/bench/$NAME"; PORT=2234; BASE="$ROOT/vm/fedora/image/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2" ;;
   *) echo "VM desconhecida: $NAME" >&2; exit 1 ;;
 esac
 mkdir -p "$VM"; DISK="$VM/disk.qcow2"; PID="$VM/qemu.pid"
@@ -33,7 +40,7 @@ start() {
     -device virtio-keyboard-pci -device virtio-tablet-pci \
     -audiodev "$2",id=snd -device virtio-sound-pci,audiodev=snd \
     -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:$PORT-:22 \
-    -virtfs local,path="$ROOT",mount_tag=project,security_model=none,readonly=on \
+    -virtfs local,path="${VM_SRC:-$ROOT}",mount_tag=project,security_model=none,readonly=on \
     -qmp unix:"$VM/qmp.sock",server,nowait -serial file:"$VM/serial.log" \
     -pidfile "$PID" -daemonize
   local end=$((SECONDS + 60)); while ((SECONDS < end)); do answers && { echo "VM pronta"; return; }; running || { echo "A VM fechou enquanto ligava; veja $VM/serial.log" >&2; exit 1; }; sleep 1; done

@@ -12,7 +12,8 @@ Rectangle {
     signal accepted()
     Layout.fillWidth: true
     implicitWidth: 240; implicitHeight: 46; radius: 14
-    color: Theme.field; border { width: 2; color: Theme.accent }
+    color: Theme.field; border { width: input.activeFocus ? 2 : 1; color: input.activeFocus ? Theme.accent : Theme.line }
+    MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onPressed: input.forceActiveFocus() } // a caixa toda recebe o clique
     RowLayout {
         anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
         spacing: 10

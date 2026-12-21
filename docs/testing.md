@@ -64,8 +64,10 @@ Testes com mouse e teclado de verdade. Fecham apps e mudam ajustes, então rode 
     scripts/test-share.sh ftest PASTA  # compartilha a tela e confere a imagem
     scripts/test-auth.sh ftest PASTA   # pede a senha de administrador, erra, acerta e cancela
     scripts/test-wifi.sh kwin PASTA    # cria uma rede Wi-Fi de mentira; só no Arch
+    scripts/test-keyboard.py ftest     # adicionar, subir, tirar e usar teclados
+    scripts/test-anim.py ftest         # efeito das janelas e velocidade das animações
 
-As ajudas dos testes novos ficam em `scripts/duck.py`. Um teste por vez em cada VM: eles dividem o mesmo mouse.
+As ajudas dos testes novos ficam em `scripts/duck.py`. Para ver uma animação quadro a quadro, `scripts/film.py SEGUNDOS` roda dentro da VM e devolve um tar com os quadros que mudaram; com `AnimationDurationFactor` alto (em kdeglobals) dá para filmar em câmera lenta. Um teste por vez em cada VM: eles dividem o mesmo mouse.
 
 Memória só do shell depois dessas seis partes, sem apps abertos: 118 MB no Arch e 130 MB no Fedora (Pss), sem gastar processador em 15 s parado.
 

@@ -17,8 +17,8 @@ Singleton {
         ["Rede sem fio", "net", "wifi internet senha"], ["Rede com cabo", "net", "ethernet internet"], ["Parear aparelho", "bt", "fone mouse teclado controle"],
         ["Resolução", "screen", "monitor tamanho 1080 1440 4k"], ["Atualização da tela", "screen", "hz hertz taxa"], ["Tamanho de tudo", "screen", "escala zoom letra"], ["Luz noturna", "screen", "cor quente noite"],
         ["Volume", "sound", "audio som"], ["Saída de som", "sound", "caixa fone hdmi"], ["Microfone", "sound", "entrada gravar"],
-        ["Tema claro ou escuro", "look", "modo noite dark light"], ["Papel de parede", "look", "fundo imagem foto wallpaper"], ["Cor de destaque", "look", "carmim azul verde"], ["Animações", "look", "efeitos movimento"], ["Opacidade", "look", "vidro transparencia transparente"],
+        ["Tema claro ou escuro", "look", "modo noite dark light"], ["Papel de parede", "look", "fundo imagem foto wallpaper"], ["Cor de destaque", "look", "carmim azul verde"], ["Animações", "look", "efeitos movimento velocidade rapido lento reduzir desligar"], ["Opacidade", "look", "vidro transparencia transparente"],
         ["Tamanho dos ícones da dock", "dock", "barra"], ["Esconder a dock", "dock", "ocultar automatica"], ["Dock com nomes", "dock", "estilo titulos barra de tarefas"],
         ["Ícones na área de trabalho", "desk", "arquivos pastas mostrar esconder"], ["Organizar os ícones", "desk", "nome tipo grade"],
-        ["Não perturbe", "notices", "silencio notificacoes"], ["Trocar o teclado", "keyboard", "layout idioma portugues ingles"], ["Terminal padrão", "apps", "console linha de comando"], ["Trocar atalhos", "keys", "teclas print super"], ["Versão do sistema", "system", "memoria processador disco kernel sobre"]]
+        ["Não perturbe", "notices", "silencio notificacoes"], ["Adicionar teclado", "keyboard", "layout idioma portugues ingles abnt abnt2 internacional"], ["Trocar o teclado", "keyboard", "layout idioma ordem tirar"], ["Terminal padrão", "apps", "console linha de comando"], ["Trocar atalhos", "keys", "teclas print super"], ["Versão do sistema", "system", "memoria processador disco kernel sobre"]]
 }

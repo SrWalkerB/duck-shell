@@ -89,7 +89,7 @@ Todos podem ser trocados em Configurações → Atalhos.
 
 ## O que falta
 
-- animações das janelas e visão geral das áreas
+- visão geral das áreas
 - apagar a tela e suspender sozinho
 - aviso ao conectar pendrive
 - várias telas

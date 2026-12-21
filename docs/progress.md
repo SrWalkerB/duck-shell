@@ -4,7 +4,7 @@ O que estamos fazendo agora. Atualizar no fim de cada etapa.
 
 **Agora:** etapa 1, no Duck Shell de verdade (`duck-shell/`).
 **Peças do KDE que faltam trocar:** só a que desenha as miniaturas (`kpipewire`).
-**Próxima:** animações das janelas (F19), apagar a tela e suspender sozinho, pendrive (F20).
+**Próxima:** apagar a tela e suspender sozinho, pendrive (F20).
 
 ## Etapas
 
@@ -32,7 +32,7 @@ Cada etapa termina com testes nas duas VMs e a sua aprovação.
 - [x] Barra: apps, rede, som, microfone, teclado, segundo plano, calendário e avisos
 - [x] Barra de título das janelas com o nosso visual (F05)
 - [ ] Vidro com desfoque no Fedora: o Quickshell 0.2 de lá não tem, o 0.3 do Arch tem
-- [ ] Animações das janelas (F19)
+- [x] Animações das janelas (F19); falta conferir no monitor do PC
 
 ### 3. Uso diário
 - [x] F07, F09, F10 e F11

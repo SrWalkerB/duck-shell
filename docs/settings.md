@@ -9,7 +9,7 @@ Comparação feita em 2026-12-21 com o GNOME 51.2 instalado no PC (24 seções) 
 - **3**: raro. No começo usamos uma ferramenta que já existe.
 - **não**: não serve para este PC, ou não faz sentido no nosso shell.
 
-**Quem aplica** é a peça que faz a mudança acontecer. O nosso shell mostra o controle. No Duck Shell só entra na janela o que já funciona: rede, Bluetooth, resolução, Hz, tamanho de tudo, luz noturna, volume e saídas, tema, papel de parede, cor de destaque, animações, estilo, tamanho e esconder da dock, ícones da área de trabalho, quantas áreas, não perturbe, teclado em uso, atalhos e terminal padrão. O resto ainda está só no `mock/`.
+**Quem aplica** é a peça que faz a mudança acontecer. O nosso shell mostra o controle. No Duck Shell só entra na janela o que já funciona: rede, Bluetooth, resolução, Hz, tamanho de tudo, luz noturna, volume e saídas, tema, papel de parede, cor de destaque, animações, estilo, tamanho e esconder da dock, ícones da área de trabalho, quantas áreas, não perturbe, teclados (adicionar, tirar, ordem e qual usar), atalhos e terminal padrão. O resto ainda está só no `mock/`.
 
 ## O que o PC tem
 
@@ -63,7 +63,7 @@ Desktop, placa AMD, rede com cabo e Wi-Fi, Bluetooth, um monitor, teclado em ing
 | Dock: estilo, tamanho, esconder, juntar | não | Dock | 1 | nosso shell |
 | Miniaturas da dock, botão de mostrar a área de trabalho | não | Dock | 2 | nosso shell + KWin |
 | Ícones na área de trabalho | só com extensão | Áreas de trabalho | 1 | nosso shell |
-| Animações: velocidade e estilo | só liga e desliga | Animações | 1 | nosso shell + KWin |
+| Animações: velocidade e estilo | só liga e desliga | Aparência | 1, velocidade feita | nosso shell + KWin |
 
 ## Uso
 
@@ -91,7 +91,7 @@ Desktop, placa AMD, rede com cabo e Wi-Fi, Bluetooth, um monitor, teclado em ing
 |---|---|---|---|---|
 | Mouse: velocidade, aceleração, rolagem, canhoto | sim | Mouse | 1 | KWin |
 | Colar com o botão do meio | Tweaks | Mouse | 2 | KWin + apps |
-| Idiomas do teclado, ordem, tecla de troca | sim | Teclado | 1 | KWin |
+| Idiomas do teclado, ordem, tecla de troca | sim | Teclado | 1, feito | KWin |
 | Repetição, Num Lock ao iniciar | parte | Teclado | 1 | KWin |
 | Caps Lock com outra função, Compose | parte no Tweaks | Teclado | 2 | KWin |
 | Touchpad e gestos | sim | aviso em Mouse | não | sem aparelho; fazer se for para notebook |

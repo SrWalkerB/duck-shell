@@ -29,5 +29,5 @@ Singleton {
     readonly property url wallpaper: Store.data.wallpaper ? "file://" + Store.data.wallpaper.split("/").map(encodeURIComponent).join("/") : Qt.resolvedUrl("assets/wallpaper.jpg")
     readonly property string font: "Inter"
     readonly property int iconSize: Store.data.iconSize
-    function ms(t) { return Store.data.animations ? t : 0; }
+    function ms(t) { return Math.round(t * Store.data.motion); }
 }

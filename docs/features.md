@@ -39,7 +39,7 @@ O que o shell faz, em que pé está e quando conta como pronto. Por que e com o 
 | F16 | [Bloqueio e desligar](#f16-bloqueio-e-desligar) | pronto | ver | fazendo | fazendo | 1 |
 | F17 | [Configurações](#f17-configurações) | pronto | ver | fazendo | fazendo | 1 |
 | F18 | [Boas-vindas](#f18-boas-vindas) | pronto | ver | não | não | 2 |
-| F19 | [Animações](#f19-animações) | pronto | sim | não | não | 1 |
+| F19 | [Animações](#f19-animações) | pronto | sim | pronto | testar | 1 |
 | F20 | [Pendrive e discos](#f20-pendrive-e-discos) | parte | ver | não | não | 1 |
 | F21 | [Histórico do que foi copiado](#f21-histórico-do-que-foi-copiado) | não | ver | testar | testar | 2 |
 | F22 | [Compartilhar tela](#f22-compartilhar-tela) | não | ver | fazendo | fazendo | 1 |
@@ -172,6 +172,7 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 - [x] Papel de parede, também na tela de bloqueio
 - [x] Área de trabalho: ícones e quantas áreas
 - [x] Atalhos: trocar qualquer um, com aviso se a tecla já tem dono, e atalho para abrir um app
+- [x] Teclado: adicionar com busca (nomes em português, acha "ABNT2"), tirar, mudar a ordem, até quatro, e uma caixa para testar os acentos
 - [x] "Voltar ao padrão" em cada página
 - [x] Busca
 - [ ] Todas as linhas de ordem 1 em [settings.md](settings.md)
@@ -183,9 +184,12 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 - [ ] Aparece uma vez e dá para abrir de novo
 
 ### F19 Animações
-- [ ] Tempos da tabela em [architecture.md](architecture.md)
+- [x] Efeito próprio no KWin (`duck-shell/system/effect`): abrir, fechar, minimizar até o ícone da dock, maximizar e encaixar, com os tempos da tabela em [architecture.md](architecture.md)
+- [x] Os efeitos do KDE que fariam o mesmo ficam desligados; os painéis do shell não ganham animação dobrada
+- [x] Minimizar e voltar podem ser interrompidos no meio, sem pulo
+- [x] Ícone da dock pulsa enquanto o app abre
+- [x] Velocidade: Nenhuma, Rápidas, Normais e Lentas, para janelas e shell juntos
 - [ ] Sem quadro perdido no monitor do PC
-- [ ] Velocidade ajustável e "reduzir movimento"
 
 ### F20 Pendrive e discos
 - [ ] Aviso ao conectar, abrir, ejetar com segurança

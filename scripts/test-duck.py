@@ -13,7 +13,8 @@ def eq(name, got, want):
     global bad; ok = got == want; bad += not ok; print("ok   " if ok else "FALHA", f"{name}: {got}" + ("" if ok else f" (esperado {want})"))
 def at(i): n = 5; w = n * 58 + 8 * (n + 2) + 1 + 58 + 28; return 800 - w / 2 + i * 66 + 29  # centro do ícone i na dock padrão
 Y = 845
-duck("sh", "pkill gnome-calculato; pkill -x foot; pkill nautilus; rm -f ~/.config/duck-shell/settings.json; sleep .5"); duck("run")
+# a dock com cinco apps, mesmo que a VM tenha outros (o test-term deixa o ptyxis instalado)
+duck("sh", "pkill gnome-calculato; pkill -x foot; pkill nautilus; echo '{ \"pinned\": [\"org.gnome.Nautilus\",\"foot\",\"org.gnome.TextEditor\",\"org.gnome.Calculator\",\"duck-settings\"] }' > ~/.config/duck-shell/settings.json; sleep .5"); duck("run")
 mouse("move", 300, 400)
 eq("sem janelas", state()["windows"], [])
 mouse("click", int(at(3)), Y, "sleep", 2.2, "move", 300, 400); eq("clique abre o app", win("Calculator"), ["ativa"])

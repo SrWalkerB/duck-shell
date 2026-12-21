@@ -19,6 +19,12 @@ if [[ ! -f $conf/duck-shell/first-run ]]; then
   l=$(gsettings get org.gnome.shell favorite-apps 2>/dev/null | grep -oE "[^' ]+\.desktop" | sed 's/\.desktop$//; s/.*/"&"/' | paste -sd,) || l=
   [[ -z $l || -e $conf/duck-shell/settings.json ]] || printf '{ "pinned": [%s,"duck-settings"] }\n' "$l" > "$conf/duck-shell/settings.json"
   kwriteconfig6 --file kwinrc --group Desktops --key Number 4; touch "$conf/duck-shell/first-run"; fi
+# Animações das janelas: as nossas no lugar das três do KDE que fazem o mesmo. Ao trocar de área, o fundo fica parado.
+rm -rf "$data/kwin/effects/duck-windows"; mkdir -p "$data/kwin/effects"; cp -r "$src/system/effect" "$data/kwin/effects/duck-windows"
+for e in scale squash maximize; do kwriteconfig6 --file kwinrc --group Plugins --key ${e}Enabled false; done
+kwriteconfig6 --file kwinrc --group Plugins --key duck-windowsEnabled true; kwriteconfig6 --file kwinrc --group Effect-slide --key SlideBackground false
+m=$(sed -n 's/.*"motion": \([0-9.]*\).*/\1/p' "$conf/duck-shell/settings.json" 2>/dev/null) || m=
+kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor "${m:-1}"
 # O KWin não lê sozinho os teclados escolhidos na instalação do sistema.
 if [[ -z $(kreadconfig6 --file kxkbrc --group Layout --key LayoutList) ]]; then
   l=$(localectl | sed -n 's/^ *X11 Layout: //p'); v=$(localectl | sed -n 's/^ *X11 Variant: //p')

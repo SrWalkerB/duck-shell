@@ -81,7 +81,7 @@ PanelWindow {
                     IconImage { implicitSize: 18; source: tray.modelData.icon }
                 }
             }
-            Pill { visible: Session.layouts.length > 1; hint: "Trocar o teclado"; text: (Session.layouts[Session.layout]?.code ?? "").toUpperCase(); onClicked: Session.nextLayout() }
+            Pill { visible: Session.layouts.length > 1; hint: "Trocar o teclado"; text: Session.layouts[Session.layout]?.tag ?? ""; onClicked: Session.nextLayout() }
             Pill {
                 id: quick
                 hint: `Controles rápidos. Rede: ${Net.label}. Volume: ${Math.round(Sound.volume * 100)}%`

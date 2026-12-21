@@ -1,0 +1,6 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": { "Id": "duck-windows", "Name": "Duck: janelas", "Description": "Abrir, fechar, minimizar, maximizar e encaixar", "Category": "Appearance", "License": "GPL-3.0", "EnabledByDefault": true },
+    "X-KDE-Ordering": 60,
+    "X-Plasma-API": "javascript"
+}

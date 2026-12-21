@@ -93,7 +93,7 @@ FloatingWindow {
         contentHeight: body.y + body.implicitHeight + 32; clip: true; boundsBehavior: Flickable.StopAtBounds
         RowLayout {
             id: head
-            readonly property var keys: ({ look: ["dark", "accent", "wallpaper", "glass", "animations"], dock: ["iconSize", "dockHide", "dockNames"], desk: ["deskIcons", "deskPlaces"], screen: ["night", "nightTemp"], apps: ["terminal"] })[win.page[0]] ?? []
+            readonly property var keys: ({ look: ["dark", "accent", "wallpaper", "glass", "motion"], dock: ["iconSize", "dockHide", "dockNames"], desk: ["deskIcons", "deskPlaces"], screen: ["night", "nightTemp"], apps: ["terminal"] })[win.page[0]] ?? []
             x: 32; y: 22; width: scroll.width - 64; height: 36
             Label { Layout.fillWidth: true; text: win.page[1]; font { pixelSize: 24; weight: Font.Bold } }
             TextButton { visible: !Store.same(head.keys); text: "Voltar ao padrão"; onClicked: Store.restore(head.keys) }
@@ -213,9 +213,9 @@ FloatingWindow {
                 }
             }
             Section {
-                title: "Barra, dock e painéis"
+                title: "Movimento e vidro"
                 Line { visible: Theme.blur; name: "Opacidade"; note: "Menos é mais transparente"; Slide { Layout.preferredWidth: 300; hint: "Opacidade"; value: Store.data.glass; onMoved: v => Store.data.glass = Math.max(.3, Math.round(v * 100) / 100) } }
-                Line { name: "Animações"; note: "Desligado, tudo aparece na hora"; Toggle { on: Store.data.animations; hint: "Animações"; onClicked: Store.data.animations = !on } }
+                Line { name: "Animações"; note: "Vale para as janelas e para o shell"; Segment { value: Store.data.motion; options: [[0, "Nenhuma"], [.6, "Rápidas"], [1, "Normais"], [1.6, "Lentas"]]; onPicked: v => Store.data.motion = v } }
             }
         }
     }
@@ -256,16 +256,7 @@ FloatingWindow {
         }
     }
     Component { id: noticesC; Page { Section { Line { name: "Não perturbe"; note: "Os avisos vão direto para o calendário, sem aparecer na tela"; Toggle { on: Store.data.dnd; hint: "Não perturbe"; onClicked: Store.data.dnd = !on } } } } }
-    Component {
-        id: keyboardC
-        Page {
-            Section {
-                title: "Teclado em uso"
-                Repeater { model: Session.layouts; MenuRow { required property var modelData; required property int index; icon: "keyb"; text: modelData.name; detail: modelData.code.toUpperCase(); picked: Session.layout === index; mark: picked ? "check" : ""; onClicked: Session.setLayout(index) } }
-                Label { visible: !Session.layouts.length; dim: true; text: "O KWin está com o teclado padrão." }
-            }
-        }
-    }
+    Component { id: keyboardC; KeyboardPage {} }
     Component {
         id: systemC
         Page {

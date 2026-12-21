@@ -7,7 +7,7 @@ import Quickshell.Io
 Singleton {
     readonly property alias data: adapter
     // O que vem de fábrica, para o "Voltar ao padrão".
-    readonly property var factory: ({ dark: false, accent: "#a3213f", glass: 0.74, night: false, nightTemp: 4300, animations: true, iconSize: 52, dockHide: "never", dockNames: false, wallpaper: "", deskIcons: true, deskPlaces: true, terminal: "" })
+    readonly property var factory: ({ dark: false, accent: "#a3213f", glass: 0.74, night: false, nightTemp: 4300, motion: 1, iconSize: 52, dockHide: "never", dockNames: false, wallpaper: "", deskIcons: true, deskPlaces: true, terminal: "" })
     function same(keys) { return keys.every(k => String(adapter[k]) === String(factory[k])); }
     function restore(keys) { keys.forEach(k => adapter[k] = factory[k]); }
     FileView {
@@ -25,7 +25,7 @@ Singleton {
             property bool dnd: false
             property bool night: false
             property int nightTemp: 4300 // de 2500 (forte) a 6000 (fraca)
-            property bool animations: true
+            property real motion: 1 // quanto dura cada animação: 0 não anima, 0.6 rápido, 1.6 lento
             property int iconSize: 52
             property string dockHide: "never" // never | max | auto
             property bool dockNames: false // mostra o título de cada janela aberta

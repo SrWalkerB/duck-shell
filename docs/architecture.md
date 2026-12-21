@@ -113,12 +113,16 @@ Configurações: mapa completo em [settings.md](settings.md), comparado com o GN
 | App abrindo | ícone pulsa até a janela chegar | até abrir | shell |
 | Aviso novo | desliza da direita | 220 ms | shell |
 | Volume | aparece e some | 150 ms | shell |
-| Abrir e fechar janela | cresce e encolhe | 200 ms | KWin |
-| Minimizar | encolhe até o ícone na dock | 250 ms | KWin |
-| Maximizar e encaixar | estica até o lugar | 200 ms | KWin |
-| Trocar de área | desliza para o lado | 250 ms | KWin |
+| Abrir janela | cresce de 90% e aparece | 200 ms | nosso efeito no KWin |
+| Fechar janela | encolhe para 92% e some | 150 ms | nosso efeito no KWin |
+| Minimizar e voltar | encolhe até o ícone na dock e volta dele | 250 ms | nosso efeito no KWin |
+| Maximizar e encaixar | estica até o lugar | 200 ms | nosso efeito no KWin |
+| Trocar de área | desliza para o lado, com mola | ~250 ms | efeito `slide` do KWin |
+| Mostrar a área de trabalho | janelas saem pelos cantos | ~300 ms | efeito `windowaperture` do KWin |
 
-Regras: animar só posição, escala e transparência; nada anima parado; dá para interromper no meio; opção "reduzir movimento" desliga tudo.
+Regras: animar só posição, escala e transparência; nada anima parado; dá para interromper no meio. Em Configurações → Aparência → Animações a velocidade vale para tudo: o shell multiplica os seus tempos e o KWin os dele (`AnimationDurationFactor`); "Nenhuma" desliga tudo.
+
+O efeito é um arquivo JavaScript do próprio KWin, sem compilar. O `install.sh` copia para `~/.local/share/kwin/effects/duck-windows` e desliga `scale`, `squash` e `maximize`. Não há troca suave de conteúdo ao maximizar: ela deixava uma barra de título fantasma.
 
 ## Telas que ainda faltam desenhar
 

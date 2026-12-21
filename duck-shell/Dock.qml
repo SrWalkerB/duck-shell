@@ -130,7 +130,7 @@ PanelWindow {
                     readonly property var entry: Apps.find(modelData.id)
                     icon: entry?.icon ?? modelData.id
                     label: nameWidth ? windows[0]?.title || entry?.name || modelData.id : entry?.name ?? modelData.id
-                    windows: modelData.windows; size: dock.size; nameWidth: windows.length ? dock.nameWidth : 0; movable: true
+                    windows: modelData.windows; size: dock.size; opening: !windows.length && Apps.starting === modelData.id; nameWidth: windows.length ? dock.nameWidth : 0; movable: true
                     held: dock.held === modelData.key; z: held ? 2 : 0
                     transform: Translate {
                         x: it.held ? dock.heldX - it.x : dock.held ? (dock.slots[it.modelData.key] ?? it.x) - it.x : 0; y: it.held ? dock.heldY : 0

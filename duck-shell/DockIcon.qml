@@ -13,6 +13,7 @@ Item {
     property bool held: false       // sendo arrastado
     property bool target: false     // vai receber o que está sendo arrastado
     property bool movable: false
+    property bool opening: false    // pedido, mas ainda sem janela
     readonly property bool hovered: mouse.containsMouse
     readonly property bool active: windows.some(w => w.active)
     signal clicked(var mouse)
@@ -31,6 +32,11 @@ Item {
         source: Quickshell.iconPath(item.icon, "application-x-executable")
         scale: item.held ? 1.08 : mouse.pressed ? .9 : item.hovered && !item.nameWidth ? 1.06 : 1
         transform: Translate { y: item.hovered && !mouse.pressed && !item.nameWidth && !item.held ? -6 : 0; Behavior on y { NumberAnimation { duration: Theme.ms(140); easing.type: Easing.OutCubic } } }
+        SequentialAnimation on opacity {
+            running: item.opening && Store.data.motion > 0; loops: Animation.Infinite; alwaysRunToEnd: true
+            NumberAnimation { to: .45; duration: Theme.ms(380); easing.type: Easing.InOutSine }
+            NumberAnimation { to: 1; duration: Theme.ms(380); easing.type: Easing.InOutSine }
+        }
         Behavior on scale { NumberAnimation { duration: Theme.ms(140); easing.type: Easing.OutCubic } }
     }
     Label { visible: item.nameWidth > 0; x: item.size + 8; width: item.nameWidth; height: item.height - 8; verticalAlignment: Text.AlignVCenter; text: item.label; textFormat: Text.PlainText; bold: item.active; opacity: item.windows[0]?.minimized ? .6 : 1 }

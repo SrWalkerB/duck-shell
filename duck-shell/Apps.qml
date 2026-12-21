@@ -23,7 +23,10 @@ Singleton {
         if (e.runInTerminal && !terminal) return asking = true;
         run(e, e.runInTerminal ? [...inside(terminal), ...(action ?? e).command] : (action ?? e).command, e.workingDirectory);
     }
+    property string starting // app que acabou de ser pedido; o ícone dele pulsa até a janela chegar
+    Timer { id: patience; interval: 8000; onTriggered: starting = "" }
     function run(e, command, dir) {
+        starting = e.id; patience.restart();
         const name = e.id.replace(/[^A-Za-z0-9:_.]/g, c => "\\x" + c.charCodeAt(0).toString(16).padStart(2, "0"));
         Quickshell.execDetached({ command: ["systemd-run", "--user", "--scope", "--quiet", "--collect", "--slice=app.slice", `--unit=app-duck-${name}-${Date.now()}.scope`, ...command], workingDirectory: dir || Quickshell.env("HOME") });
     }

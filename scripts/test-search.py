@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Busca rápida pelo teclado: scripts/test-search.py VM"""
 from duck import *
-def ask(text, *more): do("key", "meta_l-spc", "sleep", .7, "text", text, "sleep", .7, *(more or ("key", "ret")))
+def ask(text, *more): do("key", "meta_l-spc", "sleep", .7, "text", text, "sleep", .7, *(more or ("key", "ret")), "sleep", .5)
 apps = lambda: sorted({w["app"] for w in windows()})
 fresh(); sh("mkdir -p ~/Documents/festa; echo oi > ~/Documents/festa/convite.txt")
 do("key", "meta_l-spc"); eq("Super + Espaço abre", until(lambda: probe()["search"]), True)

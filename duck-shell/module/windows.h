@@ -54,10 +54,12 @@ class WindowList : public QObject {
     QML_ELEMENT
     QML_SINGLETON
     Q_PROPERTY(QList<Window *> windows READ windows NOTIFY windowsChanged)
+    Q_PROPERTY(int killer MEMBER killer NOTIFY killerChanged) // processo do KWin que pergunta se encerra um app travado; 0 quando não há
     Q_PROPERTY(QStringList desktops MEMBER desktops NOTIFY desktopsChanged)
     Q_PROPERTY(QString desktop MEMBER desktop NOTIFY desktopChanged)
     Q_PROPERTY(bool showingDesktop MEMBER showing WRITE showDesktop NOTIFY showingChanged)
 public:
+    int killer = 0;
     static WindowList *create(QQmlEngine *, QJSEngine *);
     QList<Window *> windows() const;
     Q_INVOKABLE void goDesktop(const QString &id);
@@ -67,6 +69,7 @@ public:
 
     QList<Window *> all; QStringList desktops; QHash<QString, org_kde_plasma_virtual_desktop *> handles; QStringList stack; QString desktop; bool showing = false;
 signals:
+    void killerChanged();
     void windowsChanged(); void desktopsChanged(); void desktopChanged(); void showingChanged();
 private:
     WindowList();

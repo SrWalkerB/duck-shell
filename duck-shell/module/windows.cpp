@@ -29,13 +29,13 @@ static const org_kde_plasma_window_listener windowEvents{
     .parent_window = [](void *d, W *, W *p) { self(d)->parentWindow = p ? static_cast<Window *>(wl_proxy_get_user_data(reinterpret_cast<wl_proxy *>(p))) : nullptr; self(d)->list->update(); },
     .geometry = [](void *d, W *, int32_t x, int32_t y, uint32_t w, uint32_t h) { self(d)->rect = QRect(x, y, w, h); },
     .icon_changed = [](void *, W *) {},
-    .pid_changed = [](void *d, W *, uint32_t p) { put(self(d), self(d)->pid, int(p)); },
+    .pid_changed = [](void *d, W *, uint32_t p) { put(self(d), self(d)->pid, int(p)); self(d)->list->update(); },
     .virtual_desktop_entered = [](void *d, W *, const char *id) { auto l = self(d)->desktops; l << QString::fromUtf8(id); l.removeDuplicates(); put(self(d), self(d)->desktops, l); },
     .virtual_desktop_left = [](void *d, W *, const char *id) { auto l = self(d)->desktops; l.removeAll(QString::fromUtf8(id)); put(self(d), self(d)->desktops, l); },
     .application_menu = [](void *, W *, const char *, const char *) {},
     .activity_entered = [](void *, W *, const char *) {},
     .activity_left = [](void *, W *, const char *) {},
-    .resource_name_changed = [](void *d, W *, const char *n) { put(self(d), self(d)->resource, QString::fromUtf8(n)); },
+    .resource_name_changed = [](void *d, W *, const char *n) { put(self(d), self(d)->resource, QString::fromUtf8(n)); self(d)->list->update(); },
     .client_geometry = [](void *, W *, int32_t, int32_t, uint32_t, uint32_t) {},
     .mapped = [](void *, W *) {},
 };
@@ -117,6 +117,8 @@ void WindowList::update() {
     QMetaObject::invokeMethod(this, [this] {
         pending = false; QList<Window *> now; for (auto w : all) if (w->listed()) now << w;
         if (now != last) { last = now; emit windowsChanged(); }
+        int asks = 0; for (auto w : all) if (w->ready && (w->resource + w->appId).contains(QLatin1String("kwin_killer_helper"))) asks = w->pid;
+        if (asks != std::exchange(killer, asks)) emit killerChanged();
     }, Qt::QueuedConnection);
 }
 Window *WindowList::at(const QPointF &p) const {

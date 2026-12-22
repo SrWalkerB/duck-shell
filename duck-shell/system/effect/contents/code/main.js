@@ -20,11 +20,15 @@ function between(g, a, b) {
     return [{ type: Effect.Size, from: size(a), to: size(b) }, { type: Effect.Translation, from: at(a), to: at(b) }];
 }
 
+// App travado: a pergunta do KWin fica invisível, porque o shell faz a dele (Frozen.qml).
+function killer(w) { return w.windowClass.includes("kwin_killer_helper"); }
 function added(w) {
+    if (killer(w)) { set({ window: w, duration: 1, type: Effect.Opacity, to: 0 }); return; }
     if (busy() || !normal(w) || !w.visible || effect.isGrabbed(w, Effect.WindowAddedGrabRole)) return;
     state(w).open = run(w, OPEN, Curve.OutCubic, [{ type: Effect.Scale, from: .9 }, { type: Effect.Opacity, from: 0 }]);
 }
 function closed(w) {
+    if (killer(w)) return;
     const s = state(w); live.delete(w);
     if (busy() || !normal(w) || !w.visible || w.skipsCloseAnimation || effect.isGrabbed(w, Effect.WindowClosedGrabRole)) return;
     stop(s, "open", "stretch");

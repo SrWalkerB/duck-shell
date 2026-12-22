@@ -92,13 +92,13 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 - [x] Botões à direita ou à esquerda, em ícones ou bolinhas: Configurações → Janelas
 - [x] Apps que desenham a própria barra continuam usáveis
 - [x] Minimizar, maximizar e fechar iguais em todos os apps, inclusive GTK (pedido seu)
-- [ ] App que parou de responder não abre aviso sozinho por cima da tela, como no GNOME; só pergunta quando a pessoa manda fechar (pedido seu)
+- [ ] (feito, falta testar no Fedora) App que parou de responder não abre aviso sozinho por cima da tela, como no GNOME; só pergunta quando a pessoa manda fechar (pedido seu)
 
 ### F06 Áreas de trabalho
 - [ ] De 1 a 4, trocar por clique e por atalho
 - [x] Levar uma janela para outra área, pelo botão direito na dock
 - [x] Escolher de 1 a 4 áreas nas Configurações
-- [ ] Visão geral mostra as janelas da área
+- [ ] Visão geral mostra as janelas da área. A do KWin está desligada para poupar memória; carregar só na hora de abrir
 
 ### F07 Alt + Tab
 - [x] Mostra as janelas na ordem de uso

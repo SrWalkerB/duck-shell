@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import QtQml
 import Quickshell
+import Quickshell.Io
 import Duck
 
 // Janelas e áreas de trabalho, lidas do KWin pelo nosso módulo (pasta module/).
@@ -32,6 +33,23 @@ Singleton {
     }
     // Diz ao KWin para onde a janela encolhe ao minimizar.
     function publish(w, item) { w.win?.setIcon(item); }
+
+    // App travado que mandaram fechar. O KWin abre um programa dele para perguntar; lemos de quem ele fala, fechamos e perguntamos nós.
+    property var frozen: null // { pid, name, icon }
+    readonly property int killer: kwin.killer
+    onKillerChanged: if (killer) asks.exec(["sh", "-c", "tr '\\0' '\\n' < /proc/$1/cmdline; kill $1", "sh", String(killer)])
+    Process {
+        id: asks
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const a = text.split("\n"), get = n => a[a.indexOf(n) + 1], pid = a.includes("--pid") ? Number(get("--pid")) : 0; if (!(pid > 1)) return;
+                const w = root.list.find(w => w.win?.pid === pid), app = Apps.find(w?.appId ?? get("--applicationname"));
+                root.frozen = { pid, name: app?.name ?? get("--applicationname"), icon: app?.icon ?? "application-x-executable" };
+            }
+        }
+    }
+    // Voltou a responder e fechou sozinho: não há mais o que perguntar.
+    onListChanged: if (frozen && !list.some(w => w.win?.pid === frozen.pid)) frozen = null
 
     readonly property var kwin: WindowList
     Instantiator {

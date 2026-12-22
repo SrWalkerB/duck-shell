@@ -53,7 +53,8 @@ start() {
 case "${1:-start}" in
   start)    start gtk,gl=on,zoom-to-fit=on,grab-on-hover=on pipewire "${2:-}" ;; # start keys: com o mouse na janela, atalhos como Super + Espaço vão para a VM e não para o PC, mas a janela pode congelar
   headless) start egl-headless none "" ;;
-  stop)     running || { echo "A VM $NAME já está desligada"; exit 0; }; echo "Desligando a VM $NAME..."; "${SSH[@]}" sudo poweroff || true; for _ in $(seq 75); do running || { echo "VM desligada"; exit 0; }; sleep 1; done; echo "A VM não desligou" >&2; exit 1 ;;
+  # O pedido se perde se ela ainda está ligando, por isso repete.
+  stop)     running || { echo "A VM $NAME já está desligada"; exit 0; }; echo "Desligando a VM $NAME..."; for i in $(seq 0 74); do running || { echo "VM desligada"; exit 0; }; ((i % 5)) || "${SSH[@]}" sudo poweroff || true; sleep 1; done; echo "A VM não desligou" >&2; exit 1 ;;
   ssh)      shift; on; "${SSH[@]}" "$@" ;;
   use)      on; "${SSH[@]}" "echo '$2' > ~/.compositor && sudo systemctl restart getty@tty1" ;;
   snapshot) need_off; qemu-img snapshot -c "$2" "$DISK" ;;

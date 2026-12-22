@@ -70,9 +70,9 @@ PanelWindow {
             MouseArea { anchors.fill: parent; hoverEnabled: true }
             Row {
                 id: tools; anchors.centerIn: parent; spacing: 14
-                Segment { value: win.mode; options: [["area", "Pedaço"], ["window", "Janela"], ["screen", "Tela inteira"]]; onPicked: v => Ui.capture = v }
-                Label { anchors.verticalCenter: parent.verticalCenter; dim: true; text: win.mode === "area" ? "Arraste para escolher. Enter pega a tela inteira." : win.mode === "window" ? "Clique na janela" : "Clique em qualquer lugar" }
-                RoundButton { anchors.verticalCenter: parent.verticalCenter; icon: "x"; hint: "Cancelar"; flat: true; onClicked: win.quit() }
+                Segment { value: win.mode; options: [["area", qsTr("Pedaço")], ["window", qsTr("Janela")], ["screen", qsTr("Tela inteira")]]; onPicked: v => Ui.capture = v }
+                Label { anchors.verticalCenter: parent.verticalCenter; dim: true; text: win.mode === "area" ? qsTr("Arraste para escolher. Enter pega a tela inteira.") : win.mode === "window" ? qsTr("Clique na janela") : qsTr("Clique em qualquer lugar") }
+                RoundButton { anchors.verticalCenter: parent.verticalCenter; icon: "x"; hint: qsTr("Cancelar"); flat: true; onClicked: win.quit() }
             }
         }
     }

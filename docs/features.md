@@ -48,6 +48,7 @@ O que o shell faz, em que pé está e quando conta como pronto. Por que e com o 
 | F25 | [Terminal](#f25-terminal) | não | ver | pronto | pronto | 1 |
 | F26 | [Energia](#f26-energia) | não | ver | fazendo | fazendo | 1 |
 | F27 | [Quedas e registro](#f27-quedas-e-registro) | não | ver | fazendo | fazendo | 1 |
+| F28 | [Idioma](#f28-idioma) | não | ver | pronto | pronto | 1 |
 
 **Falta no mock:** levar uma janela para outra área (F06), aviso e atalho ao conectar um pendrive (F20), e F21, F22, F23, F25, F26 e F27 inteiras.
 
@@ -181,7 +182,7 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 - [x] Papel de parede, também na tela de bloqueio
 - [x] Área de trabalho: ícones e quantas áreas
 - [x] Atalhos: trocar qualquer um, com aviso se a tecla já tem dono, e atalho para abrir um app
-- [x] Teclado: adicionar com busca (nomes em português, acha "ABNT2"), tirar, mudar a ordem, até quatro, e uma caixa para testar os acentos
+- [x] Teclado: adicionar com busca (nomes no idioma do shell, acha "ABNT2"), tirar, arrastar para mudar a ordem, até quatro, e uma caixa para testar os acentos
 - [x] "Voltar ao padrão" em cada página
 - [x] Busca
 - [ ] Todas as linhas de ordem 1 em [settings.md](settings.md)
@@ -189,7 +190,9 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 
 ### F18 Boas-vindas
 - [x] Dentro de uma janela normal, fundo sólido
-- [x] Primeiro só "Bem-vindo" e Começar; depois os passos deslizam: teclado e internet, visual, dock e janelas, apps que faltam, atalhos
+- [x] Abertura animada (pedido seu): "Olá" grande em seis idiomas, letra por letra, com manchas de cor passeando no fundo. Sem ícone nem mascote. Com as animações em Nenhuma, fica parada
+- [x] Um assunto por passo, e o idioma sempre primeiro: idioma, teclado, internet, visual, dock e janelas, apps que faltam, atalhos. Cada parte entra subindo, uma depois da outra
+- [x] O passo da internet só aparece quando há o que escolher; com cabo ligado e sem Wi-Fi, some
 - [x] Aparece uma vez e dá para abrir de novo em Configurações → Sistema ou pela busca das Configurações; pular ou fechar também conta como visto
 - [x] Apps que faltam (pedido seu): navegador, arquivos, terminal, bloco de notas, fotos e vídeos. Só mostra o que o computador não tem, com nada marcado; se não falta nada, o passo nem aparece
 - [x] Instala pelo dnf ou pelo pacman, com a senha do sistema; dá para continuar usando, e fechar a janela ou o shell reiniciar não interrompe
@@ -265,3 +268,14 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 - [x] Configurações → Problemas: quedas dos últimos 30 dias por programa, com "Ver" e "Copiar"; diz quando o programa nem está mais instalado. Nada sai do computador
 - [ ] Quando o KWin cai, os apps abertos fecham e o que não foi salvo se perde. Ver se dá para salvar pelo menos alguns
 - [ ] KWin congelado, sem cair: hoje nada percebe
+
+### F28 Idioma
+- [x] Lista com busca de 47 idiomas, cada um escrito nele mesmo; nas boas-vindas e em Configurações → Idioma
+- [x] O shell fala português, inglês e espanhol, e troca na hora: barra, menus, avisos, datas, bloqueio, Alt + Tab, nomes dos teclados e a busca
+- [x] Em um idioma que o shell ainda não fala, ele aparece em inglês e os outros apps usam o escolhido
+- [x] Os outros apps mudam na próxima entrada. Se o sistema não tem o idioma, um botão instala, com a senha do sistema
+- [x] Sem escolha, vale o idioma do sistema
+- [ ] O Firefox do Arch precisa de um pacote de idioma, que o botão tenta instalar junto; com o sistema desatualizado ele fica em inglês até atualizar
+- [ ] Mais traduções: cada uma é um arquivo em `duck-shell/lang`
+- [ ] Datas e números em um formato diferente do idioma
+- [ ] O terminal de socorro, que só aparece quando o shell não abre de jeito nenhum, ainda é só em português

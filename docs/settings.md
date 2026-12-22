@@ -118,7 +118,8 @@ Desktop, placa AMD, rede com cabo e Wi-Fi, Bluetooth, um monitor, teclado em ing
 | Segurança do aparelho, Thunderbolt | sim | não | não | sem uso aqui |
 | Foto, nome, senha, login automático | sim | Usuários | 3 | AccountsService |
 | Data, fuso, 24 h, começo da semana | sim | Data e hora | 1 | systemd + nosso shell |
-| Idioma e formatos | sim | Idioma e região | 2 | systemd |
+| Idioma | sim | Idioma | 1, feito | nosso shell |
+| Formatos de data e número | sim | Idioma | 2 | nosso shell |
 | Contraste, texto maior, menos movimento | sim | Acessibilidade | 1 | nosso shell |
 | Lupa, filtro de cores | sim | Acessibilidade | 3 | KWin |
 | Leitor de tela, teclado na tela | sim | Acessibilidade | 3 | Orca e outro app |

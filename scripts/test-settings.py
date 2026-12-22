@@ -11,7 +11,7 @@ def cfg(k): return json.loads(duck("sh", "cat ~/.config/duck-shell/settings.json
 def wins(): return [("ativa" if w["active"] else "min" if w["minimized"] else "atrás") for w in json.loads(duck("ipc", "state"))["windows"] if w["app"] == "duck-settings"]
 def eq(n, got, want):
     global bad; ok = got == want; bad += not ok; print("ok   " if ok else "FALHA", f"{n}: {got}" + ("" if ok else f" (esperado {want})"))
-duck("sh", "pkill gnome-calculato; pkill -x foot; pkill nautilus; mkdir -p ~/.config/duck-shell; echo '{\"welcomed\": true}' > ~/.config/duck-shell/settings.json; systemctl --user restart duck-shell; sleep 2.5")
+duck("sh", "pkill gnome-calculato; pkill -x foot; pkill nautilus; mkdir -p ~/.config/duck-shell; echo '{\"welcomed\": true, \"language\": \"pt_BR\"}' > ~/.config/duck-shell/settings.json; systemctl --user restart duck-shell; sleep 2.5")
 do("click", 1538, 23, "sleep", .1); do("key", "esc", "sleep", .4)
 duck("ipc", "open", "quick", "''"); do("sleep", .5, "click", 1503, 384, "sleep", 1.2); eq("engrenagem do painel rápido abre", (st()["settings"], st()["open"], wins()), ("look", "", ["ativa"]))
 do("click", 835, 262, "sleep", 1.2); eq("tema escuro", (cfg("dark"), duck("sh", "gsettings get org.gnome.desktop.interface color-scheme").strip()), (True, "'prefer-dark'")); do("click", 650, 262, "sleep", 1); eq("tema claro", cfg("dark"), False)

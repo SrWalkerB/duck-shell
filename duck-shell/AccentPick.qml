@@ -2,11 +2,11 @@ import QtQuick
 
 // Cor de destaque.
 Section {
-    title: "Cor de destaque"
+    title: qsTr("Cor de destaque")
     Row {
         spacing: 12
         Repeater {
-            model: [["Carmim", "#a3213f"], ["Laranja", "#b4500c"], ["Ameixa", "#7b3a86"], ["Azul", "#0b679f"], ["Verde", "#2c6e49"], ["Grafite", "#4b4f58"]]
+            model: [[qsTr("Carmim"), "#a3213f"], [qsTr("Laranja"), "#b4500c"], [qsTr("Ameixa"), "#7b3a86"], [qsTr("Azul"), "#0b679f"], [qsTr("Verde"), "#2c6e49"], [qsTr("Grafite"), "#4b4f58"]]
             Rectangle {
                 required property var modelData
                 readonly property bool on: Store.data.accent === modelData[1]

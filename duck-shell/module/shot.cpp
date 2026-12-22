@@ -1,4 +1,5 @@
 #include "shot.h"
+#include "lang.h"
 #include <QBuffer>
 #include <QClipboard>
 #include <QDBusConnection>
@@ -64,28 +65,28 @@ void Shot::take() {
     for (auto s : all) grab(this, u"CaptureScreen"_s, {s->name()}, [this, n = s->name()](const QImage &img) {
         if (!img.isNull()) images[n] = img;
         if (--left) return;
-        if (images.isEmpty()) return emit failed(u"O KWin não entregou a imagem da tela."_s);
+        if (images.isEmpty()) return emit failed(say("O KWin não entregou a imagem da tela."));
         ready = true; emit readyChanged();
     });
 }
 void Shot::clear() { images.clear(); if (std::exchange(ready, false)) emit readyChanged(); }
 void Shot::save(const QString &screen, const QRectF &a) {
-    auto img = images.value(screen); if (img.isNull()) return emit failed(u"A imagem da tela não chegou."_s);
+    auto img = images.value(screen); if (img.isNull()) return emit failed(say("A imagem da tela não chegou."));
     const auto d = img.devicePixelRatio();
     if (!a.isEmpty()) img = img.copy(QRectF(a.x() * d, a.y() * d, a.width() * d, a.height() * d).toRect().intersected(img.rect()));
     store(img);
 }
-void Shot::saveWindow(const QString &uuid) { grab(this, u"CaptureWindow"_s, {uuid}, [this](const QImage &img) { img.isNull() ? emit failed(u"Esta janela não deixou tirar o print."_s) : store(img); }); }
+void Shot::saveWindow(const QString &uuid) { grab(this, u"CaptureWindow"_s, {uuid}, [this](const QImage &img) { img.isNull() ? emit failed(say("Esta janela não deixou tirar o print.")) : store(img); }); }
 void Shot::store(const QImage &img) {
     QThreadPool::globalInstance()->start([this, img] {
         QByteArray png; QBuffer b(&png); QImageWriter w(&b, "png"); w.setCompression(60); w.write(img);
-        QDir dir(QStandardPaths::writableLocation(QStandardPaths::PicturesLocation) + u"/Capturas de tela"_s); dir.mkpath(u"."_s);
-        const auto base = u"Captura "_s + QDateTime::currentDateTime().toString(u"yyyy-MM-dd HH-mm-ss"_s); auto name = base;
+        QDir dir(QStandardPaths::writableLocation(QStandardPaths::PicturesLocation) + '/' + say("Capturas de tela")); dir.mkpath(u"."_s);
+        const auto base = say("Captura") + ' ' + QDateTime::currentDateTime().toString(u"yyyy-MM-dd HH-mm-ss"_s); auto name = base;
         for (int i = 2; dir.exists(name + u".png"_s); i++) name = base + u" (%1)"_s.arg(i);
         QFile f(dir.filePath(name + u".png"_s)); const bool ok = f.open(QFile::WriteOnly) && f.write(png) == png.size();
         QMetaObject::invokeMethod(this, [this, png, ok, path = f.fileName()] {
             auto m = new QMimeData; m->setData(u"image/png"_s, png); QGuiApplication::clipboard()->setMimeData(m);
-            ok ? emit saved(path) : emit failed(u"Copiado, mas não deu para salvar em Imagens."_s);
+            ok ? emit saved(path) : emit failed(say("Copiado, mas não deu para salvar em Imagens."));
         });
     });
 }

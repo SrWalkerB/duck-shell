@@ -1,4 +1,5 @@
 #include "displays.h"
+#include "lang.h"
 #include "kde-output-device-v2.h"
 #include "kde-output-management-v2.h"
 #include "kwin.h"
@@ -47,7 +48,7 @@ static void apply(const QString &name, auto change) {
         auto c = kde_output_management_v2_create_configuration(m); if (!change(c, o)) return kde_output_configuration_v2_destroy(c);
         static const kde_output_configuration_v2_listener events{
             .applied = [](void *, kde_output_configuration_v2 *c) { kde_output_configuration_v2_destroy(c); },
-            .failed = [](void *, kde_output_configuration_v2 *c) { kde_output_configuration_v2_destroy(c); emit self->failed(QStringLiteral("A tela não aceitou esta mudança.")); },
+            .failed = [](void *, kde_output_configuration_v2 *c) { kde_output_configuration_v2_destroy(c); emit self->failed(say("A tela não aceitou esta mudança.")); },
             .failure_reason = [](void *, kde_output_configuration_v2 *, const char *why) { qWarning("Duck: resolução: %s", why); }};
         kde_output_configuration_v2_add_listener(c, &events, nullptr); kde_output_configuration_v2_apply(c); return;
     }

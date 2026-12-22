@@ -1,4 +1,5 @@
 #include "drives.h"
+#include "lang.h"
 #include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusMetaType>
@@ -24,7 +25,7 @@ Drives::Drives() {
     auto bus = QDBusConnection::systemBus(); const auto om = u"org.freedesktop.DBus.ObjectManager"_s;
     bus.connect(Service, Root, om, u"InterfacesAdded"_s, this, SLOT(stir())); bus.connect(Service, Root, om, u"InterfacesRemoved"_s, this, SLOT(stir()));
     bus.connect(Service, {}, u"org.freedesktop.DBus.Properties"_s, u"PropertiesChanged"_s, this, SLOT(stir()));
-    soon.start();
+    soon.start(); connect(Lang::create(nullptr, nullptr), &Lang::changed, this, &Drives::stir); // os nomes de quem não tem nome
     auto mine = QDBusConnection::sessionBus(); mine.connect(Saver, {}, Saver, u"ActiveChanged"_s, this, SLOT(locked(bool)));
     auto w = new QDBusPendingCallWatcher(mine.asyncCall(QDBusMessage::createMethodCall(Saver, u"/ScreenSaver"_s, Saver, u"GetActive"_s)), this);
     connect(w, &QDBusPendingCallWatcher::finished, this, [this, w] { if (QDBusPendingReply<bool> r = *w; !r.isError()) locked(r.value()); w->deleteLater(); });
@@ -41,7 +42,7 @@ void Drives::fetch(std::function<void(const Objects &)> then) {
     call(Root, "org.freedesktop.DBus.ObjectManager", "GetManagedObjects", {}, [then](const QDBusMessage &r) { then(r.type() == QDBusMessage::ReplyMessage ? qdbus_cast<Objects>(r.arguments().value(0)) : Objects()); });
 }
 
-static QString sized(qulonglong b) { const double g = b / 1e9; return g < 1 ? u"%1 MB"_s.arg(qRound(b / 1e6)) : g < 1000 ? u"%1 GB"_s.arg(qRound(g)) : u"%1 TB"_s.arg(g / 1000, 0, 'f', 1).replace('.', ','); }
+static QString sized(qulonglong b) { const double g = b / 1e9; return g < 1 ? u"%1 MB"_s.arg(qRound(b / 1e6)) : g < 1000 ? u"%1 GB"_s.arg(qRound(g)) : u"%1 TB"_s.arg(g / 1000, 0, 'f', 1); }
 QList<Drives::Volume> Drives::read(const Objects &all) {
     QList<Volume> l;
     for (auto it = all.begin(); it != all.end(); ++it) {
@@ -60,7 +61,7 @@ QList<Drives::Volume> Drives::read(const Objects &all) {
         const bool card = media.startsWith(u"flash") || wire == u"sdio";
         v.icon = optical ? u"media-optical"_s : card ? u"media-flash-sd-mmc"_s : loose ? u"drive-removable-media-usb-pendrive"_s : u"drive-harddisk-usb"_s;
         if (optical) v.plain = u"media-optical"_s; else if (!card && !loose) v.plain = u"drive-harddisk"_s;
-        if (v.name.isEmpty()) v.name = optical ? u"Disco"_s : (card ? u"Cartão de %1"_s : loose ? u"Pendrive de %1"_s : u"Disco externo de %1"_s).arg(sized(v.size));
+        if (v.name.isEmpty()) v.name = optical ? say("Disco") : say(card ? "Cartão de %1" : loose ? "Pendrive de %1" : "Disco externo de %1").arg(sized(v.size));
         l << v;
     }
     return l;

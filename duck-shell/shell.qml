@@ -48,7 +48,7 @@ ShellRoot {
     Process {
         id: back
         running: true; command: ["sh", "-c", 'f=$XDG_RUNTIME_DIR/duck-back; cat "$f" 2>/dev/null && rm -f "$f"']
-        stdout: StdioCollector { onStreamFinished: { const t = { shell: ["O Duck Shell caiu e voltou", "Seus apps continuam abertos."], kwin: ["A sessão caiu e voltou", "Os apps que estavam abertos podem ter fechado."], old: ["Voltei para a versão anterior do Duck Shell", "A mais nova não estava abrindo."] }[text.trim()]; if (t) { tell.command = ["notify-send", "-a", "Duck Shell", "-i", "dialog-warning", "-A", "ver=Ver detalhes", ...t]; tell.running = true; } } }
+        stdout: StdioCollector { onStreamFinished: { const t = { shell: [qsTr("O Duck Shell caiu e voltou"), qsTr("Seus apps continuam abertos.")], kwin: [qsTr("A sessão caiu e voltou"), qsTr("Os apps que estavam abertos podem ter fechado.")], old: [qsTr("Voltei para a versão anterior do Duck Shell"), qsTr("A mais nova não estava abrindo.")] }[text.trim()]; if (t) { tell.command = ["notify-send", "-a", "Duck Shell", "-i", "dialog-warning", "-A", "ver=" + qsTr("Ver detalhes"), ...t]; tell.running = true; } } }
     }
     Process { id: tell; stdout: StdioCollector { onStreamFinished: if (text.trim() === "ver") Ui.openSettings("problems") } }
     readonly property bool keys: Actions.ready // registra os atalhos desde o começo

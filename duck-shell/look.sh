@@ -1,5 +1,5 @@
 #!/bin/sh
-# Tema claro ou escuro e botões das janelas, nos apps e na moldura. Uso: look.sh light|dark [cor de destaque] [icons|dots] [right|left]
+# Tema claro ou escuro e botões das janelas, nos apps e na moldura. Uso: look.sh light|dark [cor de destaque] [icons|dots] [right|left] [pt|en|es ou pt_BR]
 dark=$([ "$1" = dark ] && echo Dark)
 dots=$([ "$3" = dots ] && echo Dots); here=$(dirname "$(realpath "$0")"); conf=${XDG_CONFIG_HOME:-$HOME/.config}
 # Os três espaços (_) do lado oposto têm a largura dos botões: assim o título fica no meio da janela.
@@ -21,9 +21,13 @@ kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key BorderSize None
 kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft "$left"
 kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight "$right"
 # Alt + Tab: o desenho é nosso, com as cores escolhidas. O nome muda com a cor porque o KWin guarda o desenho na memória.
-accent=${2:-#a3213f}; box=duck-$1-${accent#?}; dir=${XDG_DATA_HOME:-$HOME/.local/share}/kwin/tabbox; src=$here/system/switcher
+accent=${2:-#a3213f}; lang=${5:-${LANGUAGE:-${LANG:-pt}}}; lang=${lang%%[_.:]*}; case $lang in C|POSIX) lang=pt ;; esac
+words=$here/lang/$lang.sed; [ -e "$words" ] || words=$here/lang/en.sed; [ "$lang" != pt ] || words=/dev/null
+box=duck-$1-${accent#?}-$lang; dir=${XDG_DATA_HOME:-$HOME/.local/share}/kwin/tabbox; src=$here/system/switcher
 rm -rf "$dir"/duck-*; mkdir -p "$dir/$box/contents/ui"; cp "$src/metadata.json" "$dir/$box/"
-sed "s/\"DARK\"/\"$1\"/; s/ACCENT/$accent/" "$src/contents/ui/main.qml" > "$dir/$box/contents/ui/main.qml"
+sed -f "$words" -e "s/\"DARK\"/\"$1\"/; s/ACCENT/$accent/" "$src/contents/ui/main.qml" > "$dir/$box/contents/ui/main.qml"
+lock=contents/lockscreen/LockScreen.qml; to=${XDG_DATA_HOME:-$HOME/.local/share}/plasma/shells/duck.shell/$lock
+[ ! -e "$to" ] || sed -f "$words" "$here/system/lock/$lock" > "$to"
 kwriteconfig6 --file kwinrc --group TabBox --key LayoutName "$box"
 kwriteconfig6 --file kwinrc --group TabBox --key HighlightWindows false
 kwriteconfig6 --file kwinrc --group TabBoxAlternative --key HighlightWindows false

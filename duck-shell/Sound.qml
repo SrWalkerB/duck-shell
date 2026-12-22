@@ -16,7 +16,7 @@ Singleton {
     readonly property real volume: ready ? out.audio.volume : 0
     readonly property string icon: muted || volume === 0 ? "mute" : volume < .4 ? "low" : "vol"
     function use(n) { Pipewire.preferredDefaultAudioSink = n; }
-    function label(n) { return n?.description || n?.nickname || n?.name || "Som"; }
+    function label(n) { return n?.description || n?.nickname || n?.name || qsTr("Som"); }
     readonly property bool micMuted: mic?.audio?.muted ?? true
     readonly property real micVolume: mic?.audio?.volume ?? 0
     readonly property string micIcon: micMuted ? "micoff" : "mic"

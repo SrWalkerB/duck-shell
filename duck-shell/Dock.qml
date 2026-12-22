@@ -66,10 +66,10 @@ PanelWindow {
 
     function menu(app, it) {
         const e = Apps.find(app.id), L = app.windows, pin = Store.data.pinned.includes(app.id), make = (e?.actions ?? []).find(a => a.id === "new-window"), items = [];
-        if (e) items.push({ icon: L.length ? "plus" : "window", text: L.length ? "Nova janela" : "Abrir", run: () => Apps.launch(e, make) });
+        if (e) items.push({ icon: L.length ? "plus" : "window", text: L.length ? qsTr("Nova janela") : qsTr("Abrir"), run: () => Apps.launch(e, make) });
         if (e) [...(e.actions ?? [])].filter(a => a !== make).slice(0, 4).forEach(a => items.push({ icon: "spark", text: a.name, run: () => Apps.launch(e, a) }));
-        if (e) items.push(null, { icon: "pin", text: pin ? "Tirar da dock" : "Fixar na dock", run: () => Store.data.pinned = pin ? Store.data.pinned.filter(i => i !== app.id) : [...Store.data.pinned, app.id] });
-        if (L.length === 1) items.push(null, ...Windows.menu(L[0])); else if (L.length) items.push(null, { icon: "x", text: `Fechar ${L.length} janelas`, bad: true, run: () => L.forEach(w => Windows.close(w)) });
+        if (e) items.push(null, { icon: "pin", text: pin ? qsTr("Tirar da dock") : qsTr("Fixar na dock"), run: () => Store.data.pinned = pin ? Store.data.pinned.filter(i => i !== app.id) : [...Store.data.pinned, app.id] });
+        if (L.length === 1) items.push(null, ...Windows.menu(L[0])); else if (L.length) items.push(null, { icon: "x", text: qsTr("Fechar %1 janelas").arg(L.length), bad: true, run: () => L.forEach(w => Windows.close(w)) });
         openMenu(items, it);
     }
     function openMenu(items, it) { shownApp = ""; hover = ""; opening.stop(); const p = it.mapToItem(null, it.width / 2, 0); Ui.menu = { from: "dock", items, up: true, x: p.x, y: (dock.screen?.height ?? 0) - bg.height - 24, screen: dock.screen }; }
@@ -134,7 +134,7 @@ PanelWindow {
                     required property var modelData
                     readonly property var entry: Apps.find(modelData.id)
                     icon: entry?.icon ?? modelData.id
-                    label: nameWidth ? windows[0]?.title || entry?.name || modelData.id : entry?.name ?? modelData.id
+                    label: nameWidth ? windows[0]?.title || Apps.name(entry) || modelData.id : (Apps.name(entry) || modelData.id)
                     windows: modelData.windows; size: dock.size; opening: !windows.length && Apps.starting === modelData.id; nameWidth: windows.length ? dock.nameWidth : 0; movable: true
                     held: dock.held === modelData.key; z: held ? 2 : 0
                     transform: Translate {
@@ -156,13 +156,13 @@ PanelWindow {
             Rectangle { width: 1; height: 40; color: Theme.line; anchors.verticalCenter: parent.verticalCenter }
             DockIcon {
                 id: trash
-                visible: Apps.files; icon: Desktop.trashIcon; label: "Lixeira"; size: dock.size; target: bin.containsDrag && (Desktop.chosen.length > 0 || !Desktop.moving.length)
+                visible: Apps.files; icon: Desktop.trashIcon; label: qsTr("Lixeira"); size: dock.size; target: bin.containsDrag && (Desktop.chosen.length > 0 || !Desktop.moving.length)
                 onClicked: Desktop.open("trash:///")
-                onMenuAsked: dock.openMenu([{ icon: "folder", text: "Abrir", run: () => Desktop.open("trash:///") }, { icon: "trash", text: "Esvaziar a lixeira", bad: true, off: !Desktop.trashFull, run: () => Desktop.empty() }], trash)
+                onMenuAsked: dock.openMenu([{ icon: "folder", text: qsTr("Abrir"), run: () => Desktop.open("trash:///") }, { icon: "trash", text: qsTr("Esvaziar a lixeira"), bad: true, off: !Desktop.trashFull, run: () => Desktop.empty() }], trash)
                 DropArea { id: bin; anchors.fill: parent; onDropped: e => { if (Desktop.moving.length) Desktop.trash(Desktop.moving); else if (e.hasUrls) Desktop.trashUrls(e.urls); e.accept(Qt.MoveAction); } }
             }
             Item {
-                width: 28; height: row.height; Accessible.role: Accessible.Button; Accessible.name: "Mostrar a área de trabalho"
+                width: 28; height: row.height; Accessible.role: Accessible.Button; Accessible.name: qsTr("Mostrar a área de trabalho")
                 Rectangle { anchors.centerIn: parent; width: 28; height: 40; radius: 10; color: sd.containsMouse ? Theme.hover : "transparent"; Icon { anchors.centerIn: parent; size: 20; path: "M3.500 5h17v14h-17zM9 10.500l3 3 3-3" } }
                 MouseArea { id: sd; anchors.fill: parent; hoverEnabled: true; onClicked: Windows.toggleDesktop() }
             }

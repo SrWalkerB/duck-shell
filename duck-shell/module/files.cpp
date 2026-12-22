@@ -1,4 +1,5 @@
 #include "files.h"
+#include "lang.h"
 #include <QClipboard>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -52,21 +53,21 @@ Files *Files::create(QQmlEngine *, QJSEngine *) { static auto one = new Files; Q
 QString Files::desktop() const { return where(QStandardPaths::DesktopLocation); }
 QString Files::place(const QString &w) const { return where(w == u"documents" ? QStandardPaths::DocumentsLocation : w == u"downloads" ? QStandardPaths::DownloadLocation : w == u"pictures" ? QStandardPaths::PicturesLocation : QStandardPaths::HomeLocation); }
 QString Files::make(const QString &dir, bool folder) {
-    const auto n = freeName(dir, folder ? u"Nova pasta"_s : u"Novo arquivo.txt"_s); QFile f(dir + '/' + n);
+    const auto n = freeName(dir, folder ? say("Nova pasta") : say("Novo arquivo.txt")); QFile f(dir + '/' + n);
     if (folder ? QDir(dir).mkdir(n) : f.open(QFile::NewOnly)) return n;
-    emit failed(u"Não dá para criar nada nesta pasta."_s); return {};
+    emit failed(say("Não dá para criar nada nesta pasta.")); return {};
 }
 QString Files::rename(const QString &path, const QString &to) {
     const QFileInfo i(path); const auto n = to.trimmed(); if (n == i.fileName()) return {};
-    if (n.isEmpty()) return u"Escreva um nome"_s;
-    if (n.contains('/') || n == u"." || n == u"..") return u"O nome não pode ter /"_s;
-    if (n.toUtf8().size() > 255) return u"O nome é comprido demais"_s;
+    if (n.isEmpty()) return say("Escreva um nome");
+    if (n.contains('/') || n == u"." || n == u"..") return say("O nome não pode ter /");
+    if (n.toUtf8().size() > 255) return say("O nome é comprido demais");
     const auto dest = i.path() + '/' + n;
     // RENAME_NOREPLACE: mesmo que outro app crie o arquivo neste instante, nada é escrito por cima.
     if (!renameat2(AT_FDCWD, QFile::encodeName(path), AT_FDCWD, QFile::encodeName(dest), RENAME_NOREPLACE)) return {};
-    return errno == EEXIST ? u"Já existe um item com esse nome aqui"_s : u"Não deu para renomear"_s;
+    return errno == EEXIST ? say("Já existe um item com esse nome aqui") : say("Não deu para renomear");
 }
-void Files::trash(const QStringList &paths) { int bad = 0; for (const auto &p : paths) bad += !QFile::moveToTrash(p); if (bad) emit failed(bad > 1 ? u"%1 itens não foram para a lixeira."_s.arg(bad) : u"O item não foi para a lixeira."_s); }
+void Files::trash(const QStringList &paths) { int bad = 0; for (const auto &p : paths) bad += !QFile::moveToTrash(p); if (bad) emit failed(bad > 1 ? say("%1 itens não foram para a lixeira.").arg(bad) : say("O item não foi para a lixeira.")); }
 
 // ---- copiar, colar e mover
 void Files::copy(const QStringList &paths, bool cut) {
@@ -99,14 +100,14 @@ void Files::send(const QStringList &from, const QString &dir, bool move, bool ot
         for (auto p : from) {
             while (p.size() > 1 && p.endsWith('/')) p.chop(1);
             const QFileInfo i(p); const auto n = i.fileName(); const bool folder = i.isDir() && !i.isSymLink();
-            if (!there(p)) { why << u"\"%1\" não existe mais."_s.arg(n); continue; }
-            if (folder && (to + '/').startsWith(i.canonicalFilePath() + '/')) { why << u"Uma pasta não cabe dentro dela mesma."_s; continue; }
+            if (!there(p)) { why << say("\"%1\" não existe mais.").arg(n); continue; }
+            if (folder && (to + '/').startsWith(i.canonicalFilePath() + '/')) { why << say("Uma pasta não cabe dentro dela mesma."); continue; }
             if (move && QFileInfo(i.path()).canonicalFilePath() == to) { names << n; continue; }
-            if (!other && there(to + '/' + n)) { why << u"Já existe \"%1\" nesta pasta. Nada foi trocado."_s.arg(n); continue; }
+            if (!other && there(to + '/' + n)) { why << say("Já existe \"%1\" nesta pasta. Nada foi trocado.").arg(n); continue; }
             const auto name = freeName(to, n), dest = to + '/' + name; std::error_code e; const fs::path a = p.toStdU16String(), b = dest.toStdU16String();
             if (move && !renameat2(AT_FDCWD, QFile::encodeName(p), AT_FDCWD, QFile::encodeName(dest), RENAME_NOREPLACE)) { names << name; continue; }
             fs::copy(a, b, fs::copy_options::recursive | fs::copy_options::copy_symlinks, e);
-            if (e) { std::error_code x; fs::remove_all(b, x); why << u"Não deu para %1 \"%2\"."_s.arg(move ? u"mover"_s : u"copiar"_s, n); continue; } // tira só a cópia incompleta que acabamos de criar
+            if (e) { std::error_code x; fs::remove_all(b, x); why << say(move ? "Não deu para mover \"%1\"." : "Não deu para copiar \"%1\".").arg(n); continue; } // tira só a cópia incompleta que acabamos de criar
             if (move) fs::remove_all(a, e); // outro disco: só apaga a origem depois de copiar tudo
             names << name;
         }
@@ -170,7 +171,7 @@ void Files::choosePicture() {
 void Files::answered(uint code, const QVariantMap &r) {
     const auto u = r.value(u"uris"_s).toStringList(); if (code || u.isEmpty()) return;
     const auto p = QUrl(u.first()).toLocalFile(); static const QMimeDatabase db;
-    if (!db.mimeTypeForFile(p).name().startsWith(u"image/")) emit failed(u"Este arquivo não é uma imagem."_s);
+    if (!db.mimeTypeForFile(p).name().startsWith(u"image/")) emit failed(say("Este arquivo não é uma imagem."));
     else if (!QImageReader(p).canRead()) emit failed(u"Falta no sistema o suporte a imagens .%1."_s.arg(QFileInfo(p).suffix().toLower()));
     else emit picked(p);
 }

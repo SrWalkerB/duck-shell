@@ -3,11 +3,11 @@ import QtQuick.Layouts
 
 // Tema claro ou escuro, com uma amostra de cada.
 Section {
-    title: "Tema"
+    title: qsTr("Tema")
     RowLayout {
         spacing: 14
         Repeater {
-            model: [[false, "Claro", "#fffdfb", "#33191c"], [true, "Escuro", "#2a1a22", "#f8ecec"]]
+            model: [[false, qsTr("Claro"), "#fffdfb", "#33191c"], [true, qsTr("Escuro"), "#2a1a22", "#f8ecec"]]
             ColumnLayout {
                 id: pic
                 required property var modelData

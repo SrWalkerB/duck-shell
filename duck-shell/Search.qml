@@ -27,17 +27,17 @@ PanelWindow {
         const q = plain(query), out = []; if (!q) return [];
         const rank = (n, extra) => { const p = plain(n); return p.startsWith(q) ? 0 : (" " + p.replace(/[.\/\-_]+/g, " ")).includes(" " + q) ? 1 : q.length > 1 && p.includes(q) ? 2 : extra && q.length > 1 && plain(extra).split(/\s+/).some(x => x.startsWith(q)) ? 3 : -1; };
         const add = (base, r, o) => { if (r >= 0) { o.rank = r * 10 + base; out.push(o); } };
-        Apps.visible.forEach(e => add(0, rank(e.name, `${e.genericName ?? ""} ${(e.keywords ?? []).join(" ")}`), { name: e.name, note: "Aplicativo", image: Quickshell.iconPath(e.icon, "application-x-executable"), run: () => Apps.launch(e) }));
-        Windows.list.forEach(w => add(1, rank(w.title, Apps.find(w.appId)?.name), { name: w.title, note: w.minimized ? "Janela minimizada" : "Janela aberta", image: Apps.icon(w.appId), run: () => Windows.activate(w) }));
-        Disks.shown.forEach(d => { const im = Quickshell.iconPath(d.icon, d.plain); add(0, rank(d.name, "pendrive usb disco"), { name: d.name, note: "Pendrive ou disco externo", image: im, run: () => Disks.open(d.id) }); add(1, rank("Ejetar " + d.name, "tirar remover pendrive usb"), { name: "Ejetar " + d.name, note: "Ação", icon: "eject", run: () => Disks.eject(d.id) }); });
-        for (const id in Actions.all) { const a = Actions.all[id]; if (a[5]) add(2, rank(a[0], a[3]), { name: a[0], note: "Ação", icon: a[1], run: a[4] }); }
-        Pages.list.forEach(p => add(3, rank(p[1]), { name: p[1], note: "Configurações", icon: p[2], run: () => Ui.openSettings(p[0]) }));
-        Pages.items.forEach(i => add(5, rank(i[0], i[2]), { name: i[0], note: "Configurações, " + Pages.find(i[1])[1], icon: Pages.find(i[1])[2], run: () => Ui.openSettings(i[1]) }));
+        Apps.visible.forEach(e => add(0, rank(Apps.name(e), `${e.genericName ?? ""} ${(e.keywords ?? []).join(" ")}`), { name: Apps.name(e), note: qsTr("Aplicativo"), image: Quickshell.iconPath(e.icon, "application-x-executable"), run: () => Apps.launch(e) }));
+        Windows.list.forEach(w => add(1, rank(w.title, Apps.find(w.appId)?.name), { name: w.title, note: w.minimized ? qsTr("Janela minimizada") : qsTr("Janela aberta"), image: Apps.icon(w.appId), run: () => Windows.activate(w) }));
+        Disks.shown.forEach(d => { const im = Quickshell.iconPath(d.icon, d.plain); add(0, rank(d.name, qsTr("pendrive usb disco")), { name: d.name, note: qsTr("Pendrive ou disco externo"), image: im, run: () => Disks.open(d.id) }); add(1, rank(qsTr("Ejetar %1").arg(d.name), qsTr("tirar remover pendrive usb")), { name: qsTr("Ejetar %1").arg(d.name), note: qsTr("Ação"), icon: "eject", run: () => Disks.eject(d.id) }); });
+        for (const id in Actions.all) { const a = Actions.all[id]; if (a[5]) add(2, rank(a[0], a[3]), { name: a[0], note: qsTr("Ação"), icon: a[1], run: a[4] }); }
+        Pages.list.forEach(p => add(3, rank(p[1]), { name: p[1], note: qsTr("Configurações"), icon: p[2], run: () => Ui.openSettings(p[0]) }));
+        Pages.items.forEach(i => add(5, rank(i[0], i[2]), { name: i[0], note: qsTr("Configurações, %1").arg(Pages.find(i[1])[1]), icon: Pages.find(i[1])[2], run: () => Ui.openSettings(i[1]) }));
         if (Files.indexed) Files.find(query, 6).forEach(f => add(4, Math.floor(f.rank / 100), { name: f.name, note: f.dir, image: Quickshell.iconPath(f.icon, f.plain), run: () => Desktop.open(f.path) }));
         out.sort((a, b) => a.rank - b.rank);
         const sum = Calc.run(query), list = out.slice(0, sum ? 3 : 6);
-        if (sum) list.unshift({ name: sum, note: "Resultado. Enter copia", icon: "calc", sum: true, now: true, run: () => win.copy(sum) });
-        else list.push({ name: `Pesquisar "${query}" na web`, note: "Abre no navegador", icon: "globe", run: () => Desktop.open("https://duckduckgo.com/?q=" + encodeURIComponent(query)) });
+        if (sum) list.unshift({ name: sum, note: qsTr("Resultado. Enter copia"), icon: "calc", sum: true, now: true, run: () => win.copy(sum) });
+        else list.push({ name: qsTr("Pesquisar \"%1\" na web").arg(query), note: qsTr("Abre no navegador"), icon: "globe", run: () => Desktop.open("https://duckduckgo.com/?q=" + encodeURIComponent(query)) });
         return list;
     }
     onQueryChanged: at = 0
@@ -59,9 +59,9 @@ PanelWindow {
             id: input
             x: 64; width: parent.width - 86; height: 68; verticalAlignment: TextInput.AlignVCenter; clip: true; focus: true; selectByMouse: true
             color: Theme.ink; selectionColor: Theme.accent; selectedTextColor: "#fff"; font { family: Theme.font; pixelSize: 22; weight: Font.Medium }
-            Accessible.name: "Busca rápida"
+            Accessible.name: qsTr("Busca rápida")
             Component.onCompleted: forceActiveFocus()
-            Label { anchors.fill: parent; verticalAlignment: Text.AlignVCenter; visible: !input.text; text: "Buscar ou fazer uma conta"; color: Theme.dim; font { pixelSize: 22; weight: Font.Medium } }
+            Label { anchors.fill: parent; verticalAlignment: Text.AlignVCenter; visible: !input.text; text: qsTr("Buscar ou fazer uma conta"); color: Theme.dim; font { pixelSize: 22; weight: Font.Medium } }
             Keys.onPressed: e => {
                 const n = win.found.length, d = e.key === Qt.Key_Down || e.key === Qt.Key_Tab ? 1 : e.key === Qt.Key_Up || e.key === Qt.Key_Backtab ? -1 : 0;
                 if (d && n) win.at = (win.at + d + n) % n; else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) win.run(win.at); else if (e.key === Qt.Key_Escape) Ui.search = false; else return;

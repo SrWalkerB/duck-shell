@@ -23,7 +23,8 @@ Testado no KWin 6.8.4 com o nosso shell, sem Plasma: listar janelas, saber quand
 |---|---|
 | `WindowList` | janelas abertas, focar, minimizar, fechar, trocar de área, mostrar a área de trabalho |
 | `IdleTimer`, `Power` | há quanto tempo ninguém mexe, apagar as telas e quem pediu para ficar acordado |
-| `Keyboards` | teclados que o sistema conhece, com nome em português |
+| `Keyboards` | teclados que o sistema conhece, com nome no idioma do shell |
+| `Lang` | idioma do shell e a lista de idiomas |
 | `Stream` | imagem ao vivo de uma janela, só enquanto está na tela |
 | `Share` | responde quando um navegador ou app de reunião pede a tela |
 | `Shot` | print de tela, pedido direto ao KWin; salva, copia e avisa |
@@ -43,6 +44,8 @@ A senha do bloqueio é conferida pelo arquivo `/etc/pam.d/kde`, criado por `duck
 A sessão se apresenta aos apps como `Duck`. Ferramentas feitas só para GNOME ou só para KDE não aparecem na tela de apps.
 
 O Alt + Tab é o do próprio KWin, com o nosso desenho em `duck-shell/system/switcher`. O `look.sh` gera uma cópia para cada tema e cor, porque o KWin guarda o desenho na memória e só troca quando o nome muda.
+
+**Idioma:** as frases são escritas em português no código, dentro de `qsTr("…")` no QML e de `say("…")` no C++. As traduções são `duck-shell/lang/en.json` e `es.json`; para outro idioma, basta criar mais um arquivo com os mesmos itens (e, se quiser, um `.sed` para o bloqueio e o Alt + Tab, que rodam dentro do KWin). Frase com um pedaço variável usa `%1`, nunca soma de pedaços. `scripts/test-words.py` acusa frase sem tradução ou fora do `qsTr`. O `start.sh` passa o idioma escolhido aos outros programas, se o sistema tiver as regras dele; o `speak.sh` as instala.
 
 No Fedora, os papéis de parede são `.webp` e `.jxl`. Para abrir os dois: `qt6-qtimageformats` e `kf6-kimageformats`. Sem eles o shell só deixa de listar essas fotos.
 

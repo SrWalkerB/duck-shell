@@ -22,22 +22,22 @@ FocusScope {
     function menu(e, k) {
         const p = desk.mapToItem(null, e.x, e.y), c = cellAt(e.x, e.y), can = Files.canPaste(), it = Desktop.item(k), n = Desktop.sel.length, items = [];
         if (it?.disk) {
-            const d = Disks.find(it.disk); items.push({ icon: "folder", text: "Abrir", run: () => Disks.open(it.disk) });
-            if (it.folder && can) items.push({ icon: "paste", text: "Colar dentro", run: () => Desktop.paste(it.path) });
-            if (it.path) items.push({ icon: "terminal", text: "Abrir no terminal", run: () => Apps.openTerminal(it.path) });
-            items.push(null, { icon: "eject", text: "Ejetar", off: d?.busy ?? true, run: () => Disks.eject(it.disk) });
-        } else if (it?.fixed) { items.push({ icon: "folder", text: "Abrir", run: () => Desktop.open(it.path) }); if (k !== ":trash") items.push({ icon: "terminal", text: "Abrir no terminal", run: () => Apps.openTerminal(it.path) }); if (k === ":trash") items.push({ icon: "trash", text: "Esvaziar a lixeira", bad: true, off: !Desktop.trashFull, run: () => Desktop.empty() }); }
+            const d = Disks.find(it.disk); items.push({ icon: "folder", text: qsTr("Abrir"), run: () => Disks.open(it.disk) });
+            if (it.folder && can) items.push({ icon: "paste", text: qsTr("Colar dentro"), run: () => Desktop.paste(it.path) });
+            if (it.path) items.push({ icon: "terminal", text: qsTr("Abrir no terminal"), run: () => Apps.openTerminal(it.path) });
+            items.push(null, { icon: "eject", text: qsTr("Ejetar"), off: d?.busy ?? true, run: () => Disks.eject(it.disk) });
+        } else if (it?.fixed) { items.push({ icon: "folder", text: qsTr("Abrir"), run: () => Desktop.open(it.path) }); if (k !== ":trash") items.push({ icon: "terminal", text: qsTr("Abrir no terminal"), run: () => Apps.openTerminal(it.path) }); if (k === ":trash") items.push({ icon: "trash", text: qsTr("Esvaziar a lixeira"), bad: true, off: !Desktop.trashFull, run: () => Desktop.empty() }); }
         else if (it) {
             if (n > 1) items.push({ title: true, text: n + " itens" });
-            items.push({ icon: it.folder ? "folder" : "file", text: "Abrir", key: "Enter", run: () => desk.openAll() }, null, { icon: "cut", text: "Recortar", key: "Ctrl X", run: () => Desktop.copy(true) }, { icon: "copy", text: "Copiar", key: "Ctrl C", run: () => Desktop.copy(false) });
-            if (n === 1 && it.folder && can) items.push({ icon: "paste", text: "Colar dentro", run: () => Desktop.paste(it.path) });
-            if (n === 1 && it.folder) items.push({ icon: "terminal", text: "Abrir no terminal", run: () => Apps.openTerminal(it.path) });
-            if (n === 1) items.push({ icon: "pen", text: "Renomear", key: "F2", run: () => Desktop.naming = k });
-            items.push(null, { icon: "trash", text: "Mover para a lixeira", key: "Del", bad: true, run: () => Desktop.trash() });
+            items.push({ icon: it.folder ? "folder" : "file", text: qsTr("Abrir"), key: "Enter", run: () => desk.openAll() }, null, { icon: "cut", text: qsTr("Recortar"), key: "Ctrl X", run: () => Desktop.copy(true) }, { icon: "copy", text: qsTr("Copiar"), key: "Ctrl C", run: () => Desktop.copy(false) });
+            if (n === 1 && it.folder && can) items.push({ icon: "paste", text: qsTr("Colar dentro"), run: () => Desktop.paste(it.path) });
+            if (n === 1 && it.folder) items.push({ icon: "terminal", text: qsTr("Abrir no terminal"), run: () => Apps.openTerminal(it.path) });
+            if (n === 1) items.push({ icon: "pen", text: qsTr("Renomear"), key: "F2", run: () => Desktop.naming = k });
+            items.push(null, { icon: "trash", text: qsTr("Mover para a lixeira"), key: "Del", bad: true, run: () => Desktop.trash() });
         } else {
-            items.push({ icon: "folder", text: "Nova pasta", run: () => Desktop.make(true, c) }, { icon: "file", text: "Novo arquivo de texto", run: () => Desktop.make(false, c) }, { icon: "paste", text: "Colar", key: "Ctrl V", off: !can, run: () => Desktop.paste(null, c) }, { icon: "terminal", text: "Abrir no terminal", run: () => Apps.openTerminal(Files.desktop) }, null,
-                { icon: "sort", text: "Organizar por nome", run: () => Desktop.tidy("name") }, { icon: "sort", text: "Organizar por tipo", run: () => Desktop.tidy("type") }, null,
-                { icon: "brush", text: "Papel de parede", run: () => Ui.openSettings("look") }, { icon: "gear", text: "Configurações", run: () => Ui.openSettings() });
+            items.push({ icon: "folder", text: qsTr("Nova pasta"), run: () => Desktop.make(true, c) }, { icon: "file", text: qsTr("Novo arquivo de texto"), run: () => Desktop.make(false, c) }, { icon: "paste", text: qsTr("Colar"), key: "Ctrl V", off: !can, run: () => Desktop.paste(null, c) }, { icon: "terminal", text: qsTr("Abrir no terminal"), run: () => Apps.openTerminal(Files.desktop) }, null,
+                { icon: "sort", text: qsTr("Organizar por nome"), run: () => Desktop.tidy("name") }, { icon: "sort", text: qsTr("Organizar por tipo"), run: () => Desktop.tidy("type") }, null,
+                { icon: "brush", text: qsTr("Papel de parede"), run: () => Ui.openSettings("look") }, { icon: "gear", text: qsTr("Configurações"), run: () => Ui.openSettings() });
         }
         Ui.menu = { items, x: p.x, y: p.y, screen: host.screen };
     }
@@ -160,7 +160,7 @@ FocusScope {
             }
         }
     }
-    Face { visible: Desktop.rest > 0; x: (desk.cols - 1) * desk.cell; y: (desk.rows - 1) * desk.cell; it: ({ name: `Mais ${Desktop.rest}`, icon: "folder", plain: "folder" }); TapHandler { onTapped: Desktop.open(Files.desktop) } }
+    Face { visible: Desktop.rest > 0; x: (desk.cols - 1) * desk.cell; y: (desk.rows - 1) * desk.cell; it: ({ name: qsTr("Mais %1").arg(Desktop.rest), icon: "folder", plain: "folder" }); TapHandler { onTapped: Desktop.open(Files.desktop) } }
     Rectangle { id: band; visible: mouse.banding; color: Qt.alpha(Theme.accent, .22); border { width: 1; color: "#b3ffffff" } }
 
     // ---- arrastar. É o arraste do sistema, então vale também entre a área de trabalho e o app Arquivos.

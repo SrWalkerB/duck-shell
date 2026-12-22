@@ -7,7 +7,7 @@ Rectangle {
     property var options: []
     property var value
     property string hint
-    property string empty: "Escolher"
+    property string empty: qsTr("Escolher")
     signal picked(var v)
     readonly property var now: options.find(o => o[0] === value)
     property bool open: false

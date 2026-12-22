@@ -9,13 +9,13 @@ ColumnLayout {
     spacing: 14
     readonly property string query: field.text.trim().toLowerCase()
     function plain(s) { return (s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
-    readonly property var found: { const q = plain(query); return !q ? Apps.visible : Apps.visible.filter(e => plain(e.name).includes(q) || plain(e.genericName).includes(q) || (e.keywords ?? []).some(k => plain(k).startsWith(q))).sort((a, b) => plain(b.name).startsWith(q) - plain(a.name).startsWith(q)); }
+    readonly property var found: { const q = plain(query); return !q ? Apps.visible : Apps.visible.filter(e => plain(Apps.name(e)).includes(q) || plain(e.genericName).includes(q) || (e.keywords ?? []).some(k => plain(k).startsWith(q))).sort((a, b) => plain(b.name).startsWith(q) - plain(a.name).startsWith(q)); }
     function run(e) { Ui.close(); Apps.launch(e); }
     onFoundChanged: grid.currentIndex = 0
 
     Field {
         id: field
-        icon: "search"; placeholder: "Buscar apps"
+        icon: "search"; placeholder: qsTr("Buscar apps")
         Component.onCompleted: input.forceActiveFocus()
         onAccepted: if (p.found.length) p.run(p.found[Math.max(0, grid.currentIndex)])
         Keys.onPressed: e => {
@@ -37,13 +37,13 @@ ColumnLayout {
                 anchors { fill: parent; margins: 3 }
                 radius: 14
                 color: m.containsMouse || (p.query && cell.index === grid.currentIndex) || (grid.currentIndex > 0 && cell.index === grid.currentIndex) ? Theme.hover : "transparent"
-                Accessible.role: Accessible.Button; Accessible.name: cell.modelData.name
+                Accessible.role: Accessible.Button; Accessible.name: Apps.name(cell.modelData)
                 Image { anchors.horizontalCenter: parent.horizontalCenter; y: 12; width: 52; height: 52; sourceSize: Qt.size(104, 104); asynchronous: true; source: Quickshell.iconPath(cell.modelData.icon, "application-x-executable"); scale: m.pressed ? .92 : m.containsMouse ? 1.06 : 1; Behavior on scale { NumberAnimation { duration: Theme.ms(140); easing.type: Easing.OutCubic } } }
-                Label { y: 74; width: parent.width - 12; x: 6; horizontalAlignment: Text.AlignHCenter; text: cell.modelData.name; font.pixelSize: 13 }
+                Label { y: 74; width: parent.width - 12; x: 6; horizontalAlignment: Text.AlignHCenter; text: Apps.name(cell.modelData); font.pixelSize: 13 }
                 MouseArea { id: m; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: p.run(cell.modelData) }
             }
         }
-        Label { anchors.centerIn: parent; visible: !p.found.length; dim: true; text: `Nenhum app com "${field.text}".` }
+        Label { anchors.centerIn: parent; visible: !p.found.length; dim: true; text: qsTr("Nenhum app com \"%1\".").arg(field.text) }
     }
     Rule {}
     UserRow {}

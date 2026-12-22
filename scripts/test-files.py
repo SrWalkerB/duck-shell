@@ -8,5 +8,5 @@ sh("busctl --user call org.freedesktop.FileManager1 /org/freedesktop/FileManager
 place = probe()["cells"]["fora.txt"]; slow(634, 262, 1450, 600); eq("do Arquivos para a área de trabalho move", (ls("Desktop"), ls("Documents/prova")), ("dentro.txt fora.txt", ""))
 c = probe()["cells"]; eq("cai onde foi solto, e os outros ficam no lugar", (c.get("dentro.txt"), c["fora.txt"]), ([13, 5], place))
 slow(68, 418, 900, 500); eq("da área de trabalho para o Arquivos chega", ls("Documents/prova"), "fora.txt"); print("      na área de trabalho ficou:", ls("Desktop"))
-slow(634, 262, 951, 845); eq("do Arquivos para a Lixeira da dock", (ls("Documents/prova"), "fora.txt" in sh("ls ~/.local/share/Trash/files")), ("", True))
+slow(634, 262, probe()["dock"][-1][2] + 82, 845); eq("do Arquivos para a Lixeira da dock", (ls("Documents/prova"), "fora.txt" in sh("ls ~/.local/share/Trash/files")), ("", True))
 end()

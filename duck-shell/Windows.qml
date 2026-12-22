@@ -21,15 +21,15 @@ Singleton {
     // Quantas áreas existem, de 1 a 4. As janelas de uma área tirada vão para a vizinha.
     function setCount(n) {
         const to = ["busctl", "--user", "call", "org.kde.KWin", "/VirtualDesktopManager", "org.kde.KWin.VirtualDesktopManager"];
-        for (let i = desktops.length; i < n; i++) Quickshell.execDetached([...to, "createDesktop", "us", String(i), `Área ${i + 1}`]);
+        for (let i = desktops.length; i < n; i++) Quickshell.execDetached([...to, "createDesktop", "us", String(i), qsTr("Área %1").arg(i + 1)]);
         for (let i = desktops.length - 1; i >= n; i--) Quickshell.execDetached([...to, "removeDesktop", "s", desktops[i]]);
     }
     function moveTo(w, i) { w.win?.moveTo(desktops[i]); }
     // O que dá para fazer com uma janela, para os menus da dock e das miniaturas.
     function menu(w) {
         const at = desktops.findIndex(d => w.win?.desktops.includes(d));
-        return [{ icon: "desk", text: w.minimized ? "Restaurar" : "Minimizar", run: () => toggleMinimized(w) }, { icon: "screen", text: w.maximized ? "Voltar ao tamanho de antes" : "Maximizar", run: () => { if (w.minimized) toggleMinimized(w); w.win?.maximize(!w.maximized); } },
-            ...(desktops.length > 1 ? [null, ...desktops.map((d, i) => ({ icon: "fwd", text: `Mandar para a área ${i + 1}`, off: i === at, run: () => moveTo(w, i) }))] : []), null, { icon: "x", text: "Fechar", bad: true, run: () => close(w) }];
+        return [{ icon: "desk", text: w.minimized ? qsTr("Restaurar") : qsTr("Minimizar"), run: () => toggleMinimized(w) }, { icon: "screen", text: w.maximized ? qsTr("Voltar ao tamanho de antes") : qsTr("Maximizar"), run: () => { if (w.minimized) toggleMinimized(w); w.win?.maximize(!w.maximized); } },
+            ...(desktops.length > 1 ? [null, ...desktops.map((d, i) => ({ icon: "fwd", text: qsTr("Mandar para a área %1").arg(i + 1), off: i === at, run: () => moveTo(w, i) }))] : []), null, { icon: "x", text: qsTr("Fechar"), bad: true, run: () => close(w) }];
     }
     // Diz ao KWin para onde a janela encolhe ao minimizar.
     function publish(w, item) { w.win?.setIcon(item); }
@@ -59,7 +59,7 @@ Singleton {
             required property var modelData
             readonly property var win: modelData
             readonly property string uuid: win?.uuid ?? ""
-            readonly property string appId: win?.pid === Quickshell.processId ? (win.title === "Boas-vindas" ? "duck-welcome" : "duck-settings") : Apps.find(win?.appId)?.id ?? win?.appId ?? ""
+            readonly property string appId: win?.pid === Quickshell.processId ? (Ui.welcomeTitles.includes(win.title) ? "duck-welcome" : "duck-settings") : Apps.find(win?.appId)?.id ?? win?.appId ?? ""
             readonly property string title: win?.title ?? ""
             readonly property bool active: win?.active ?? false
             readonly property bool minimized: win?.minimized ?? false

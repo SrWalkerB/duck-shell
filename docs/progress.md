@@ -72,3 +72,4 @@ Cada etapa termina com testes nas duas VMs e a sua aprovação.
 - **2026-12-22**: pendrives (F20): prontos ao conectar, na área de trabalho, ejetar que espera terminar de gravar, e senha.
 - **2026-12-22**: barra de cima inteira e solta do topo, no lugar das três pílulas; título das janelas no meio e em seminegrito; VM `arch` com 2 GB.
 - **2026-12-22**: tela de boas-vindas (F18), que também oferece os apps básicos que faltam no computador.
+- **2026-12-22**: idioma (F28): o shell fala português, inglês e espanhol e troca na hora. Boas-vindas refeita: abertura animada, um assunto por passo, idioma primeiro, teclados de arrastar.

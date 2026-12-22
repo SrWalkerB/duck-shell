@@ -22,8 +22,8 @@ ColumnLayout {
     }
     ColumnLayout {
         Layout.fillWidth: true; spacing: 0
-        Label { text: "Conectados agora"; bold: true }
-        Label { visible: !Disks.list.length; Layout.topMargin: 14; dim: true; text: "Nenhum pendrive ou disco externo." }
+        Label { text: qsTr("Conectados agora"); bold: true }
+        Label { visible: !Disks.list.length; Layout.topMargin: 14; dim: true; text: qsTr("Nenhum pendrive ou disco externo.") }
         Repeater {
             model: Disks.list
             ColumnLayout {
@@ -34,8 +34,8 @@ ColumnLayout {
                     Layout.fillWidth: true; Layout.minimumHeight: 64; spacing: 12
                     IconImage { implicitSize: 34; source: Quickshell.iconPath(row.modelData.icon, row.modelData.plain) }
                     ColumnLayout { spacing: 1; Label { Layout.fillWidth: true; text: row.modelData.name; textFormat: Text.PlainText; font.weight: Font.Medium } Label { Layout.fillWidth: true; dim: true; text: Disks.info(row.modelData) } }
-                    TextButton { visible: !row.modelData.busy; text: "Abrir"; onClicked: Disks.open(row.modelData.id) }
-                    TextButton { visible: !row.modelData.busy && !Disks.out[row.modelData.id]; text: "Ejetar"; onClicked: Disks.eject(row.modelData.id) }
+                    TextButton { visible: !row.modelData.busy; text: qsTr("Abrir"); onClicked: Disks.open(row.modelData.id) }
+                    TextButton { visible: !row.modelData.busy && !Disks.out[row.modelData.id]; text: qsTr("Ejetar"); onClicked: Disks.eject(row.modelData.id) }
                 }
                 Rule {}
             }
@@ -43,8 +43,8 @@ ColumnLayout {
     }
     ColumnLayout {
         Layout.fillWidth: true; spacing: 0
-        Label { text: "Ao conectar"; bold: true }
-        Option { name: "Mostrar na área de trabalho"; note: "O botão direito no ícone tem Ejetar"; on: Store.data.deskDisks; onClicked: Store.data.deskDisks = !on }
-        Option { name: "Abrir a pasta sozinho"; note: "Desligado, só aparece o aviso no canto"; on: Store.data.diskOpen; onClicked: Store.data.diskOpen = !on }
+        Label { text: qsTr("Ao conectar"); bold: true }
+        Option { name: qsTr("Mostrar na área de trabalho"); note: qsTr("O botão direito no ícone tem Ejetar"); on: Store.data.deskDisks; onClicked: Store.data.deskDisks = !on }
+        Option { name: qsTr("Abrir a pasta sozinho"); note: qsTr("Desligado, só aparece o aviso no canto"); on: Store.data.diskOpen; onClicked: Store.data.diskOpen = !on }
     }
 }

@@ -21,9 +21,9 @@ Rectangle {
         RowLayout {
             spacing: 9
             Image { Layout.preferredWidth: 20; Layout.preferredHeight: 20; sourceSize: Qt.size(40, 40); source: n.note ? Notices.image(n.note) : "" }
-            Label { Layout.fillWidth: true; dim: true; text: n.note ? Notices.app(n.note)?.name || n.note.appName || "Sistema" : "" }
+            Label { Layout.fillWidth: true; dim: true; text: n.note ? Notices.app(n.note)?.name || n.note.appName || qsTr("Sistema") : "" }
             Label { dim: true; text: n.note ? Notices.when(n.note) : "" }
-            RoundButton { implicitWidth: 26; implicitHeight: 26; icon: "x"; hint: "Dispensar"; flat: true; onClicked: n.note.dismiss() }
+            RoundButton { implicitWidth: 26; implicitHeight: 26; icon: "x"; hint: qsTr("Dispensar"); flat: true; onClicked: n.note.dismiss() }
         }
         Label { Layout.fillWidth: true; bold: true; text: n.note?.summary ?? ""; textFormat: Text.PlainText; maximumLineCount: 2; wrapMode: Text.Wrap }
         Label { Layout.fillWidth: true; Layout.topMargin: -6; visible: text; text: n.note?.body ?? ""; textFormat: Text.StyledText; font.pixelSize: 13; maximumLineCount: 4; wrapMode: Text.Wrap }

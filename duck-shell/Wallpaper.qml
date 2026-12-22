@@ -19,11 +19,11 @@ PanelWindow {
     Photo {
         id: next; opacity: 0
         source: win.wanted
-        onStatusChanged: if (status === Image.Ready) fade.restart(); else if (status === Image.Error) Ui.say("brush", "Não deu para abrir esta imagem")
+        onStatusChanged: if (status === Image.Ready) fade.restart(); else if (status === Image.Error) Ui.say("brush", qsTr("Não deu para abrir esta imagem"))
         NumberAnimation on opacity { id: fade; running: false; from: 0; to: 1; duration: Theme.ms(320); onFinished: old.source = "" }
     }
     onWantedChanged: if (next.status === Image.Ready) old.source = next.source
-    MouseArea { anchors.fill: parent; enabled: !desk.active; acceptedButtons: Qt.RightButton; onClicked: e => Ui.menu = { x: e.x, y: e.y, screen: win.screen, items: [{ icon: "brush", text: "Papel de parede", run: () => Ui.openSettings("look") }, { icon: "gear", text: "Configurações", run: () => Ui.openSettings() }] } }
+    MouseArea { anchors.fill: parent; enabled: !desk.active; acceptedButtons: Qt.RightButton; onClicked: e => Ui.menu = { x: e.x, y: e.y, screen: win.screen, items: [{ icon: "brush", text: qsTr("Papel de parede"), run: () => Ui.openSettings("look") }, { icon: "gear", text: qsTr("Configurações"), run: () => Ui.openSettings() }] } }
     Loader {
         id: desk
         active: win.first && Store.data.deskIcons

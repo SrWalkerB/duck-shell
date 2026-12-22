@@ -25,7 +25,7 @@ PanelWindow {
         x: Ui.edge; y: 6; width: parent.width - 2 * x; height: 34; radius: 17
         Row {
             x: 4; y: 4; spacing: 2
-            Pill { hint: "Aplicativos"; current: bar.here && Ui.open === "apps"; onClicked: bar.toggle("apps"); Icon { name: "grid"; color: parent.parent.current ? "#fff" : Theme.ink } }
+            Pill { hint: qsTr("Aplicativos"); current: bar.here && Ui.open === "apps"; onClicked: bar.toggle("apps"); Icon { name: "grid"; color: parent.parent.current ? "#fff" : Theme.ink } }
             Rectangle { width: 1; height: 16; y: 5; color: Theme.line }
             Item {
                 width: areas.width; height: 26
@@ -37,7 +37,7 @@ PanelWindow {
                         Pill {
                             id: area
                             required property int index
-                            width: 36; hint: "Área de trabalho " + (index + 1)
+                            width: 36; hint: qsTr("Área de trabalho %1").arg(index + 1)
                             onClicked: Windows.goDesktop(index)
                             onScrolled: s => Windows.goDesktop(Windows.desktop - s)
                             Text { text: area.index + 1; color: Windows.desktop === area.index ? "#fff" : Theme.ink; font { family: Theme.font; pixelSize: 14; weight: Font.Bold } }
@@ -49,16 +49,16 @@ PanelWindow {
         Pill {
             id: time
             anchors.horizontalCenter: parent.horizontalCenter; y: 4
-            hint: "Calendário e avisos"; current: bar.here && Ui.open === "cal"; text: Qt.locale("pt_BR").toString(clock.date, "ddd, d MMM  HH:mm"); onClicked: bar.toggle("cal")
+            hint: qsTr("Calendário e avisos"); current: bar.here && Ui.open === "cal"; text: Qt.locale(Lang.locale).toString(clock.date, qsTr("ddd, d MMM  HH:mm")); onClicked: bar.toggle("cal")
         }
         Rectangle { visible: Notices.unread; anchors { left: time.right; top: parent.top; margins: 3; leftMargin: -8 } width: 11; height: 11; radius: 6; color: Theme.accent; border { width: 2; color: "#fff" } }
         Row {
             anchors { right: parent.right; rightMargin: 4 } y: 4; spacing: 2
-            Pill { hint: "Busca rápida"; current: Ui.search; onClicked: Actions.run("search"); Icon { name: "search"; color: Ui.search ? "#fff" : Theme.ink } }
+            Pill { hint: qsTr("Busca rápida"); current: Ui.search; onClicked: Actions.run("search"); Icon { name: "search"; color: Ui.search ? "#fff" : Theme.ink } }
             // Fica à vista enquanto alguém recebe a imagem da tela; um clique corta.
-            Pill { visible: Share.active.length > 0; current: true; hint: "Sua tela está sendo mostrada. Clique para parar"; onClicked: Share.stop(); Row { spacing: 6; Icon { name: "share"; anchors.verticalCenter: parent.verticalCenter; color: "#fff" } Text { text: "Parar"; color: "#fff"; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } } } }
+            Pill { visible: Share.active.length > 0; current: true; hint: qsTr("Sua tela está sendo mostrada. Clique para parar"); onClicked: Share.stop(); Row { spacing: 6; Icon { name: "share"; anchors.verticalCenter: parent.verticalCenter; color: "#fff" } Text { text: qsTr("Parar"); color: "#fff"; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } } } }
             Pill {
-                visible: Background.list.length > 0; hint: "Apps em segundo plano"
+                visible: Background.list.length > 0; hint: qsTr("Apps em segundo plano")
                 current: bar.here && Ui.open === "back"; onClicked: bar.toggle("back")
                 Row { spacing: 5; Icon { name: "stack"; anchors.verticalCenter: parent.verticalCenter; color: bar.here && Ui.open === "back" ? "#fff" : Theme.ink } Text { text: Background.list.length; color: bar.here && Ui.open === "back" ? "#fff" : Theme.ink; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } } }
             }
@@ -74,10 +74,10 @@ PanelWindow {
                     IconImage { implicitSize: 18; source: tray.modelData.icon }
                 }
             }
-            Pill { visible: Session.layouts.length > 1; hint: "Trocar o teclado"; text: Session.layouts[Session.layout]?.tag ?? ""; onClicked: Session.nextLayout() }
+            Pill { visible: Session.layouts.length > 1; hint: qsTr("Trocar o teclado"); text: Session.layouts[Session.layout]?.tag ?? ""; onClicked: Session.nextLayout() }
             Pill {
                 id: quick
-                hint: `Controles rápidos. Rede: ${Net.label}. Volume: ${Math.round(Sound.volume * 100)}%`
+                hint: qsTr("Controles rápidos. Rede: %1. Volume: %2").arg(Net.label).arg(Math.round(Sound.volume * 100) + "%")
                 current: bar.here && Ui.open === "quick"
                 readonly property color fg: current ? "#fff" : Theme.ink
                 onClicked: bar.toggle("quick")
@@ -90,7 +90,7 @@ PanelWindow {
                     Row { visible: UPower.displayDevice?.isLaptopBattery ?? false; spacing: 5; Icon { name: "battery"; color: quick.fg } Text { anchors.verticalCenter: parent.verticalCenter; text: Math.round(UPower.displayDevice.percentage * 100) + "%"; color: quick.fg; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } } }
                 }
             }
-            Pill { hint: "Desligar"; onClicked: bar.toggle("power"); Icon { name: "power" } }
+            Pill { hint: qsTr("Desligar"); onClicked: bar.toggle("power"); Icon { name: "power" } }
         }
     }
 }

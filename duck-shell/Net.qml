@@ -18,7 +18,7 @@ Singleton {
     readonly property var wifi: devices.find(d => d.type === "wifi") ?? null
     readonly property bool online: cable !== null || wifi?.on === true
     readonly property string icon: cable ? "cable" : wifi?.on ? "wifi" : "offline"
-    readonly property string label: busy ? "Conectando…" : cable ? "Cabo" : wifi?.on ? wifi.name : wifi && !radio ? "Desligada" : "Sem conexão"
+    readonly property string label: busy ? qsTr("Conectando…") : cable ? qsTr("Cabo") : wifi?.on ? wifi.name : wifi && !radio ? qsTr("Desligada") : qsTr("Sem conexão")
 
     // O nmcli separa por ":" e protege os que fazem parte do nome.
     function split(line) { return line.replace(/\\(.)/g, (_, c) => c === ":" ? "\u0001" : c).split(":").map(p => p.replace(/\u0001/g, ":")); }
@@ -33,7 +33,7 @@ join.command = password ? ["sh", Quickshell.shellPath("wifi.sh"), ssid, list.fin
     function disconnect() { if (wifi) Quickshell.execDetached(["nmcli", "device", "disconnect", wifi.device]); }
 
     Process { id: monitor; command: ["nmcli", "monitor"]; running: true; stdout: SplitParser { onRead: soon.restart() } }
-    Timer { id: soon; interval: 250; onTriggered: { state.running = true; if (Ui.open === "quick" || Ui.settings) net.scan(); } }
+    Timer { id: soon; interval: 250; onTriggered: { state.running = true; if (Ui.open === "quick" || Ui.settings || Ui.welcome) net.scan(); } }
     Process {
         id: state
         running: true
@@ -65,7 +65,7 @@ join.command = password ? ["sh", Quickshell.shellPath("wifi.sh"), ssid, list.fin
         stdinEnabled: true
         onStarted: if (secret) { write(secret + "\n"); secret = ""; }
         onExited: code => {
-            net.refused = code ? net.busy : ""; net.error = code ? `Não deu para conectar em ${net.busy}. Confira a senha.` : ""; net.busy = ""; soon.restart();
+            net.refused = code ? net.busy : ""; net.error = code ? qsTr("Não deu para conectar em %1. Confira a senha.").arg(net.busy) : ""; net.busy = ""; soon.restart();
         }
     }
 }

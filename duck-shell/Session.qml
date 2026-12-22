@@ -11,7 +11,7 @@ Singleton {
     function run(...cmd) { Quickshell.execDetached(cmd); }
     // Sem o arquivo do PAM a tela travaria e nenhuma senha serviria.
     // quiet: chamado sozinho pela tela que apagou, sem reclamar se não der.
-    function lock(quiet) { run("sh", "-c", "if [ -e /etc/pam.d/kde ] || [ -e /usr/lib/pam.d/kde ]; then busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver Lock; elif [ -z \"$1\" ]; then notify-send -a 'Duck Shell' 'Não dá para bloquear ainda' 'Falta o arquivo que confere a senha. Rode duck-shell/install-system.sh.'; fi", "sh", quiet === true ? "1" : ""); }
+    function lock(quiet) { run("sh", "-c", "if [ -e /etc/pam.d/kde ] || [ -e /usr/lib/pam.d/kde ]; then busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver Lock; elif [ -z \"$1\" ]; then notify-send -a 'Duck Shell' \"$2\" \"$3\"; fi", "sh", quiet === true ? "1" : "", qsTr("Não dá para bloquear ainda"), qsTr("Falta o arquivo que confere a senha. Rode duck-shell/install-system.sh.")); }
     function powerKey() { const k = Store.data.powerKey; if (k === "ask") Ui.show("power", Quickshell.screens[0]); else if (k === "suspend") suspend(); else if (k === "off") off(); }
     function suspend() { run("systemctl", "suspend"); }
     function reboot() { run("systemctl", "reboot"); }
@@ -19,11 +19,12 @@ Singleton {
     function logout() { run("sh", "-c", "loginctl terminate-session \"${XDG_SESSION_ID:-$(loginctl show-user \"$USER\" -p Display --value)}\""); }
 
     function applyNight() { run("sh", "-c", `kwriteconfig6 --file kwinrc --group NightColor --key Mode Constant; kwriteconfig6 --file kwinrc --group NightColor --key NightTemperature ${Store.data.nightTemp}; kwriteconfig6 --notify --file kwinrc --group NightColor --key Active ${Store.data.night}`); }
-    function applyLook() { run("sh", Quickshell.shellPath("look.sh"), Store.data.dark ? "dark" : "light", Store.data.accent, Store.data.buttons, Store.data.buttonSide); }
+    function applyLook() { run("sh", Quickshell.shellPath("look.sh"), Store.data.dark ? "dark" : "light", Store.data.accent, Store.data.buttons, Store.data.buttonSide, Lang.now); }
     // O KWin multiplica a duração de todos os efeitos dele por este número.
     function applyMotion() { run("kwriteconfig6", "--notify", "--file", "kdeglobals", "--group", "KDE", "--key", "AnimationDurationFactor", String(Store.data.motion)); }
     Connections { target: Store.data; function onAskPasswordChanged() { s.run("sh", Quickshell.shellPath("lock-rule.sh"), String(Store.data.askPassword)); } function onMotionChanged() { s.applyMotion(); } function onNightChanged() { s.applyNight(); } function onNightTempChanged() { nightSoon.restart(); } function onDarkChanged() { lookSoon.restart(); } function onAccentChanged() { lookSoon.restart(); } function onButtonsChanged() { lookSoon.restart(); } function onButtonSideChanged() { lookSoon.restart(); } function onWallpaperChanged() { s.run("sh", Quickshell.shellPath("wall.sh"), Store.data.wallpaper); } }
 
+    Connections { target: Lang; function onNowChanged() { lookSoon.restart(); } }
     Timer { id: lookSoon; interval: 30; onTriggered: s.applyLook() } // "Voltar ao padrão" muda várias de uma vez
     Timer { id: nightSoon; interval: 250; onTriggered: s.applyNight() } // o controle manda muitos valores enquanto é arrastado
 
@@ -31,7 +32,7 @@ Singleton {
     readonly property int maxLayouts: 4 // limite do sistema
     property var keyboards: Keyboards.current()
     property var known: [] // o que o KWin está usando
-    readonly property var names: { const n = {}; for (const k of Keyboards.all()) n[k.code + "/" + k.variant] = k.name; return n; }
+    readonly property var names: { const n = {}; for (const k of Keyboards.all(Lang.now)) n[k.code + "/" + k.variant] = k.name; return n; }
     readonly property var layouts: { const l = keyboards.length ? keyboards : known; return l.map((k, i) => ({ code: k.code, variant: k.variant, name: names[k.code + "/" + k.variant] ?? k.code, tag: k.code.toUpperCase() + (l.filter(o => o.code === k.code).length > 1 ? " " + (l.slice(0, i + 1).filter(o => o.code === k.code).length) : "") })); }
     property int layout: 0
     function setLayouts(list) { keyboards = list.slice(0, maxLayouts).map(k => ({ code: k.code, variant: k.variant })); if (save.running) save.again = true; else save.running = true; }

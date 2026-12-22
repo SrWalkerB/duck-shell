@@ -2,12 +2,16 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Duck
 
 // Todas as escolhas da pessoa, num arquivo só.
 Singleton {
     readonly property alias data: adapter
     // O que vem de fábrica, para o "Voltar ao padrão".
-    readonly property var factory: ({ welcomed: false, dark: false, accent: "#a3213f", glass: 0.74, night: false, nightTemp: 4300, motion: 1, buttons: "icons", buttonSide: "right", iconSize: 52, dockHide: "never", dockNames: false, wallpaper: "", deskIcons: true, deskPlaces: true, deskDisks: true, diskOpen: false, terminal: "", blankAfter: 5, suspendAfter: 0, askPassword: true, powerKey: "ask" })
+    readonly property var factory: ({ welcomed: false, language: "", dark: false, accent: "#a3213f", glass: 0.74, night: false, nightTemp: 4300, motion: 1, buttons: "icons", buttonSide: "right", iconSize: 52, dockHide: "never", dockNames: false, wallpaper: "", deskIcons: true, deskPlaces: true, deskDisks: true, diskOpen: false, terminal: "", blankAfter: 5, suspendAfter: 0, askPassword: true, powerKey: "ask" })
+    function speak() { Lang.use(adapter.language, Qt.resolvedUrl("lang")); }
+    Component.onCompleted: speak()
+    Connections { target: adapter; function onLanguageChanged() { speak(); } }
     function same(keys) { return keys.every(k => String(adapter[k]) === String(factory[k])); }
     function restore(keys) { keys.forEach(k => adapter[k] = factory[k]); }
     // Um arquivo estragado (falta de luz, disco cheio, edição à mão) não pode apagar as escolhas da pessoa: volta a última cópia boa.
@@ -20,7 +24,7 @@ Singleton {
         if (lists.includes(k)) return Array.isArray(v) && v.every(x => typeof x === "string");
         if (!(k in factory)) return true;
         if (typeof v !== typeof factory[k]) return false;
-        return limits[k] ? v >= limits[k][0] && v <= limits[k][1] : allowed[k] ? allowed[k].includes(v) : k === "accent" ? /^#[0-9a-f]{6}$/i.test(v) : true;
+        return limits[k] ? v >= limits[k][0] && v <= limits[k][1] : allowed[k] ? allowed[k].includes(v) : k === "language" ? /^([a-z]{2,3}_[A-Z]{2})?$/.test(v) : k === "accent" ? /^#[0-9a-f]{6}$/i.test(v) : true;
     }
     function save() { file.writeAdapter(); keep.restart(); }
     property bool ready: false
@@ -34,6 +38,7 @@ Singleton {
             else { console.warn("settings.json vazio e sem cópia; gravou as escolhas atuais"); file.writeAdapter(); }
             return;
         }
+        if (o.welcomed && !("language" in o)) { adapter.language = "pt_BR"; Qt.callLater(save); } // escolhas de quando o shell só existia em português
         const bad = Object.keys(o).filter(k => !fits(k, o[k]));
         if (bad.length) { console.warn("settings.json: voltou ao de fábrica:", bad.join(", ")); bad.forEach(k => { if (k in factory) adapter[k] = factory[k]; }); Qt.callLater(save); }
         else keep.restart();
@@ -54,6 +59,7 @@ Singleton {
         JsonAdapter {
             id: adapter
             property bool welcomed: false // já passou pelas boas-vindas
+            property string language // vazio: o do sistema; ou pt_BR, fr_CA
             property bool dark: false
             property string accent: "#a3213f"
             property real glass: 0.74

@@ -15,7 +15,7 @@ Singleton {
     function hide(n) { popped = popped.filter(i => i !== n.id); if (n.transient) n.expire(); }
     function life(n) { const t = n?.expireTimeout ?? 0; return t > 0 ? Math.max(1500, t < 1000 ? t * 1000 : t) : 6000; } // o Quickshell entrega em segundos ou em milésimos, conforme a versão
     function clear() { list.forEach(n => n.dismiss()); }
-    function when(n) { const m = Math.floor((now - (times[n.id] ?? now)) / 60000); return m < 1 ? "agora" : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.floor(m / 60)} h` : `há ${Math.floor(m / 1440)} d`; }
+    function when(n) { const m = Math.floor((now - (times[n.id] ?? now)) / 60000); return m < 1 ? qsTr("agora") : m < 60 ? qsTr("há %1 min").arg(m) : m < 1440 ? qsTr("há %1 h").arg(Math.floor(m / 60)) : qsTr("há %1 d").arg(Math.floor(m / 1440)); }
     function app(n) { return Apps.find(n.desktopEntry) ?? Apps.find(n.appName); }
     function image(n) { return n.image || (n.appIcon ? Quickshell.iconPath(n.appIcon, true) : "") || Quickshell.iconPath(app(n)?.icon ?? "", "preferences-desktop-notification"); }
     onListChanged: if (!list.length) unread = false

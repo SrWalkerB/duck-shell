@@ -8,12 +8,12 @@ Dialog {
     onDismissed: done()
     ColumnLayout {
         width: parent.width; spacing: 8
-        Label { text: "Nenhum terminal instalado"; font { pixelSize: 18; weight: Font.Bold } }
-        Label { Layout.fillWidth: true; wrapMode: Text.Wrap; dim: true; text: "O Ptyxis é o terminal do Fedora. Quer instalar? O sistema vai pedir a sua senha." }
+        Label { text: qsTr("Nenhum terminal instalado"); font { pixelSize: 18; weight: Font.Bold } }
+        Label { Layout.fillWidth: true; wrapMode: Text.Wrap; dim: true; text: qsTr("O Ptyxis é o terminal do Fedora. Quer instalar? O sistema vai pedir a sua senha.") }
         RowLayout {
             Layout.topMargin: 12; Layout.alignment: Qt.AlignRight; spacing: 10
-            TextButton { text: "Agora não"; onClicked: box.done() }
-            TextButton { primary: true; text: "Instalar"; onClicked: Apps.installTerminal() }
+            TextButton { text: qsTr("Agora não"); onClicked: box.done() }
+            TextButton { primary: true; text: qsTr("Instalar"); onClicked: Apps.installTerminal() }
         }
     }
 }

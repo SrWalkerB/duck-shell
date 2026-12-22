@@ -13,12 +13,12 @@ Dialog {
         Image { Layout.alignment: Qt.AlignTop; Layout.preferredWidth: 48; Layout.preferredHeight: 48; sourceSize: Qt.size(96, 96); source: Quickshell.iconPath(box.app?.icon ?? "", "application-x-executable") }
         ColumnLayout {
             Layout.fillWidth: true; spacing: 8
-            Label { Layout.fillWidth: true; wrapMode: Text.Wrap; text: `${box.app?.name ?? "O app"} não está respondendo`; font { pixelSize: 18; weight: Font.Bold } }
-            Label { Layout.fillWidth: true; wrapMode: Text.Wrap; dim: true; text: "Dá para esperar mais um pouco ou encerrar agora. Ao encerrar, o que não foi salvo se perde." }
+            Label { Layout.fillWidth: true; wrapMode: Text.Wrap; text: qsTr("%1 não está respondendo").arg(box.app?.name ?? qsTr("O app")); font { pixelSize: 18; weight: Font.Bold } }
+            Label { Layout.fillWidth: true; wrapMode: Text.Wrap; dim: true; text: qsTr("Dá para esperar mais um pouco ou encerrar agora. Ao encerrar, o que não foi salvo se perde.") }
             RowLayout {
                 Layout.topMargin: 12; Layout.alignment: Qt.AlignRight; spacing: 10
-                TextButton { text: "Esperar"; onClicked: box.done() }
-                TextButton { primary: true; text: "Encerrar"; onClicked: { Quickshell.execDetached(["kill", "-9", String(box.app.pid)]); box.done(); } }
+                TextButton { text: qsTr("Esperar"); onClicked: box.done() }
+                TextButton { primary: true; text: qsTr("Encerrar"); onClicked: { Quickshell.execDetached(["kill", "-9", String(box.app.pid)]); box.done(); } }
             }
         }
     }

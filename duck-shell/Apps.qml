@@ -5,9 +5,11 @@ import Quickshell.Io
 
 // Apps instalados. A lista chega um pouco depois do shell; ler "count" faz quem usa se atualizar quando ela muda.
 Singleton {
+    // Os nossos mudam de nome junto com o idioma do shell; os dos outros vêm no idioma da sessão.
+    function name(e) { return e?.id === "duck-settings" ? qsTr("Configurações") : e?.name ?? ""; }
     readonly property int count: DesktopEntries.applications.values.length
     function find(id) { return count > 0 && id ? DesktopEntries.heuristicLookup(id) : null; }
-    readonly property var visible: count > 0 ? [...DesktopEntries.applications.values].filter(e => !e.noDisplay && !foreign.includes(e.id)).sort((a, b) => a.name.localeCompare(b.name)) : []
+    readonly property var visible: count > 0 ? [...DesktopEntries.applications.values].filter(e => !e.noDisplay && !foreign.includes(e.id)).sort((a, b) => name(a).localeCompare(name(b))) : []
     // Ferramentas feitas para um desktop só, como as configurações do GNOME ou do KDE, não servem aqui.
     property var foreign: []
     onCountChanged: only.running = true
@@ -48,7 +50,7 @@ Singleton {
         const how = { ptyxis: ["--new-window", "-d", to], "gnome-terminal": ["--working-directory=" + to], kgx: ["--working-directory=" + to], ghostty: ["--working-directory=" + to] }[n];
         run(e, how ? [...p, ...how] : [...e.command], to);
     }
-    function installTerminal() { asking = false; hoped = true; Ui.say("terminal", "Instalando o terminal"); Starter.install(["terminal"]); }
+    function installTerminal() { asking = false; hoped = true; Ui.say("terminal", qsTr("Instalando o terminal")); Starter.install(["terminal"]); }
     property bool hoped: false // pediram um terminal para usar agora: abre assim que instalar
     Connections { target: Starter; function onFinished(ids, error) { if (!hoped || !ids.includes("terminal")) return; hoped = false; if (!error) fresh.start(); } }
     Timer { id: fresh; property int tries: 0; interval: 500; repeat: true; onTriggered: if (terminal || ++tries > 20) { stop(); tries = 0; if (terminal) openTerminal(); } }

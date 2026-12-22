@@ -25,7 +25,7 @@ Rectangle {
             color: Theme.ink; selectionColor: Theme.accent; selectedTextColor: "#fff"
             echoMode: f.secret ? TextInput.Password : TextInput.Normal
             font { family: Theme.font; pixelSize: 15 }
-            onAccepted: f.accepted()
+            Keys.onReturnPressed: f.accepted(); Keys.onEnterPressed: f.accepted() // assim o Enter não chega também à janela
             Label { anchors.fill: parent; visible: !input.text; text: f.placeholder; color: Theme.dim; font.pixelSize: 15 }
         }
     }

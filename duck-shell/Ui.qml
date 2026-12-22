@@ -25,6 +25,7 @@ Singleton {
     signal raise()
     function openSettings(at) { close(); const was = settings; settings = at || settings || "look"; if (was) raise(); }
     property bool welcome: false
+    readonly property var welcomeTitles: ["Boas-vindas", "Welcome", "Bienvenida"]
     signal raiseWelcome()
     function openWelcome() { close(); if (welcome) raiseWelcome(); else welcome = true; }
     function show(name, on, at) { search = false; menu = null; bye.stop(); leaving = false; screen = on ?? screen ?? Quickshell.screens[0]; page = at ?? ""; open = name; }

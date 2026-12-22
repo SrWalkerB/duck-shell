@@ -36,7 +36,7 @@ if [[ -z $(kreadconfig6 --file kxkbrc --group Layout --key LayoutList) ]]; then
   [[ -z $l || $l == *unset* ]] || { kwriteconfig6 --file kxkbrc --group Layout --key Use true; kwriteconfig6 --file kxkbrc --group Layout --key LayoutList "$l"; kwriteconfig6 --file kxkbrc --group Layout --key VariantList "$v"; }
 fi
 saved() { sed -n "s/.*\"$1\": \"\{0,1\}\([^\",]*\).*/\1/p" "$conf/duck-shell/settings.json" 2>/dev/null || true; }
-sh "$src/look.sh" "$([[ $(saved dark) == true ]] && echo dark || echo light)" "$(saved accent)" "$(saved buttons)" "$(saved buttonSide)"
+sh "$src/look.sh" "$([[ $(saved dark) == true ]] && echo dark || echo light)" "$(saved accent)" "$(saved buttons)" "$(saved buttonSide)" "$(saved language)"
 sh "$src/lock-rule.sh" "$(grep -q '"askPassword": false' "$conf/duck-shell/settings.json" 2>/dev/null && echo false || echo true)"
 # Sobras de versões antigas, de quando peças do KDE faziam parte.
 rm -rf "$data/duck-shell-modules" "$conf/xdg-desktop-portal/kde-portals.conf" "$conf/systemd/user/plasma-xdg-desktop-portal-kde.service.d"

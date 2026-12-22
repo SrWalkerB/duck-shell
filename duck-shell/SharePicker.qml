@@ -10,7 +10,7 @@ Dialog {
     id: d
     readonly property var ask: Share.request
     readonly property var choices: [
-        ...(ask.screens ? Quickshell.screens.map((s, i) => ({ key: "s" + s.name, screen: s.name, window: "", name: Quickshell.screens.length > 1 ? `Tela ${i + 1}` : "Tela inteira", note: `${s.width} × ${s.height}`, icon: "" })) : []),
+        ...(ask.screens ? Quickshell.screens.map((s, i) => ({ key: "s" + s.name, screen: s.name, window: "", name: Quickshell.screens.length > 1 ? qsTr("Tela %1").arg(i + 1) : qsTr("Tela inteira"), note: `${s.width} × ${s.height}`, icon: "" })) : []),
         ...(ask.windows ? Windows.list.map(w => ({ key: "w" + w.uuid, screen: "", window: w.uuid, name: w.title, note: Apps.find(w.appId)?.name ?? w.appId, icon: w.appId, minimized: w.minimized })) : [])]
     property var picked: []
     boxWidth: Math.min(820, width - 80)
@@ -20,8 +20,8 @@ Dialog {
     ColumnLayout {
         width: parent.width; spacing: 16; focus: true
         Keys.onReturnPressed: d.done()
-        Label { Layout.fillWidth: true; text: "O que você quer mostrar?"; font { pixelSize: 22; weight: Font.Bold } }
-        Label { Layout.fillWidth: true; dim: true; wrapMode: Text.Wrap; text: `${Apps.find(d.ask.app)?.name ?? "Um app"} vai receber a imagem do que você escolher${d.ask.multiple ? ". Dá para marcar mais de um" : ""}.` }
+        Label { Layout.fillWidth: true; text: qsTr("O que você quer mostrar?"); font { pixelSize: 22; weight: Font.Bold } }
+        Label { Layout.fillWidth: true; dim: true; wrapMode: Text.Wrap; text: qsTr("%1 vai receber a imagem do que você escolher.").arg(Apps.find(d.ask.app)?.name ?? qsTr("Um app")) + (d.ask.multiple ? " " + qsTr("Dá para marcar mais de um.") : "") }
         Flickable {
             Layout.fillWidth: true; implicitHeight: Math.min(grid.height, 470); contentHeight: grid.height; clip: true
             Grid {
@@ -53,8 +53,8 @@ Dialog {
         }
         RowLayout {
             Item { Layout.fillWidth: true }
-            TextButton { text: "Não mostrar"; onClicked: d.dismissed() }
-            TextButton { text: "Compartilhar"; primary: true; enabled: d.picked.length > 0; opacity: enabled ? 1 : .5; onClicked: d.done() }
+            TextButton { text: qsTr("Não mostrar"); onClicked: d.dismissed() }
+            TextButton { text: qsTr("Compartilhar"); primary: true; enabled: d.picked.length > 0; opacity: enabled ? 1 : .5; onClicked: d.done() }
         }
     }
 }

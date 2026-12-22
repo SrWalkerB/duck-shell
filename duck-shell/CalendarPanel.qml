@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Duck
 
 // Avisos à esquerda, mês à direita.
 RowLayout {
@@ -9,14 +10,14 @@ RowLayout {
     spacing: 22
     property date month: new Date(today.getFullYear(), today.getMonth(), 1)
     readonly property date today: clock.date
-    readonly property var pt: Qt.locale("pt_BR")
+    readonly property var pt: Qt.locale(Lang.locale)
     SystemClock { id: clock; precision: SystemClock.Hours }
     function go(d) { month = new Date(month.getFullYear(), month.getMonth() + d, 1); slip.x = d * 30; slip.opacity = 0; back.restart(); }
     Component.onCompleted: { Notices.unread = false; Notices.now = new Date(); }
 
     ColumnLayout {
         Layout.preferredWidth: 350; Layout.fillWidth: true; Layout.alignment: Qt.AlignTop; spacing: 10
-        RowLayout { Label { Layout.fillWidth: true; text: "Avisos"; font { pixelSize: 16; weight: Font.Bold } } TextButton { visible: Notices.list.length > 0; text: "Limpar tudo"; onClicked: Notices.clear() } Item { visible: !Notices.list.length; implicitHeight: 34 } }
+        RowLayout { Label { Layout.fillWidth: true; text: qsTr("Avisos"); font { pixelSize: 16; weight: Font.Bold } } TextButton { visible: Notices.list.length > 0; text: qsTr("Limpar tudo"); onClicked: Notices.clear() } Item { visible: !Notices.list.length; implicitHeight: 34 } }
         ListView {
             Layout.fillWidth: true; Layout.preferredHeight: Math.min(440, contentHeight); visible: count > 0
             clip: true; spacing: 10; boundsBehavior: Flickable.StopAtBounds
@@ -25,15 +26,15 @@ RowLayout {
             remove: Transition { NumberAnimation { properties: "x"; to: 60; duration: Theme.ms(180) } NumberAnimation { property: "opacity"; to: 0; duration: Theme.ms(180) } }
             displaced: Transition { NumberAnimation { properties: "y"; duration: Theme.ms(180); easing.type: Easing.OutCubic } }
         }
-        Label { visible: !Notices.list.length; Layout.fillWidth: true; Layout.topMargin: 90; horizontalAlignment: Text.AlignHCenter; dim: true; text: Store.data.dnd ? "Nenhum aviso. Não perturbe está ligado." : "Nenhum aviso novo." }
+        Label { visible: !Notices.list.length; Layout.fillWidth: true; Layout.topMargin: 90; horizontalAlignment: Text.AlignHCenter; dim: true; text: Store.data.dnd ? qsTr("Nenhum aviso. Não perturbe está ligado.") : qsTr("Nenhum aviso novo.") }
     }
     ColumnLayout {
         Layout.preferredWidth: 300; Layout.maximumWidth: 300; Layout.alignment: Qt.AlignTop; spacing: 10
         RowLayout {
             spacing: 4
-            Label { Layout.fillWidth: true; text: (m => `${m.charAt(0).toUpperCase()}${m.slice(1)} de ${p.month.getFullYear()}`)(p.pt.standaloneMonthName(p.month.getMonth())); font { pixelSize: 16; weight: Font.Bold } }
-            RoundButton { icon: "back"; hint: "Mês anterior"; flat: true; onClicked: p.go(-1) }
-            RoundButton { icon: "fwd"; hint: "Próximo mês"; flat: true; onClicked: p.go(1) }
+            Label { Layout.fillWidth: true; text: (m => m.charAt(0).toUpperCase() + m.slice(1))(p.pt.toString(p.month, qsTr("MMMM 'de' yyyy"))); font { pixelSize: 16; weight: Font.Bold } }
+            RoundButton { icon: "back"; hint: qsTr("Mês anterior"); flat: true; onClicked: p.go(-1) }
+            RoundButton { icon: "fwd"; hint: qsTr("Próximo mês"); flat: true; onClicked: p.go(1) }
         }
         Item {
             Layout.fillWidth: true; implicitHeight: 26 + 6 * 38

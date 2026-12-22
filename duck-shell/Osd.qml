@@ -16,6 +16,6 @@ PanelWindow {
     Glass {
         anchors { fill: parent; margins: 34 }
         radius: 20; color: Theme.panel
-        Slide { anchors { fill: parent; leftMargin: 20; rightMargin: 20 } hint: "Volume"; icon: Sound.icon; value: Sound.volume; dimmed: Sound.muted }
+        Slide { anchors { fill: parent; leftMargin: 20; rightMargin: 20 } hint: qsTr("Volume"); icon: Sound.icon; value: Sound.volume; dimmed: Sound.muted }
     }
 }

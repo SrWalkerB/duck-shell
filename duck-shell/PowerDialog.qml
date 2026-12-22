@@ -12,7 +12,7 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
-    readonly property var choices: [["Bloquear", "lock", Session.lock], ["Suspender", "moon", Session.suspend], ["Sair", "logout", Session.logout], ["Reiniciar", "reload", Session.reboot], ["Desligar", "power", Session.off]]
+    readonly property var choices: [[qsTr("Bloquear"), "lock", Session.lock], [qsTr("Suspender"), "moon", Session.suspend], [qsTr("Sair"), "logout", Session.logout], [qsTr("Reiniciar"), "reload", Session.reboot], [qsTr("Desligar"), "power", Session.off]]
     readonly property int tile: Math.max(76, Math.min(128, (width - 152) / 5)) // em tela estreita os botões encolhem para os cinco caberem
     Rectangle { anchors.fill: parent; color: "#8c1e080f"; opacity: box.shown; MouseArea { anchors.fill: parent; onClicked: Ui.close() } }
     Glass {
@@ -28,7 +28,7 @@ PanelWindow {
         ColumnLayout {
             id: col
             anchors.centerIn: parent; spacing: 20
-            RowLayout { Label { Layout.fillWidth: true; text: "Desligar o computador?"; font { pixelSize: 22; weight: Font.Bold } } TextButton { text: "Cancelar"; onClicked: Ui.close() } }
+            RowLayout { Label { Layout.fillWidth: true; text: qsTr("Desligar o computador?"); font { pixelSize: 22; weight: Font.Bold } } TextButton { text: qsTr("Cancelar"); onClicked: Ui.close() } }
             Row {
                 id: row
                 property int at: 4

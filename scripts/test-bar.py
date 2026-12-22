@@ -34,6 +34,7 @@ do("click", *TILE(0, 2), "sleep", 2.2); eq("tema escuro nos apps e nas janelas",
 a = st()["layout"]; do("click", *TILE(1, 2), "sleep", .8); b = st(); eq("troca o teclado", (a, b["layout"], len(b["layouts"])), (0, 1, 2)); do("click", *TILE(1, 2), "sleep", .3)
 do("click", 1420, 283, "sleep", .4); v = vol(); eq("controle de volume", 60 < v < 85, True); sh("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ 0"); shot("quick"); do("click", 1330, 325, "sleep", .4); m = sh("wpctl get-volume @DEFAULT_AUDIO_SOURCE@"); eq("controle do microfone", .25 < float(m.split()[1]) < .5, True); do("click", 1233, 325, "sleep", .4); eq("ícone silencia o microfone", "MUTED" in sh("wpctl get-volume @DEFAULT_AUDIO_SOURCE@"), True); do("click", 1233, 325)
 do("key", "esc", "sleep", .4); eq("Esc fecha", st()["open"], "")
+duck("ipc", "go", "0"); time.sleep(.5); do("wheel", 75, 22, "down", "wheel", 113, 22, "down", "sleep", .5); eq("rolar sobre os números não troca de área", json.loads(duck("ipc", "state"))["desktop"], 0)
 do("wheel", *QUICK, "down", "sleep", .3); shot("osd"); eq("roda na barra abaixa", v - vol() in (4, 5, 6), True); v = vol()
 do("key", "volumeup", "sleep", .5); eq("tecla de aumentar", vol() - v in (4, 5, 6), True); do("key", "audiomute", "sleep", .5); eq("tecla de silenciar", st()["muted"], True); do("key", "audiomute")
 sh("notify-send -a Teste -A abrir=Abrir Oi 'Tudo certo' >/tmp/act 2>&1 & sleep .6"); eq("aviso aparece no canto", st()["toasts"], 1); shot("toast"); do("click", 1268, 165, "sleep", .5); eq("botão do aviso responde ao app", sh("cat /tmp/act"), "abrir")

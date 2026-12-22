@@ -84,7 +84,7 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 
 ### F04 Barra de cima
 - [x] Uma barra só, de ponta a ponta, solta do topo da tela (pedido seu)
-- [x] Esquerda: apps e áreas numeradas
+- [x] Esquerda: apps e áreas numeradas. Rolar sobre os números não troca de área (pedido seu)
 - [ ] Meio: relógio com data; em tela estreita, ou por escolha, ele vai para a direita
 - [x] Direita: bandeja, segundo plano, teclado, rede, som
 - [x] Calendário ao clicar no relógio
@@ -113,6 +113,7 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 - [x] Esc cancela
 
 ### F08 Tela de apps
+- [x] Ficam fora as peças do foot (Client e Server) e, no Arch, as ferramentas do Qt e de vídeo que o KWin traz junto (pedido seu). Se você instalar uma delas por conta própria, ela aparece
 - [x] Lista os apps instalados, com busca
 - [ ] Categorias
 - [ ] Fixar na dock por aqui
@@ -190,7 +191,7 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 
 ### F18 Boas-vindas
 - [x] Dentro de uma janela normal, fundo sólido
-- [x] Abertura animada (pedido seu): "Olá" grande em seis idiomas, letra por letra, com manchas de cor passeando no fundo. Sem ícone nem mascote. Com as animações em Nenhuma, fica parada
+- [x] Abertura animada (pedido seu): "Olá" grande em seis idiomas, letra por letra, com manchas de cor passeando devagar pelo fundo todo. Sem ícone nem mascote. Com as animações em Nenhuma, fica parada
 - [x] Um assunto por passo, e o idioma sempre primeiro: idioma, teclado, internet, visual, dock e janelas, apps que faltam, atalhos. Cada parte entra subindo, uma depois da outra
 - [x] O passo da internet só aparece quando há o que escolher; com cabo ligado e sem Wi-Fi, some
 - [x] Aparece uma vez e dá para abrir de novo em Configurações → Sistema ou pela busca das Configurações; pular ou fechar também conta como visto

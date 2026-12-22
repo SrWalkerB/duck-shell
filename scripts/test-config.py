@@ -18,4 +18,5 @@ do("click", b, 283, "sleep", .4, "key", "meta_l-e", "sleep", .6); eq("tecla com 
 do("click", 1136, 283, "sleep", .6); eq("voltar ao padrão", keys("duck-shell", "search"), "ai 1 268435488")
 do("click", 410, 150, "text", "fundo", "sleep", .4, "key", "ret", "sleep", .6); eq("a busca leva à página", status()["settings"], "look")
 duck("ipc", "open", "settings", "desk"); time.sleep(1); do("click", 1175, 467, "sleep", 1); eq("quantas áreas", len(json.loads(duck("ipc", "go", "0"))), 2); do("click", 1236, 467, "sleep", 1); eq("de volta a quatro", len(json.loads(duck("ipc", "go", "0"))), 4)
+eq("ferramentas técnicas fora da tela de apps", [a for a in status()["apps"] if a in ("foot-server", "footclient", "assistant", "designer", "linguist", "qdbusviewer", "qv4l2", "qvidcap")], []); eq("e os apps de verdade continuam", "foot" in status()["apps"], True)
 end()

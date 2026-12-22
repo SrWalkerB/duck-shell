@@ -10,12 +10,13 @@ Singleton {
     readonly property int count: DesktopEntries.applications.values.length
     function find(id) { return count > 0 && id ? DesktopEntries.heuristicLookup(id) : null; }
     readonly property var visible: count > 0 ? [...DesktopEntries.applications.values].filter(e => !e.noDisplay && !foreign.includes(e.id)).sort((a, b) => name(a).localeCompare(name(b))) : []
-    // Ferramentas feitas para um desktop só, como as configurações do GNOME ou do KDE, não servem aqui.
+    // Ficam fora: ferramentas feitas para um desktop só, como as configurações do GNOME ou do KDE; as peças do foot, que não abrem nada sozinhas;
+    // e, no Arch, as ferramentas de programação que o KWin traz junto. Se a pessoa instalar uma delas por conta própria, ela aparece.
     property var foreign: []
     onCountChanged: only.running = true
     Process {
         id: only
-        command: ["sh", "-c", 'IFS=:; for d in ${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do cd "$d/applications" 2>/dev/null && grep -rlE "^OnlyShowIn=." --include=*.desktop .; done']
+        command: ["sh", "-c", 'IFS=:; for d in ${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do cd "$d/applications" 2>/dev/null && grep -rlE "^OnlyShowIn=." --include=*.desktop .; done; printf "./%s.desktop\\n" foot-server footclient; command -v pacman >/dev/null && cd /usr/share/applications && for a in assistant designer linguist qdbusviewer qv4l2 qvidcap; do [ -e $a.desktop ] && pacman -Qqd "$(pacman -Qqo $PWD/$a.desktop)" >/dev/null 2>&1 && echo ./$a.desktop; done; true']
         stdout: StdioCollector { onStreamFinished: foreign = text.split("\n").filter(l => l).map(l => l.slice(2, -8).replace(/\//g, "-")) }
     }
     // Cada app abre separado do shell: reiniciar o shell não fecha nada e dá para saber a memória de cada um.

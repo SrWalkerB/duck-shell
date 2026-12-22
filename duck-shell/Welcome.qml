@@ -116,16 +116,16 @@ FloatingWindow {
             readonly property bool moving: live && Store.data.motion > 0
             // Manchas de cor passeando devagar no fundo.
             Repeater {
-                model: [[.1, .14, 560, 0], [.9, .26, 480, 1], [.62, .98, 640, 2]]
+                model: [[.2, .2, 560, 0, 13000], [.8, .3, 480, 1, 17000], [.55, .88, 640, 2, 21000]]
                 Image {
                     id: blob
                     required property var modelData
                     readonly property color tint: [Theme.accent, "#f2a65a", Qt.lighter(Theme.accent, 1.5)][modelData[3]]
                     property real t: 0
                     width: modelData[2]; height: width; sourceSize: Qt.size(128, 128); smooth: true
-                    x: hi.width * modelData[0] - width / 2 + Math.sin(t + modelData[3] * 2) * 80; y: hi.height * modelData[1] - height / 2 + Math.cos(t * 2 + modelData[3]) * 44
+                    x: hi.width * (modelData[0] + .2 * Math.sin(t + modelData[3] * 2)) - width / 2; y: hi.height * (modelData[1] + .17 * Math.cos(t + modelData[3])) - height / 2; scale: 1 + .16 * Math.sin(t * 2 + modelData[3])
                     source: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g"><stop offset="0" stop-color="rgb(${Math.round(tint.r * 255)},${Math.round(tint.g * 255)},${Math.round(tint.b * 255)})" stop-opacity="${Theme.dark ? .5 : .38}"/><stop offset="1" stop-color="rgb(${Math.round(tint.r * 255)},${Math.round(tint.g * 255)},${Math.round(tint.b * 255)})" stop-opacity="0"/></radialGradient></defs><rect width="100" height="100" fill="url(#g)"/></svg>`)
-                    NumberAnimation on t { running: hi.moving; from: 0; to: Math.PI * 2; duration: 15000; loops: Animation.Infinite }
+                    NumberAnimation on t { running: hi.moving; from: 0; to: Math.PI * 2; duration: blob.modelData[4]; loops: Animation.Infinite }
                 }
             }
             Column {

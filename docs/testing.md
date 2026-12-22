@@ -124,7 +124,7 @@ A VM `fedora` fica só com o shell, sem app nenhum, para ver o que é nosso e o 
 
 A VM é uma janela dentro do GNOME do PC, e o GNOME não faz parte do Duck Shell. O motor dele (Mutter 51.2) tem um defeito: às vezes para de atualizar a janela quando ela muda de tamanho, e parece que a VM travou, embora ela siga funcionando. Repetindo a troca de tamanho, aconteceu em menos de 130 vezes; por isso o `start` abre a janela pelo X11, que passou de 400 trocas sem congelar.
 
-O preço é que atalhos como Super + Espaço ficam com o PC. Para testar atalhos, abra com `scripts/vm.sh -n fedora start keys`: com o mouse na janela, eles vão para a VM. Nesse modo, evite mudar o tamanho da janela. Se congelar, use o `stop` abaixo; nada se perde além do que estava aberto.
+O preço é que atalhos como Super + Espaço ficam com o PC (no GNOME, ele troca o teclado do PC, e a busca não abre na VM). Para testar atalhos, abra com `scripts/vm.sh -n fedora start keys`: com o mouse na janela, eles vão para a VM. Nesse modo, evite mudar o tamanho da janela. Se congelar, use o `stop` abaixo; nada se perde além do que estava aberto.
 
 A janela também abre com `vblank_mode=0`. Sem isso, quando ela fica escondida atrás de outra, o GNOME só a atualiza uma vez por segundo, e a VM inteira anda nesse ritmo: um boot de 12 s passou de 3 minutos (visto em 2026-12-22). Mesmo assim, a imagem da VM pode parar enquanto a janela está escondida e volta quando ela reaparece; por isso os testes automáticos rodam com `headless`.
 

@@ -39,7 +39,6 @@ PanelWindow {
                             required property int index
                             width: 36; hint: qsTr("Área de trabalho %1").arg(index + 1)
                             onClicked: Windows.goDesktop(index)
-                            onScrolled: s => Windows.goDesktop(Windows.desktop - s)
                             Text { text: area.index + 1; color: Windows.desktop === area.index ? "#fff" : Theme.ink; font { family: Theme.font; pixelSize: 14; weight: Font.Bold } }
                         }
                     }

@@ -30,9 +30,12 @@ Sempre com a VM recém-ligada, sem apps abertos, mesma memória e mesmos núcleo
 |---|---|---|---|---|
 | Duck Shell, antes dos cortes | 339 MB | 779 MB | 369 MB | 679 MB |
 | **Duck Shell**, primeiro corte (sem quatro telas do KDE) | 311 MB | 775 MB | 344 MB | 662 MB |
+| Duck Shell, segundo corte (alocador do Quickshell) | 312 MB | 773 MB | 340 MB | 658 MB |
 | GNOME | 487 MB | 1.103 MB | 462 MB | 761 MB |
 | KDE Plasma | 861 MB | 1.496 MB | 608 MB | 893 MB |
 | Hyprland com Waybar, swaybg e mako | – | – | 268 MB | 559 MB |
+
+O segundo corte não muda quase nada parado; ele devolve uns 11 MB depois de abrir e fechar painéis (127 para 116 MB).
 
 Processador parado: de 0,0% a 0,1% em todos.
 

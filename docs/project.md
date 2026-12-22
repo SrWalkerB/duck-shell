@@ -8,8 +8,8 @@ Um shell leve e bonito para usar no Fedora: dock, barra, menus, busca, avisos e 
 
 | O quê | Alvo | Medido até agora |
 |---|---|---|
-| Computador mínimo | 4 GB de RAM, com navegador e alguns apps abertos sem travar | 30 abas e 4 apps com folga, em VM; falta um computador fraco de verdade |
-| Memória da sessão, sem apps | até 400 MB com tudo pronto, sempre abaixo do GNOME | 311 MB no Fedora e 344 MB no Arch; GNOME 487 e 462 MB |
+| Computador mínimo | 4 GB de RAM, com navegador e alguns apps abertos sem travar | 30 abas e 4 apps em VM sem fechar nada; falta um computador fraco de verdade |
+| Memória da sessão, sem apps | até 400 MB com tudo pronto, sempre abaixo do GNOME | 312 MB no Fedora e 340 MB no Arch; GNOME 487 e 462 MB |
 | CPU parado | perto de 0% | 0,0% |
 | Abrir menu, painel ou busca | menos de 100 ms | falta medir |
 | Animação | sem quadro perdido no monitor do PC | falta medir |

@@ -2,7 +2,7 @@
 # Compara a memória do Duck Shell com GNOME e KDE, uma VM por vez.
 # Uso: scripts/bench.sh setup arch-gnome|arch-kde|fedora-gnome|fedora-kde|arch-hyprland   cria e instala
 #      scripts/bench.sh apps VM            instala o Firefox e os apps do teste de uso pesado
-#      scripts/bench.sh load VM            abre os mesmos apps e até 20 abas, medindo a cada passo
+#      scripts/bench.sh load VM            abre os mesmos apps e até 50 abas, medindo a cada passo
 #      scripts/bench.sh run VM [VEZES]     liga, espera assentar, mede e desliga; kwin e ftest são o Duck Shell no Arch e no Fedora
 set -euo pipefail
 cd "$(dirname "$0")/.."; vm=$2; V=(scripts/vm.sh -n "$vm"); mkdir -p shots/bench

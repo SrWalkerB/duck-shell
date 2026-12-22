@@ -17,7 +17,7 @@ Sempre com a VM recém-ligada, sem apps abertos, mesma memória e mesmos núcleo
 | Medida | Como |
 |---|---|
 | Memória da sessão, do sistema e CPU parado | `scripts/bench.sh run VM` |
-| Uso pesado: apps e até 20 abas em 4 GB | `scripts/bench.sh load VM` |
+| Uso pesado: apps e até 50 abas em 4 GB | `scripts/bench.sh load VM` |
 | Tempo do login até a dock | criar |
 | Tempo para abrir menu | criar |
 | Quadros perdidos na animação | criar; o número que vale é o do PC |

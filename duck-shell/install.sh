@@ -22,6 +22,9 @@ if [[ ! -f $conf/duck-shell/first-run ]]; then
   kwriteconfig6 --file kwinrc --group Desktops --key Number 4; touch "$conf/duck-shell/first-run"; fi
 # Animações das janelas: as nossas no lugar das três do KDE que fazem o mesmo. Ao trocar de área, o fundo fica parado.
 rm -rf "$data/kwin/effects/duck-windows"; mkdir -p "$data/kwin/effects"; cp -r "$src/system/effect" "$data/kwin/effects/duck-windows"
+# Empurrar a janela contra a barra maximiza, e a prévia de onde ela vai ficar é nossa.
+rm -rf "$data/kwin/scripts/duck-push"; mkdir -p "$data/kwin/scripts" "$data/kwin/outline"; cp -r "$src/system/push" "$data/kwin/scripts/duck-push"; cp "$src/system/outline.qml" "$data/kwin/outline/duck.qml"
+kwriteconfig6 --file kwinrc --group Plugins --key duck-pushEnabled true; kwriteconfig6 --file kwinrc --group Outline --key QmlPath kwin/outline/duck.qml
 # As quatro últimas são telas do KDE que o shell não usa e ficavam 20 MB na memória o tempo todo.
 for e in scale squash maximize overview windowview tileseditor outputlocator; do kwriteconfig6 --file kwinrc --group Plugins --key ${e}Enabled false; done
 kwriteconfig6 --file kwinrc --group Plugins --key duck-windowsEnabled true; kwriteconfig6 --file kwinrc --group Effect-slide --key SlideBackground false

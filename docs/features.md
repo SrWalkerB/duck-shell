@@ -64,6 +64,7 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 - [x] Clique curto continua abrindo o app; Esc cancela o arraste
 - [ ] Três modos: sempre visível, some com janela maximizada, ou só com o mouse embaixo
 - [x] Escondida, a janela maximizada usa a tela até embaixo; quando a dock volta, passa por cima sem redimensionar nada
+- [x] Escondida, continua aberta com o ponteiro parado na borda, e nenhum clique se perde
 - [ ] Encostar na borda abre rápido, passar perto não; miniatura, menu ou arraste aberto não deixam ela fugir
 - [x] Muitas janelas abertas não estouram a tela
 - [x] Botão direito na miniatura ou no ícone também leva a janela para outra área; soltar um arquivo na Lixeira da dock apaga
@@ -90,6 +91,7 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 ### F05 Janelas
 - [ ] Mover, redimensionar, minimizar, maximizar, fechar
 - [ ] Encaixar ao encostar na borda
+- [x] Arrastar para o topo maximiza assim que a janela é empurrada contra a barra, com uma prévia de onde ela vai ficar (pedido seu)
 - [x] Botões à direita ou à esquerda, em ícones ou bolinhas: Configurações → Janelas
 - [x] Apps que desenham a própria barra continuam usáveis
 - [x] Minimizar, maximizar e fechar iguais em todos os apps, inclusive GTK (pedido seu)
@@ -245,6 +247,6 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 - [x] Arquivo de escolhas estragado: volta a última cópia boa; valor sem sentido volta ao de fábrica sem mexer nos outros
 - [x] O KWin cai: a sessão volta em 2 a 3 segundos e, se a tela estava bloqueada, continua bloqueada
 - [x] Um aviso conta o que houve, com "Ver detalhes"
-- [x] Configurações → Problemas: quedas dos últimos 30 dias por programa, com "Ver" e "Copiar". Nada sai do computador
+- [x] Configurações → Problemas: quedas dos últimos 30 dias por programa, com "Ver" e "Copiar"; diz quando o programa nem está mais instalado. Nada sai do computador
 - [ ] Quando o KWin cai, os apps abertos fecham e o que não foi salvo se perde. Ver se dá para salvar pelo menos alguns
 - [ ] KWin congelado, sem cair: hoje nada percebe

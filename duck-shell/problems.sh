@@ -1,8 +1,9 @@
 #!/bin/sh
-# Quedas de programas e o registro do shell, para a página Problemas. Uso: problems.sh list | report [HORA PID]
+# Quedas de programas e o registro do shell, para a página Problemas. Uso: problems.sh list [gone] | report [HORA PID]
 # Quem guarda as quedas é o systemd-coredump, que já vem no Fedora e no Arch. Nada sai do computador.
 case $1 in
-list) l=$(coredumpctl list --json=short --no-pager --since=-30days -n 60 2>/dev/null); echo "${l:-[]}" ;;
+list) l=$(coredumpctl list --json=short --no-pager --since=-30days -n 60 2>/dev/null); echo "${l:-[]}"
+  [ -z "$2" ] || echo "$l" | grep -oE '"exe":"[^"]+"' | cut -d'"' -f4 | sort -u | while read -r f; do [ -e "$f" ] || echo "$f"; done ;; # com "gone", também os que já saíram do computador
 report)
   . /etc/os-release
   echo "Sistema: $PRETTY_NAME, kernel $(uname -r)"

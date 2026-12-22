@@ -6,7 +6,7 @@ import Quickshell.Io
 // Problemas: o que caiu nos últimos 30 dias e o registro do shell, para ler ou mandar a quem for ajudar.
 ColumnLayout {
     id: page
-    property var falls: [] // uma linha por programa: { exe, times, last, pid }
+    property var falls: [] // uma linha por programa: { exe, times, last, pid, gone }
     property bool ready: false
     property string busy
     function name(exe) { const b = exe.split("/").pop(); return b === "quickshell" ? "Duck Shell" : b.startsWith("kwin") ? "Janelas (KWin)" : Apps.find(b)?.name ?? b; }
@@ -14,10 +14,10 @@ ColumnLayout {
     function report(how, f) { if (make.running) return; make.how = how; make.command = ["sh", Quickshell.shellPath("problems.sh"), "report", ...(f ? [String(f.last), String(f.pid)] : [])]; make.running = true; }
     spacing: 24
     Process {
-        running: true; command: ["sh", Quickshell.shellPath("problems.sh"), "list"]
+        running: true; command: ["sh", Quickshell.shellPath("problems.sh"), "list", "gone"]
         stdout: StdioCollector { onStreamFinished: {
-            const by = {}; let l = []; try { l = JSON.parse(text); } catch (e) {}
-            l.forEach(c => { const f = by[c.exe] ?? { exe: c.exe, times: 0, last: 0, pid: 0 }; by[c.exe] = f; f.times++; if (c.time > f.last) { f.last = c.time; f.pid = c.pid; } });
+            const by = {}, [json, ...gone] = text.trim().split("\n"); let l = []; try { l = JSON.parse(json); } catch (e) {}
+            l.forEach(c => { const f = by[c.exe] ?? { exe: c.exe, times: 0, last: 0, pid: 0, gone: gone.includes(c.exe) }; by[c.exe] = f; f.times++; if (c.time > f.last) { f.last = c.time; f.pid = c.pid; } });
             page.falls = Object.values(by).sort((a, b) => b.last - a.last); page.ready = true;
         } }
     }
@@ -46,7 +46,7 @@ ColumnLayout {
         Layout.fillWidth: true; spacing: 0
         Label { text: "Fecharam sozinhos nos últimos 30 dias"; bold: true }
         Label { visible: page.ready && !page.falls.length; Layout.fillWidth: true; Layout.topMargin: 14; dim: true; text: "Nenhum programa caiu." }
-        Repeater { model: page.falls.slice(0, 12); Entry { required property var modelData; fall: modelData; title: page.name(modelData.exe); note: (modelData.times > 1 ? modelData.times + " vezes, a última " : "Uma vez, ") + page.when(modelData.last) } }
+        Repeater { model: page.falls.slice(0, 12); Entry { required property var modelData; fall: modelData; title: page.name(modelData.exe); note: (modelData.times > 1 ? modelData.times + " vezes, a última " : "Uma vez, ") + page.when(modelData.last) + (modelData.gone ? ". Não está mais instalado" : "") } }
     }
     ColumnLayout {
         Layout.fillWidth: true; spacing: 0

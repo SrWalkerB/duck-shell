@@ -12,7 +12,7 @@ PanelWindow {
     Timer { running: dock.width > 0 && !dock.settled; interval: 150; onTriggered: dock.settled = true }
     exclusiveZone: settled && Store.data.dockHide === "never" ? bg.height + 24 : 0
     color: "transparent"
-    mask: Region { Region { item: dock.away ? strip : bg } Region { item: pv.visible ? pv : null } }
+    mask: Region { Region { item: dock.away ? strip : bg } Region { item: dock.peek ? strip : null } Region { item: dock.peek ? gap : null } Region { item: pv.visible ? pv : null } }
     Loader { Component.onCompleted: setSource("BlurOn.qml", { win: dock, a: bg, b: pv }) }
 
     // Fixados e abertos, uma vez cada, na ordem escolhida. Com nomes, cada janela aberta tem o seu lugar.
@@ -96,6 +96,8 @@ PanelWindow {
     HoverHandler { id: over; onHoveredChanged: peeking.restart() }
     Timer { id: peeking; interval: over.hovered ? 90 : 320; onTriggered: dock.peek = over.hovered }
     Item { id: strip; anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 2 }
+    // O vão entre a dock e a borda também conta: sem ele, o ponteiro parado na borda ficava "fora" e a dock sumia e voltava, perdendo cliques.
+    Item { id: gap; x: bg.x; width: bg.width; y: bg.y; height: parent.height - y }
 
     Preview {
         id: pv

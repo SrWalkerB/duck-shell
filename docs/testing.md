@@ -123,7 +123,7 @@ A VM é uma janela dentro do GNOME do PC, e o GNOME não faz parte do Duck Shell
 
 O preço é que atalhos como Super + Espaço ficam com o PC. Para testar atalhos, abra com `scripts/vm.sh -n fedora start keys`: com o mouse na janela, eles vão para a VM. Nesse modo, evite mudar o tamanho da janela. Se congelar, use o `stop` abaixo; nada se perde além do que estava aberto.
 
-A janela também abre com `vblank_mode=0`. Sem isso, quando ela fica escondida atrás de outra, o GNOME só a atualiza uma vez por segundo, e a VM inteira anda nesse ritmo: um boot de 12 s passou de 3 minutos (visto em 2026-12-22).
+A janela também abre com `vblank_mode=0`. Sem isso, quando ela fica escondida atrás de outra, o GNOME só a atualiza uma vez por segundo, e a VM inteira anda nesse ritmo: um boot de 12 s passou de 3 minutos (visto em 2026-12-22). Mesmo assim, a imagem da VM pode parar enquanto a janela está escondida e volta quando ela reaparece; por isso os testes automáticos rodam com `headless`.
 
 Para sentir um PC fraco: `scripts/vm.sh -n arch start` abre o Arch com 2 GB. Para outro tamanho: `VM_MEM=1536M scripts/vm.sh -n arch start`. Recriar: `scripts/vm.sh -n arch reset`, `headless`, `scripts/vm.sh -n arch ssh 'bash -s' < scripts/provision-arch.sh`, desligar, ligar e rodar o mesmo comando de novo.
 

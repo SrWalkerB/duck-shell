@@ -5,7 +5,7 @@ set -euo pipefail
 sudo dnf install -y --setopt=install_weak_deps=False \
   kwin quickshell kpipewire kf6-kconfig \
   qt6-qtwayland qt6-qtsvg qt6-qtimageformats kf6-kimageformats qt6-qt5compat mesa-dri-drivers mesa-vulkan-drivers mesa-libEGL mesa-libGL libglvnd-gles libglvnd-egl xorg-x11-server-Xwayland polkit \
-  pipewire wireplumber pipewire-pulseaudio NetworkManager NetworkManager-wifi bluez upower xdg-user-dirs \
+  pipewire wireplumber pipewire-pulseaudio NetworkManager NetworkManager-wifi bluez upower udisks2 xdg-user-dirs \
   xdg-desktop-portal-gtk libnotify gnome-keyring papirus-icon-theme adwaita-icon-theme adwaita-cursor-theme rsms-inter-fonts dejavu-sans-fonts
 # Só para testar na VM; o PC já tem os apps dele.
 sudo dnf install -y --setopt=install_weak_deps=False \

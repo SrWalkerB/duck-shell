@@ -20,7 +20,7 @@ FloatingWindow {
     property string wanted // texto da busca
     function plain(t) { return t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
     readonly property var hits: { const q = plain(wanted.trim()); if (!q) return []; const ok = (n, x) => plain(n).includes(q) || plain(x ?? "").split(" ").some(w => w.startsWith(q)); return [...Pages.list.filter(p => ok(p[1])).map(p => [p[1], p[0], ""]), ...Pages.items.filter(i => ok(i[0], i[2])).map(i => [i[0], i[1], Pages.find(i[1])[1]])].slice(0, 12); }
-    readonly property var pages: ({ net: netC, bt: btC, screen: screenC, sound: soundC, look: lookC, dock: dockC, desk: deskC, win: winC, keys: keysC, apps: appsC, notices: noticesC, keyboard: keyboardC, power: powerC, problems: problemsC, system: systemC })
+    readonly property var pages: ({ net: netC, bt: btC, screen: screenC, sound: soundC, look: lookC, dock: dockC, desk: deskC, win: winC, keys: keysC, apps: appsC, notices: noticesC, keyboard: keyboardC, power: powerC, problems: problemsC, disks: disksC, system: systemC })
 
     component Section: ColumnLayout {
         id: sec
@@ -93,7 +93,7 @@ FloatingWindow {
         contentHeight: body.y + body.implicitHeight + 32; clip: true; boundsBehavior: Flickable.StopAtBounds
         RowLayout {
             id: head
-            readonly property var keys: ({ look: ["dark", "accent", "wallpaper", "glass", "motion"], win: ["buttons", "buttonSide"], dock: ["iconSize", "dockHide", "dockNames"], desk: ["deskIcons", "deskPlaces"], screen: ["night", "nightTemp"], apps: ["terminal"], power: ["blankAfter", "askPassword", "suspendAfter", "powerKey"] })[win.page[0]] ?? []
+            readonly property var keys: ({ look: ["dark", "accent", "wallpaper", "glass", "motion"], win: ["buttons", "buttonSide"], dock: ["iconSize", "dockHide", "dockNames"], desk: ["deskIcons", "deskPlaces"], disks: ["deskDisks", "diskOpen"], screen: ["night", "nightTemp"], apps: ["terminal"], power: ["blankAfter", "askPassword", "suspendAfter", "powerKey"] })[win.page[0]] ?? []
             x: 32; y: 22; width: scroll.width - 64; height: 36
             Label { Layout.fillWidth: true; text: win.page[1]; font { pixelSize: 24; weight: Font.Bold } }
             TextButton { visible: !Store.same(head.keys); text: "Voltar ao padrão"; onClicked: Store.restore(head.keys) }
@@ -121,6 +121,7 @@ FloatingWindow {
             BtPage { Layout.fillWidth: true }
         }
     }
+    Component { id: disksC; Page { DisksPage { Layout.fillWidth: true } } }
     Component { id: soundC; Page { SoundPage { Layout.fillWidth: true } } }
     Component {
         id: screenC

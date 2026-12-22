@@ -85,6 +85,7 @@ Testes com mouse e teclado de verdade. Fecham apps e mudam ajustes, então rode 
     scripts/test-dock.py ftest         # arrastar, menu, nomes e muitas janelas
     scripts/test-buttons.py ftest      # botões das janelas em ícones ou bolinhas, dos dois lados, e a lupa da barra
     scripts/test-frozen.py ftest x11   # app que parou de responder; repetir com wayland
+    scripts/test-usb.py ftest PARTE    # pendrive de mentira: basic, hard, slow ou secret
     scripts/test-push.py ftest         # arrastar para o topo, prévia e cliques com a dock escondida
     scripts/test-max.py ftest          # até onde vai a janela maximizada com cada opção da dock
     scripts/test-tab.py ftest          # Alt + Tab
@@ -113,6 +114,8 @@ A VM `fedora` fica só com o shell, sem app nenhum, para ver o que é nosso e o 
 A VM é uma janela dentro do GNOME do PC, e o GNOME não faz parte do Duck Shell. O motor dele (Mutter 51.2) tem um defeito: às vezes para de atualizar a janela quando ela muda de tamanho, e parece que a VM travou, embora ela siga funcionando. Repetindo a troca de tamanho, aconteceu em menos de 130 vezes; por isso o `start` abre a janela pelo X11, que passou de 400 trocas sem congelar.
 
 O preço é que atalhos como Super + Espaço ficam com o PC. Para testar atalhos, abra com `scripts/vm.sh -n fedora start keys`: com o mouse na janela, eles vão para a VM. Nesse modo, evite mudar o tamanho da janela. Se congelar, use o `stop` abaixo; nada se perde além do que estava aberto.
+
+Para conectar um pendrive de mentira na VM: `scripts/usb.py fedora plug`. Para arrancar: `scripts/usb.py fedora pull`. O conteúdo fica guardado em `vm/usb/`.
 
 Desligue a VM com `scripts/vm.sh -n fedora stop` ou pelo botão de desligar do shell. Fechar a janela dela é como tirar da tomada: o que acabou de ser instalado pode se perder.
 

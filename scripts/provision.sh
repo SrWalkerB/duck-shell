@@ -4,7 +4,7 @@ set -euo pipefail
 sudo pacman -Syu --noconfirm --needed \
   labwc hyprland kwin quickshell qt6-wayland qt6-svg qt6-5compat \
   mesa vulkan-virtio xorg-xwayland seatd polkit \
-  pipewire wireplumber pipewire-pulse networkmanager upower \
+  pipewire wireplumber pipewire-pulse networkmanager upower udisks2 \
   foot nautilus gnome-text-editor gnome-calculator \
   fastfetch htop grim libnotify qt6-imageformats wlr-randr wtype swaybg xdg-desktop-portal-gtk \
   adwaita-icon-theme papirus-icon-theme inter-font ttf-dejavu

@@ -4,7 +4,7 @@ O que estamos fazendo agora. Atualizar no fim de cada etapa.
 
 **Agora:** etapa 1, no Duck Shell de verdade (`duck-shell/`).
 **Peças do KDE que faltam trocar:** só a que desenha as miniaturas (`kpipewire`).
-**Próxima:** pendrive (F20), várias telas, instalar e remover com um comando.
+**Próxima:** várias telas, instalar e remover com um comando.
 
 ## Etapas
 
@@ -69,3 +69,4 @@ Cada etapa termina com testes nas duas VMs e a sua aprovação.
 - **2026-12-21**: print de tela, busca rápida, arquivos na área de trabalho, resto da dock, Alt + Tab com miniaturas e mais quatro partes das Configurações (resolução, papel de parede, área de trabalho e atalhos). A VM Arch também ficou sem o Plasma: 131 pacotes a menos.
 - **2026-12-21**: terminal integrado (F25). O projeto ganha README com fotos, `build.sh` e `start.sh`.
 - **2026-12-22**: o shell aguenta quedas (F27): volta sozinho, volta para a versão anterior se a nova não abrir, protege o arquivo de escolhas e ganha a página Problemas. A janela da VM não congela mais ao mudar de tamanho.
+- **2026-12-22**: pendrives (F20): prontos ao conectar, na área de trabalho, ejetar que espera terminar de gravar, e senha.

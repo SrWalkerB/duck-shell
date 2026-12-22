@@ -112,7 +112,7 @@ Estado: **ok** = funcionou em teste; **pronto** = a peça existe, falta ligar; *
 | Abrir apps junto com o sistema | systemd | criar |
 | Ordem dos ícones da dock | nosso shell | ok nas duas VMs |
 | Desinstalar app | Flatpak, dnf no Fedora, pacman no Arch; nosso shell mostra o botão | investigar: são dois caminhos diferentes |
-| Montar pendrive e disco externo | udisks | criar |
+| Montar, ejetar e abrir com senha pendrive e disco externo | udisks, que já vem no sistema; nosso módulo (`Drives`) conversa com ele e o `Disks.qml` decide o que fazer | ok nas duas VMs; falta um pendrive de verdade |
 | Luz noturna, telas e resolução | KWin aplica, nosso shell mostra os controles | ok nas duas VMs com uma tela; várias telas por fazer |
 | Login | GDM no começo; o nosso depois | adiar |
 

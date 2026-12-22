@@ -7,7 +7,7 @@ import Quickshell.Io
 Singleton {
     readonly property alias data: adapter
     // O que vem de fábrica, para o "Voltar ao padrão".
-    readonly property var factory: ({ dark: false, accent: "#a3213f", glass: 0.74, night: false, nightTemp: 4300, motion: 1, buttons: "icons", buttonSide: "right", iconSize: 52, dockHide: "never", dockNames: false, wallpaper: "", deskIcons: true, deskPlaces: true, terminal: "", blankAfter: 5, suspendAfter: 0, askPassword: true, powerKey: "ask" })
+    readonly property var factory: ({ dark: false, accent: "#a3213f", glass: 0.74, night: false, nightTemp: 4300, motion: 1, buttons: "icons", buttonSide: "right", iconSize: 52, dockHide: "never", dockNames: false, wallpaper: "", deskIcons: true, deskPlaces: true, deskDisks: true, diskOpen: false, terminal: "", blankAfter: 5, suspendAfter: 0, askPassword: true, powerKey: "ask" })
     function same(keys) { return keys.every(k => String(adapter[k]) === String(factory[k])); }
     function restore(keys) { keys.forEach(k => adapter[k] = factory[k]); }
     // Um arquivo estragado (falta de luz, disco cheio, edição à mão) não pode apagar as escolhas da pessoa: volta a última cópia boa.
@@ -68,6 +68,8 @@ Singleton {
             property string wallpaper // vazio: o que vem com o shell
             property bool deskIcons: true
             property bool deskPlaces: true // Documentos, Downloads e Lixeira na área de trabalho
+            property bool deskDisks: true  // pendrives na área de trabalho
+            property bool diskOpen: false  // abrir a pasta ao conectar
             property list<string> appKeys: [] // apps com atalho próprio; as teclas ficam com o KWin
             property list<string> pinned: ["org.mozilla.firefox", "org.gnome.Nautilus", "org.gnome.Ptyxis", "foot", "org.gnome.TextEditor", "org.gnome.Calculator", "duck-settings"] // só aparecem os que existem
             property list<string> order: []

@@ -18,10 +18,15 @@ FocusScope {
     property bool copying: false
     function cellAt(x, y) { return [Math.max(0, Math.min(cols - 1, Math.floor(x / cell))), Math.max(0, Math.min(rows - 1, Math.floor(y / cell)))]; }
     function keyAt(x, y) { const c = [Math.floor(x / cell), Math.floor(y / cell)]; if (x < 0 || y < 0 || x % cell < 8 || x % cell > cell - 8 || y % cell > cell - 4) return ""; for (const k in Desktop.cells) if (Desktop.cells[k][0] === c[0] && Desktop.cells[k][1] === c[1]) return k; return ""; }
-    function openAll() { Desktop.sel.map(Desktop.item).filter(i => i).slice(0, 10).forEach(i => Desktop.open(i.path)); }
+    function openAll() { Desktop.sel.map(Desktop.item).filter(i => i).slice(0, 10).forEach(i => Desktop.openItem(i)); }
     function menu(e, k) {
         const p = desk.mapToItem(null, e.x, e.y), c = cellAt(e.x, e.y), can = Files.canPaste(), it = Desktop.item(k), n = Desktop.sel.length, items = [];
-        if (it?.fixed) { items.push({ icon: "folder", text: "Abrir", run: () => Desktop.open(it.path) }); if (k !== ":trash") items.push({ icon: "terminal", text: "Abrir no terminal", run: () => Apps.openTerminal(it.path) }); if (k === ":trash") items.push({ icon: "trash", text: "Esvaziar a lixeira", bad: true, off: !Desktop.trashFull, run: () => Desktop.empty() }); }
+        if (it?.disk) {
+            const d = Disks.find(it.disk); items.push({ icon: "folder", text: "Abrir", run: () => Disks.open(it.disk) });
+            if (it.folder && can) items.push({ icon: "paste", text: "Colar dentro", run: () => Desktop.paste(it.path) });
+            if (it.path) items.push({ icon: "terminal", text: "Abrir no terminal", run: () => Apps.openTerminal(it.path) });
+            items.push(null, { icon: "eject", text: "Ejetar", off: d?.busy ?? true, run: () => Disks.eject(it.disk) });
+        } else if (it?.fixed) { items.push({ icon: "folder", text: "Abrir", run: () => Desktop.open(it.path) }); if (k !== ":trash") items.push({ icon: "terminal", text: "Abrir no terminal", run: () => Apps.openTerminal(it.path) }); if (k === ":trash") items.push({ icon: "trash", text: "Esvaziar a lixeira", bad: true, off: !Desktop.trashFull, run: () => Desktop.empty() }); }
         else if (it) {
             if (n > 1) items.push({ title: true, text: n + " itens" });
             items.push({ icon: it.folder ? "folder" : "file", text: "Abrir", key: "Enter", run: () => desk.openAll() }, null, { icon: "cut", text: "Recortar", key: "Ctrl X", run: () => Desktop.copy(true) }, { icon: "copy", text: "Copiar", key: "Ctrl C", run: () => Desktop.copy(false) });
@@ -206,7 +211,7 @@ FocusScope {
         onExited: { desk.marks = []; desk.into = ""; }
         onDropped: e => {
             const to = aim(e), into = desk.into, own = Desktop.moving.length > 0; desk.marks = []; desk.into = "";
-            if (own) { if (into === ":trash") Desktop.trash(Desktop.moving); else if (into) Files.put(Desktop.moving.map(Desktop.item).filter(i => i && !i.fixed).map(i => "file://" + i.path.split("/").map(encodeURIComponent).join("/")), Desktop.item(into).path, true); else Desktop.place(Desktop.landing(Desktop.moving, ghost.main, to)); return e.accept(Qt.MoveAction); }
+            if (own) { if (into === ":trash") Desktop.trash(Desktop.moving); else if (into) { const urls = Desktop.moving.map(Desktop.item).filter(i => i && !i.fixed).map(i => "file://" + i.path.split("/").map(encodeURIComponent).join("/")), dir = Desktop.item(into).path; Files.put(urls, dir, Files.sameDisk(urls, dir)); } else Desktop.place(Desktop.landing(Desktop.moving, ghost.main, to)); return e.accept(Qt.MoveAction); }
             if (!e.hasUrls) return;
             const dir = into ? Desktop.item(into).path : Files.desktop, move = into === ":trash" || (e.supportedActions & Qt.MoveAction && Files.sameDisk(e.urls, dir)); // mesmo disco move, outro disco copia
             if (into === ":trash") Desktop.trashUrls(e.urls); else { Desktop.want = into ? null : to; Files.put(e.urls, dir, move); }

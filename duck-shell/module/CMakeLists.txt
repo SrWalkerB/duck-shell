@@ -22,7 +22,7 @@ set_target_properties(protocols PROPERTIES POSITION_INDEPENDENT_CODE ON AUTOMOC 
 target_link_libraries(protocols PUBLIC PkgConfig::WAYLAND)
 
 qt_add_qml_module(duck URI Duck VERSION 1.0 PLUGIN_TARGET duck NO_GENERATE_PLUGIN_SOURCE NO_PLUGIN_OPTIONAL CLASS_NAME DuckPlugin
-  OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/Duck SOURCES plugin.cpp kwin.h kwin.cpp windows.h windows.cpp stream.h stream.cpp share.h share.cpp shot.h shot.cpp keys.h keys.cpp displays.h displays.cpp files.h files.cpp keyboards.h keyboards.cpp power.h power.cpp idle.h idle.cpp heart.h heart.cpp)
+  OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/Duck SOURCES plugin.cpp kwin.h kwin.cpp windows.h windows.cpp stream.h stream.cpp share.h share.cpp shot.h shot.cpp keys.h keys.cpp displays.h displays.cpp files.h files.cpp keyboards.h keyboards.cpp power.h power.cpp idle.h idle.cpp heart.h heart.cpp drives.h drives.cpp)
 target_include_directories(duck PRIVATE ${CMAKE_BINARY_DIR} ${CMAKE_SOURCE_DIR})
 target_link_libraries(duck PRIVATE Qt6::Core Qt6::Gui Qt6::GuiPrivate Qt6::DBus Qt6::Qml Qt6::Quick protocols)
 target_link_options(duck PRIVATE -s -Wl,--as-needed -Wl,-z,defs)

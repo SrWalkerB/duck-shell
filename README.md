@@ -45,7 +45,7 @@ Fedora 45:
 
 ```sh
 sudo dnf install kwin quickshell kpipewire kf6-kconfig qt6-qtwayland qt6-qtsvg qt6-qtimageformats qt6-qt5compat \
-  pipewire wireplumber pipewire-pulseaudio NetworkManager bluez upower xdg-desktop-portal-gtk libnotify \
+  pipewire wireplumber pipewire-pulseaudio NetworkManager bluez upower udisks2 xdg-desktop-portal-gtk libnotify \
   papirus-icon-theme adwaita-cursor-theme rsms-inter-fonts
 sudo dnf install cmake gcc-c++ pkgconf wayland-devel qt6-qtbase-devel qt6-qtbase-private-devel qt6-qtdeclarative-devel   # para compilar
 ```
@@ -54,7 +54,7 @@ Arch:
 
 ```sh
 sudo pacman -S --needed kwin quickshell kpipewire kconfig qt6-wayland qt6-svg qt6-imageformats qt6-5compat \
-  pipewire wireplumber pipewire-pulse networkmanager bluez upower xdg-desktop-portal-gtk libnotify \
+  pipewire wireplumber pipewire-pulse networkmanager bluez upower udisks2 xdg-desktop-portal-gtk libnotify \
   papirus-icon-theme adwaita-cursors inter-font cmake gcc pkgconf
 ```
 
@@ -90,7 +90,6 @@ Todos podem ser trocados em Configurações → Atalhos.
 ## O que falta
 
 - visão geral das áreas
-- aviso ao conectar pendrive
 - várias telas
 - aparecer na tela de login, e um comando que instala e outro que remove tudo
 

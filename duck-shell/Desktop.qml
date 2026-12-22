@@ -21,10 +21,12 @@ Singleton {
     Folder { id: bin; path: Quickshell.env("HOME") + "/.local/share/Trash/files" }
     readonly property bool trashFull: bin.entries.length > 0
     readonly property string trashIcon: trashFull ? "user-trash-full" : "user-trash"
-    readonly property var fixed: !Store.data.deskPlaces ? [] : [
+    readonly property var disks: !Store.data.deskDisks ? [] : Disks.shown.map(d => ({ key: ":disk-" + d.id, name: d.busy ? "Não tire ainda" : d.name, path: d.path, folder: d.path !== "" && d.writable, fixed: true, disk: d.id, icon: d.icon, plain: d.plain }))
+    readonly property var places: !Store.data.deskPlaces ? [] : [
         { key: ":documents", name: "Documentos", path: Files.place("documents"), folder: true, fixed: true, icon: "folder-documents", plain: "folder" },
         { key: ":downloads", name: "Downloads", path: Files.place("downloads"), folder: true, fixed: true, icon: "folder-download", plain: "folder" },
         { key: ":trash", name: "Lixeira", path: "trash:///", fixed: true, icon: trashIcon, plain: "user-trash" }]
+    readonly property var fixed: [...places, ...disks]
     readonly property var items: !Store.data.deskIcons ? [] : [...fixed, ...folder.entries.map(e => Object.assign({ key: e.name }, e))]
     readonly property var cells: layout(items.map(i => i.key)) // chave → [coluna, linha]
     readonly property int rest: items.length - Object.keys(cells).length
@@ -89,6 +91,7 @@ Singleton {
 
     // ---- abrir. O app certo é escolhido pelo sistema, e roda separado do shell.
     function open(path) { if (path.endsWith(".desktop")) opener.exec(["gio", "launch", path]); else opener.exec(["systemd-run", "--user", "--scope", "--quiet", "--collect", "--slice=app.slice", "gio", "open", path]); }
+    function openItem(i) { i.disk ? Disks.open(i.disk) : open(i.path); }
     function show(path) { Quickshell.execDetached(["sh", "-c", 'busctl --user call org.freedesktop.FileManager1 /org/freedesktop/FileManager1 org.freedesktop.FileManager1 ShowItems ass 1 "$1" "" || gio open "$(dirname "$2")"', "sh", "file://" + path.split("/").map(encodeURIComponent).join("/"), path]); }
     Process { id: opener; onExited: code => { if (code) Ui.say("info", "Nenhum app instalado abre isto"); } }
 }

@@ -40,7 +40,7 @@ O que o shell faz, em que pé está e quando conta como pronto. Por que e com o 
 | F17 | [Configurações](#f17-configurações) | pronto | ver | fazendo | fazendo | 1 |
 | F18 | [Boas-vindas](#f18-boas-vindas) | pronto | ver | não | não | 2 |
 | F19 | [Animações](#f19-animações) | pronto | sim | pronto | pronto | 1 |
-| F20 | [Pendrive e discos](#f20-pendrive-e-discos) | parte | ver | não | não | 1 |
+| F20 | [Pendrive e discos](#f20-pendrive-e-discos) | parte | ver | fazendo | fazendo | 1 |
 | F21 | [Histórico do que foi copiado](#f21-histórico-do-que-foi-copiado) | não | ver | testar | testar | 2 |
 | F22 | [Compartilhar tela](#f22-compartilhar-tela) | não | ver | fazendo | fazendo | 1 |
 | F23 | [Tela de login](#f23-tela-de-login) | não | ver | não | não | 3 |
@@ -199,8 +199,18 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 - [ ] Sem quadro perdido no monitor do PC
 
 ### F20 Pendrive e discos
-- [ ] Aviso ao conectar, abrir, ejetar com segurança
-- [ ] Decidir: pendrive aparece na área de trabalho?
+- [x] Conectou, fica pronto sozinho em cerca de 2 segundos, com um aviso: "Abrir" e "Ejetar"
+- [x] Aparece na área de trabalho, com "Ejetar" no botão direito (pedido seu); arrastar um arquivo para ele copia
+- [x] Ejetar também pela busca rápida e em Configurações → Discos e pendrives
+- [x] Ejetar espera terminar de gravar, avisa "Não tire ainda" e só no fim diz que pode tirar
+- [x] Se algo ainda usa o pendrive, não solta e diz qual app fechar
+- [x] Tirado sem ejetar: avisa para conferir o que foi copiado
+- [x] Com senha (LUKS): pede a senha e tranca de novo ao ejetar
+- [x] Com a tela bloqueada, nada que se conecte é aberto
+- [x] FAT e exFAT, os formatos mais comuns
+- [ ] Pendrive sem formatar: hoje não acontece nada; dizer o que houve
+- [ ] Mostrar o andamento de uma cópia grande
+- [ ] Testar NTFS, CD, cartão de memória e um pendrive de verdade
 
 ### F21 Histórico do que foi copiado
 - [ ] Atalho abre a lista; clicar cola

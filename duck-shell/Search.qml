@@ -29,6 +29,7 @@ PanelWindow {
         const add = (base, r, o) => { if (r >= 0) { o.rank = r * 10 + base; out.push(o); } };
         Apps.visible.forEach(e => add(0, rank(e.name, `${e.genericName ?? ""} ${(e.keywords ?? []).join(" ")}`), { name: e.name, note: "Aplicativo", image: Quickshell.iconPath(e.icon, "application-x-executable"), run: () => Apps.launch(e) }));
         Windows.list.forEach(w => add(1, rank(w.title, Apps.find(w.appId)?.name), { name: w.title, note: w.minimized ? "Janela minimizada" : "Janela aberta", image: Apps.icon(w.appId), run: () => Windows.activate(w) }));
+        Disks.shown.forEach(d => { const im = Quickshell.iconPath(d.icon, d.plain); add(0, rank(d.name, "pendrive usb disco"), { name: d.name, note: "Pendrive ou disco externo", image: im, run: () => Disks.open(d.id) }); add(1, rank("Ejetar " + d.name, "tirar remover pendrive usb"), { name: "Ejetar " + d.name, note: "Ação", icon: "eject", run: () => Disks.eject(d.id) }); });
         for (const id in Actions.all) { const a = Actions.all[id]; if (a[5]) add(2, rank(a[0], a[3]), { name: a[0], note: "Ação", icon: a[1], run: a[4] }); }
         Pages.list.forEach(p => add(3, rank(p[1]), { name: p[1], note: "Configurações", icon: p[2], run: () => Ui.openSettings(p[0]) }));
         Pages.items.forEach(i => add(5, rank(i[0], i[2]), { name: i[0], note: "Configurações, " + Pages.find(i[1])[1], icon: Pages.find(i[1])[2], run: () => Ui.openSettings(i[1]) }));

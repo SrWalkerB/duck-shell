@@ -9,7 +9,7 @@ Comparação feita em 2026-12-21 com o GNOME 51.2 instalado no PC (24 seções) 
 - **3**: raro. No começo usamos uma ferramenta que já existe.
 - **não**: não serve para este PC, ou não faz sentido no nosso shell.
 
-**Quem aplica** é a peça que faz a mudança acontecer. O nosso shell mostra o controle. No Duck Shell só entra na janela o que já funciona: rede, Bluetooth, resolução, Hz, tamanho de tudo, luz noturna, volume e saídas, tema, papel de parede, cor de destaque, animações, estilo e lado dos botões das janelas, estilo, tamanho e esconder da dock, ícones da área de trabalho, quantas áreas, não perturbe, teclados (adicionar, tirar, ordem e qual usar), atalhos, terminal padrão, apagar a tela, suspender, senha ao voltar, botão de ligar e a lista de problemas. O resto ainda está só no `mock/`.
+**Quem aplica** é a peça que faz a mudança acontecer. O nosso shell mostra o controle. No Duck Shell só entra na janela o que já funciona: rede, Bluetooth, resolução, Hz, tamanho de tudo, luz noturna, volume e saídas, tema, papel de parede, cor de destaque, animações, estilo e lado dos botões das janelas, estilo, tamanho e esconder da dock, ícones da área de trabalho, quantas áreas, não perturbe, teclados (adicionar, tirar, ordem e qual usar), atalhos, terminal padrão, apagar a tela, suspender, senha ao voltar, botão de ligar, pendrives e a lista de problemas. O resto ainda está só no `mock/`.
 
 ## O que o PC tem
 
@@ -97,7 +97,7 @@ Desktop, placa AMD, rede com cabo e Wi-Fi, Bluetooth, um monitor, teclado em ing
 | Touchpad e gestos | sim | aviso em Mouse | não | sem aparelho; fazer se for para notebook |
 | Mesa digitalizadora | sim | não | não | sem aparelho |
 | Impressoras | sim | Impressoras | 3 | CUPS |
-| Pendrive: montar, abrir, ejetar | sim | Discos e pendrives | 1 | udisks |
+| Pendrive: montar, abrir, ejetar | sim | Discos e pendrives | 1, feito | udisks |
 | Espaço em disco, lixeira automática | parte | Discos e pendrives | 2 | nosso shell |
 
 ## Apps e sistema

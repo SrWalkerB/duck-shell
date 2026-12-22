@@ -24,6 +24,9 @@ Singleton {
     Timer { id: quiet; interval: 2200; onTriggered: ui.said = null }
     signal raise()
     function openSettings(at) { close(); const was = settings; settings = at || settings || "look"; if (was) raise(); }
+    property bool welcome: false
+    signal raiseWelcome()
+    function openWelcome() { close(); if (welcome) raiseWelcome(); else welcome = true; }
     function show(name, on, at) { search = false; menu = null; bye.stop(); leaving = false; screen = on ?? screen ?? Quickshell.screens[0]; page = at ?? ""; open = name; }
     function toggle(name, on, at) { open === name && !leaving && page === (at ?? "") ? close() : show(name, on, at); }
     function close() { if (open) { leaving = true; bye.restart(); } }

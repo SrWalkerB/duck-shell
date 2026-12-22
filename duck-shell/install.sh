@@ -4,7 +4,7 @@ set -euo pipefail
 src=$(cd "$(dirname "$0")" && pwd); data=${XDG_DATA_HOME:-$HOME/.local/share}; conf=${XDG_CONFIG_HOME:-$HOME/.config}
 mkdir -p "$data"/{applications,aurorae/themes,kglobalaccel,plasma/shells,xdg-desktop-portal/portals,dbus-1/services} "$conf"/{systemd/user,xdg-desktop-portal,gtk-3.0,gtk-4.0,duck-shell}
 [[ $src == "$data/duck-shell" ]] || ln -sfn "$src" "$data/duck-shell"
-cp "$src/duck-shell.desktop" "$src/duck-settings.desktop" "$data/applications/"
+cp "$src/duck-shell.desktop" "$src/duck-settings.desktop" "$src/duck-welcome.desktop" "$data/applications/"
 printf '[Desktop Entry]\nType=Application\nName=Duck Shell: compartilhar tela\nExec=%s\nNoDisplay=true\nX-KDE-Wayland-Interfaces=zkde_screencast_unstable_v1\n' "$(realpath "$src/lib/duck-cast")" > "$data/applications/duck-cast.desktop"
 cp "$src/system/keys.desktop" "$data/kglobalaccel/duck-shell-keys.desktop"
 cp "$src"/system/duck-session.target "$src"/system/duck-shell.service "$conf/systemd/user/"

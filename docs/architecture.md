@@ -48,7 +48,7 @@ No Fedora, os papéis de parede são `.webp` e `.jxl`. Para abrir os dois: `qt6-
 
 O portal do GTK cuida de abrir arquivo, imprimir e avisos dos apps. Ainda sem dono: foto da tela pedida por um app, atalhos globais de apps e controle remoto.
 
-**Regra:** o Duck Shell não instala app nenhum sozinho. A única exceção é o terminal: se não houver nenhum e a pessoa pedir um, ele oferece instalar o Ptyxis. A tela de apps mostra o que já existe no computador. Os apps das VMs estão lá só para testar.
+**Regra:** o Duck Shell não instala app nenhum sozinho. Ele só oferece, e só instala o que a pessoa marcar: na tela de boas-vindas, os apps básicos que faltam (`Starter.qml`); e o Ptyxis, quando se pede um terminal e não há nenhum. A instalação roda fora do shell, com `pkexec` e o dnf ou o pacman. A tela de apps mostra o que já existe no computador. Os apps das VMs estão lá só para testar.
 
 ## Como a sessão sobe
 

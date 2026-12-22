@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Boas-vindas
+Icon=preferences-desktop
+NoDisplay=true
+Exec=sh -c 'exec quickshell -p "$HOME/.local/share/duck-shell" ipc call duck open welcome ""'

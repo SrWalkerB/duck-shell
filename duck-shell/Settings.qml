@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Io
-import Quickshell.Widgets
 import Duck
 
 // Janela de Configurações. Só entra aqui o que já funciona; cada mudança vale na hora.
@@ -22,28 +21,6 @@ FloatingWindow {
     readonly property var hits: { const q = plain(wanted.trim()); if (!q) return []; const ok = (n, x) => plain(n).includes(q) || plain(x ?? "").split(" ").some(w => w.startsWith(q)); return [...Pages.list.filter(p => ok(p[1])).map(p => [p[1], p[0], ""]), ...Pages.items.filter(i => ok(i[0], i[2])).map(i => [i[0], i[1], Pages.find(i[1])[1]])].slice(0, 12); }
     readonly property var pages: ({ net: netC, bt: btC, screen: screenC, sound: soundC, look: lookC, dock: dockC, desk: deskC, win: winC, keys: keysC, apps: appsC, notices: noticesC, keyboard: keyboardC, power: powerC, problems: problemsC, disks: disksC, system: systemC })
 
-    component Section: ColumnLayout {
-        id: sec
-        property string title
-        default property alias rows: inner.data
-        Layout.fillWidth: true; spacing: 8
-        Label { visible: sec.title; text: sec.title; bold: true }
-        ColumnLayout { id: inner; Layout.fillWidth: true; spacing: 0 }
-    }
-    // Linha com nome, explicação e o controle à direita.
-    component Line: ColumnLayout {
-        id: ln
-        property string name
-        property string note
-        default property alias control: slot.data
-        Layout.fillWidth: true; spacing: 0
-        RowLayout {
-            Layout.fillWidth: true; Layout.minimumHeight: 58; spacing: 16
-            ColumnLayout { spacing: 1; Label { Layout.fillWidth: true; text: ln.name; font.weight: Font.Medium } Label { Layout.fillWidth: true; visible: ln.note; dim: true; wrapMode: Text.Wrap; text: ln.note } }
-            RowLayout { id: slot; Layout.fillWidth: false; Layout.alignment: Qt.AlignRight }
-        }
-        Rule {}
-    }
     component Page: ColumnLayout { spacing: 24 }
 
     Rectangle {
@@ -148,71 +125,9 @@ FloatingWindow {
     Component {
         id: lookC
         Page {
-            Section {
-                title: "Tema"
-                RowLayout {
-                    spacing: 14
-                    Repeater {
-                        model: [[false, "Claro", "#fffdfb", "#33191c"], [true, "Escuro", "#2a1a22", "#f8ecec"]]
-                        ColumnLayout {
-                            id: pic
-                            required property var modelData
-                            readonly property bool on: Store.data.dark === modelData[0]
-                            spacing: 7
-                            Accessible.role: Accessible.RadioButton; Accessible.name: modelData[1]; Accessible.checked: on
-                            Rectangle {
-                                implicitWidth: 168; implicitHeight: 100; radius: 13; color: Theme.line; border { width: 3; color: pic.on ? Theme.accent : Theme.line }
-                                Image { anchors { fill: parent; margins: 3 } source: Theme.wallpaper; sourceSize.width: 340; fillMode: Image.PreserveAspectCrop; asynchronous: true }
-                                Rectangle {
-                                    x: 20; y: 22; width: 128; height: 75; topLeftRadius: 8; topRightRadius: 8; color: pic.modelData[2]
-                                    Rectangle { x: 10; y: 12; width: 70; height: 6; radius: 3; color: pic.modelData[3] }
-                                    Rectangle { x: 10; y: 26; width: 42; height: 6; radius: 3; color: Theme.accent }
-                                }
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Store.data.dark = pic.modelData[0] }
-                            }
-                            Label { Layout.alignment: Qt.AlignHCenter; text: pic.modelData[1]; bold: pic.on }
-                        }
-                    }
-                }
-            }
-            Section {
-                title: "Papel de parede"
-                Flow {
-                    Layout.fillWidth: true; spacing: 12
-                    Repeater {
-                        model: { const l = ["", ...Files.pictures()], w = Store.data.wallpaper; return l.includes(w) ? l : ["", w, ...l.slice(1)]; }
-                        Rectangle {
-                            id: wp
-                            required property string modelData
-                            readonly property bool on: Store.data.wallpaper === modelData
-                            width: 148; height: 92; radius: 13; color: Theme.line; border { width: 3; color: on ? Theme.accent : wm.containsMouse ? Theme.hover : Theme.line }
-                            Accessible.role: Accessible.RadioButton; Accessible.name: modelData ? modelData.split("/").pop() : "O que vem com o Duck Shell"; Accessible.checked: on
-                            ClippingRectangle { anchors { fill: parent; margins: 3 } radius: 10; color: "transparent"; Image { anchors.fill: parent; source: wp.modelData ? "file://" + wp.modelData.split("/").map(encodeURIComponent).join("/") : "assets/wallpaper.jpg"; sourceSize: Qt.size(296, 0); fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false } }
-                            MouseArea { id: wm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Store.data.wallpaper = wp.modelData }
-                        }
-                    }
-                }
-                RowLayout { Layout.topMargin: 6; spacing: 14; TextButton { text: "Escolher arquivo"; onClicked: Files.choosePicture() } Label { Layout.fillWidth: true; dim: true; text: "Aqui aparecem as fotos da sua pasta Imagens" } }
-                Connections { target: Files; function onPicked(path) { Store.data.wallpaper = path; } }
-            }
-            Section {
-                title: "Cor de destaque"
-                Row {
-                    spacing: 12
-                    Repeater {
-                        model: [["Carmim", "#a3213f"], ["Laranja", "#b4500c"], ["Ameixa", "#7b3a86"], ["Azul", "#0b679f"], ["Verde", "#2c6e49"], ["Grafite", "#4b4f58"]]
-                        Rectangle {
-                            required property var modelData
-                            readonly property bool on: Store.data.accent === modelData[1]
-                            width: 38; height: 38; radius: 19; color: modelData[1]; scale: sw.containsMouse ? 1.08 : 1
-                            Behavior on scale { NumberAnimation { duration: Theme.ms(120) } }
-                            Accessible.role: Accessible.RadioButton; Accessible.name: modelData[0]; Accessible.checked: on
-                            Icon { visible: parent.on; anchors.centerIn: parent; name: "check"; color: "#fff"; size: 20; stroke: 2.4 }
-                            MouseArea { id: sw; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Store.data.accent = parent.modelData[1] }
-                        }
-                    }
-                }
-            }
+            ThemePick {}
+            WallPick {}
+            AccentPick {}
             Section {
                 title: "Movimento e vidro"
                 Line { visible: Theme.blur; name: "Opacidade"; note: "Menos é mais transparente"; Slide { Layout.preferredWidth: 300; hint: "Opacidade"; value: Store.data.glass; onMoved: v => Store.data.glass = Math.max(.3, Math.round(v * 100) / 100) } }
@@ -279,7 +194,7 @@ FloatingWindow {
                 command: ["sh", "-c", `. /etc/os-release; echo "Sistema|$PRETTY_NAME"; echo "Nome do computador|$(uname -n)"; echo "Kernel|$(uname -r)"; echo "Janelas|KWin $(kwin_wayland --version | cut -d' ' -f2)"; echo "Processador|$(sed -n 's/^model name.*: //p' /proc/cpuinfo | head -1)"; awk '/MemTotal/ { printf "Memória|%.0f GB\\n", $2 / 1048576 }' /proc/meminfo; df -h --output=size,avail / | awk 'NR == 2 { print "Disco|" $2 " livres de " $1 }'`]
                 stdout: StdioCollector { onStreamFinished: sys.facts = text.trim().split("\n").map(l => l.split("|")).filter(l => l[1]) }
             }
-            Section { Line { name: "Duck Shell"; Label { dim: true; text: "em construção" } } Repeater { model: sys.facts; Line { required property var modelData; name: modelData[0]; Label { Layout.maximumWidth: 380; dim: true; text: modelData[1] } } } }
+            Section { Line { name: "Duck Shell"; Label { dim: true; text: "em construção" } } Line { name: "Boas-vindas"; note: "Os primeiros passos, e os apps que faltam no computador"; TextButton { text: "Abrir"; onClicked: Ui.openWelcome() } } Repeater { model: sys.facts; Line { required property var modelData; name: modelData[0]; Label { Layout.maximumWidth: 380; dim: true; text: modelData[1] } } } }
         }
     }
 }

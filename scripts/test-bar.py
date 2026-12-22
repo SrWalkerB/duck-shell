@@ -21,7 +21,7 @@ night = lambda: sh("busctl --user get-property org.kde.KWin /org/kde/KWin/NightL
 def vol(): return round(float((sh("wpctl get-volume @DEFAULT_AUDIO_SINK@").split() + ["0", "0"])[1]) * 100)
 APPS, CLOCK, QUICK, POWER = (34, 23), (800, 23), (1514, 23), (1566, 23)
 TILE = lambda c, r: (1307 + 174 * c, 93 + 66 * r)
-sh("pkill gnome-calculato; pkill -x foot; rm -f ~/.config/duck-shell/settings.json; wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ 40%"); duck("run")
+sh("pkill gnome-calculato; pkill -x foot; mkdir -p ~/.config/duck-shell; echo '{\"welcomed\": true}' > ~/.config/duck-shell/settings.json; wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ 40%"); duck("run")
 do("click", *APPS, "sleep", .6); eq("botão de apps abre", st()["open"], "apps")
 do("text", "calc", "sleep", .4); shot("search"); do("key", "ret", "sleep", .5); eq("buscar e Enter abre o app", until(lambda: "Calculator" in duck("ipc", "state"), wait=8), True); eq("e fecha o painel", st()["open"], "")
 eq("app abre separado do shell", "app-duck-org.gnome.Calculator" in sh("systemctl --user list-units 'app-*.scope' --no-legend"), True)

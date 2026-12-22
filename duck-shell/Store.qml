@@ -7,7 +7,7 @@ import Quickshell.Io
 Singleton {
     readonly property alias data: adapter
     // O que vem de fábrica, para o "Voltar ao padrão".
-    readonly property var factory: ({ dark: false, accent: "#a3213f", glass: 0.74, night: false, nightTemp: 4300, motion: 1, buttons: "icons", buttonSide: "right", iconSize: 52, dockHide: "never", dockNames: false, wallpaper: "", deskIcons: true, deskPlaces: true, deskDisks: true, diskOpen: false, terminal: "", blankAfter: 5, suspendAfter: 0, askPassword: true, powerKey: "ask" })
+    readonly property var factory: ({ welcomed: false, dark: false, accent: "#a3213f", glass: 0.74, night: false, nightTemp: 4300, motion: 1, buttons: "icons", buttonSide: "right", iconSize: 52, dockHide: "never", dockNames: false, wallpaper: "", deskIcons: true, deskPlaces: true, deskDisks: true, diskOpen: false, terminal: "", blankAfter: 5, suspendAfter: 0, askPassword: true, powerKey: "ask" })
     function same(keys) { return keys.every(k => String(adapter[k]) === String(factory[k])); }
     function restore(keys) { keys.forEach(k => adapter[k] = factory[k]); }
     // Um arquivo estragado (falta de luz, disco cheio, edição à mão) não pode apagar as escolhas da pessoa: volta a última cópia boa.
@@ -53,6 +53,7 @@ Singleton {
         onLoadFailed: ready = true // ainda não existe: primeiro uso
         JsonAdapter {
             id: adapter
+            property bool welcomed: false // já passou pelas boas-vindas
             property bool dark: false
             property string accent: "#a3213f"
             property real glass: 0.74

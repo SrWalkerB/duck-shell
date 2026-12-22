@@ -18,10 +18,6 @@ ColumnLayout {
         ["Seus atalhos", Store.data.appKeys.map(id => [mine, "app:" + id, "Abrir " + (Apps.find(id)?.name ?? id)])]]
     function load() { const n = {}; for (const c of ["duck-shell", "kwin", "ksmserver", "KDE Keyboard Layout Switcher"]) n[c] = Shortcuts.read(c); now = n; }
     function info(l) { return now[l[0]]?.[l[1]] ?? { keys: [], standard: [] }; }
-    function pretty(k) {
-        const names = { Meta: "Super", Space: "Espaço", Print: "Print", PgUp: "Page Up", PgDown: "Page Down", Del: "Delete", Return: "Enter", Left: "←", Right: "→", Up: "↑", Down: "↓", Esc: "Esc", Ins: "Insert" };
-        const p = k.endsWith("++") ? [...k.slice(0, -2).split("+"), "+"] : k.split("+"); return p.map(x => names[x] ?? x).join(" + ");
-    }
     function label(id) { for (const g of groups) for (const l of g[1]) if (l[0] + "|" + l[1] === id) return l[2]; return ""; }
     function take(id) { taking = id; clash = null; Shortcuts.listen(true); grabber.forceActiveFocus(); }
     function stop() { if (taking) Shortcuts.listen(false); taking = ""; clash = null; load(); }
@@ -29,7 +25,7 @@ ColumnLayout {
     function answer(key) {
         if (!taking || !key) return;
         const o = Shortcuts.owner(key), id = o.component ? o.component + "|" + o.action : "";
-        if (id && id !== taking) clash = { key, id, text: `${pretty(key)} já é de "${label(id) || o.name}".`, keys: o.keys }; else give(taking, [key]);
+        if (id && id !== taking) clash = { key, id, text: `${Actions.pretty(key)} já é de "${label(id) || o.name}".`, keys: o.keys }; else give(taking, [key]);
     }
     Component.onCompleted: load()
     Component.onDestruction: if (taking) Shortcuts.listen(false)
@@ -64,7 +60,7 @@ ColumnLayout {
                         Rectangle {
                             implicitWidth: Math.max(92, k.implicitWidth + 26); implicitHeight: 34; radius: 10; color: line.on ? Theme.accent : km.containsMouse ? Theme.hover : Theme.sunk
                             Accessible.role: Accessible.Button; Accessible.name: "Mudar o atalho: " + line.modelData[2]
-                            Label { id: k; anchors.centerIn: parent; text: line.on ? "Aperte as teclas" : line.it.keys.length ? line.it.keys.map(page.pretty).join("  ou  ") : "Nenhum"; color: line.on ? "#fff" : line.it.keys.length ? Theme.ink : Theme.dim; font { pixelSize: 13; weight: Font.DemiBold } }
+                            Label { id: k; anchors.centerIn: parent; text: line.on ? "Aperte as teclas" : line.it.keys.length ? line.it.keys.map(Actions.pretty).join("  ou  ") : "Nenhum"; color: line.on ? "#fff" : line.it.keys.length ? Theme.ink : Theme.dim; font { pixelSize: 13; weight: Font.DemiBold } }
                             MouseArea { id: km; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: line.on ? page.stop() : page.take(line.key) }
                         }
                         RoundButton { visible: line.modelData[1].startsWith("app:"); flat: true; icon: "x"; hint: "Tirar este atalho"; onClicked: { Shortcuts.remove(line.modelData[1]); Store.data.appKeys = Store.data.appKeys.filter(i => "app:" + i !== line.modelData[1]); } }

@@ -25,6 +25,10 @@ Um desktop leve e bonito para o Fedora e o Arch: dock, barra, busca, painéis e 
     <td width="50%" valign="top"><img src="docs/images/settings-dark.webp" alt="Configurações" width="100%"><br><b>Configurações</b> de tela, papel de parede, cores, atalhos e mais</td>
     <td width="50%" valign="top"><img src="docs/images/dark.webp" alt="Tema escuro" width="100%"><br><b>Tema escuro</b> que vale também para os apps</td>
   </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/welcome.webp" alt="Boas-vindas" width="100%"><br><b>Boas-vindas</b> no primeiro uso; oferece os apps básicos que faltam e só instala o que você marcar</td>
+    <td width="50%"></td>
+  </tr>
 </table>
 
 E ainda: arquivos na área de trabalho com ícones em grade, avisos, apps em segundo plano com a memória de cada um, tela de bloqueio, compartilhamento de tela, quatro áreas de trabalho e terminal com Super + Enter.

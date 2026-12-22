@@ -38,7 +38,7 @@ O que o shell faz, em que pé está e quando conta como pronto. Por que e com o 
 | F15 | [Captura de tela](#f15-captura-de-tela) | pronto | ver | fazendo | fazendo | 1 |
 | F16 | [Bloqueio e desligar](#f16-bloqueio-e-desligar) | pronto | ver | fazendo | fazendo | 1 |
 | F17 | [Configurações](#f17-configurações) | pronto | ver | fazendo | fazendo | 1 |
-| F18 | [Boas-vindas](#f18-boas-vindas) | pronto | ver | não | não | 2 |
+| F18 | [Boas-vindas](#f18-boas-vindas) | pronto | ver | pronto | pronto | 2 |
 | F19 | [Animações](#f19-animações) | pronto | sim | pronto | pronto | 1 |
 | F20 | [Pendrive e discos](#f20-pendrive-e-discos) | parte | ver | fazendo | fazendo | 1 |
 | F21 | [Histórico do que foi copiado](#f21-histórico-do-que-foi-copiado) | não | ver | testar | testar | 2 |
@@ -188,9 +188,12 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 - [ ] Salvar, carregar e restaurar tudo
 
 ### F18 Boas-vindas
-- [ ] Dentro de uma janela normal, fundo sólido
-- [ ] Primeiro só "Bem-vindo" e Começar; depois os passos deslizam
-- [ ] Aparece uma vez e dá para abrir de novo
+- [x] Dentro de uma janela normal, fundo sólido
+- [x] Primeiro só "Bem-vindo" e Começar; depois os passos deslizam: teclado e internet, visual, dock e janelas, apps que faltam, atalhos
+- [x] Aparece uma vez e dá para abrir de novo em Configurações → Sistema ou pela busca das Configurações; pular ou fechar também conta como visto
+- [x] Apps que faltam (pedido seu): navegador, arquivos, terminal, bloco de notas, fotos e vídeos. Só mostra o que o computador não tem, com nada marcado; se não falta nada, o passo nem aparece
+- [x] Instala pelo dnf ou pelo pacman, com a senha do sistema; dá para continuar usando, e fechar a janela ou o shell reiniciar não interrompe
+- [x] Se não der certo, diz o motivo: sem internet, senha cancelada, sem espaço, sistema desatualizado ou outro programa instalando
 
 ### F19 Animações
 - [x] Efeito próprio no KWin (`duck-shell/system/effect`): abrir, fechar, minimizar até o ícone da dock, maximizar e encaixar, com os tempos da tabela em [architecture.md](architecture.md)

@@ -130,7 +130,7 @@ Desktop, placa AMD, rede com cabo e Wi-Fi, Bluetooth, um monitor, teclado em ing
 | Salvar, carregar e restaurar tudo | não | Sistema | 1 | nosso shell |
 | Contas online | sim | não | não | os apps já fazem o próprio login |
 | Tempo de uso e pausas | sim | não | 3 | sem peça escolhida |
-| Boas-vindas no primeiro uso | sim, app à parte | janela Comece aqui | 1 | nosso shell |
+| Boas-vindas no primeiro uso | sim, app à parte | janela Boas-vindas, com os apps que faltam | 1 | nosso shell |
 
 ## Regras
 

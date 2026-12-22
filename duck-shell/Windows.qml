@@ -59,7 +59,7 @@ Singleton {
             required property var modelData
             readonly property var win: modelData
             readonly property string uuid: win?.uuid ?? ""
-            readonly property string appId: win?.pid === Quickshell.processId ? "duck-settings" : Apps.find(win?.appId)?.id ?? win?.appId ?? ""
+            readonly property string appId: win?.pid === Quickshell.processId ? (win.title === "Boas-vindas" ? "duck-welcome" : "duck-settings") : Apps.find(win?.appId)?.id ?? win?.appId ?? ""
             readonly property string title: win?.title ?? ""
             readonly property bool active: win?.active ?? false
             readonly property bool minimized: win?.minimized ?? false

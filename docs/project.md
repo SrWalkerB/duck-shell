@@ -36,7 +36,7 @@ A sensação de rapidez do Hyprland vem mais de resposta imediata, animação cu
 | D11 | Base: KWin cuida das janelas; o nosso shell é feito em Quickshell (QML). Muda só se as investigações de miniatura, bloqueio ou compartilhar tela falharem sem saída. |
 | D12 | Todo passo é testado em duas VMs, Arch e Fedora. Só conta como pronto se passar nas duas. |
 | D13 | Nome de arquivo e pasta em inglês. O texto dentro continua em português. |
-| D14 | **Só entra o KWin e o que ele exige. O resto a gente escreve.** É o que dá controle sobre desempenho e visual. Nada do Plasma e nenhum app é instalado. Única exceção por enquanto: a biblioteca `kpipewire`, que desenha as miniaturas. |
+| D14 | **Só entra o KWin e o que ele exige. O resto a gente escreve.** É o que dá controle sobre desempenho e visual. Nada do Plasma, e nenhum app é instalado sem a pessoa marcar. Única exceção por enquanto: a biblioteca `kpipewire`, que desenha as miniaturas. |
 
 ## Stack
 

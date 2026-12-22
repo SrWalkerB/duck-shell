@@ -20,6 +20,7 @@ Singleton {
     function launch(e, action) { // action: uma opção do próprio app, como "Nova janela privada"
         if (!e) return;
         if (e.id === "duck-settings") return Ui.openSettings();
+        if (e.id === "duck-welcome") return Ui.openWelcome();
         if (e.runInTerminal && !terminal) return asking = true;
         run(e, e.runInTerminal ? [...inside(terminal), ...(action ?? e).command] : (action ?? e).command, e.workingDirectory);
     }
@@ -47,12 +48,9 @@ Singleton {
         const how = { ptyxis: ["--new-window", "-d", to], "gnome-terminal": ["--working-directory=" + to], kgx: ["--working-directory=" + to], ghostty: ["--working-directory=" + to] }[n];
         run(e, how ? [...p, ...how] : [...e.command], to);
     }
-    function installTerminal() { asking = false; Ui.say("terminal", "Instalando o terminal"); installer.running = true; }
-    Process { // o sistema pede a senha de administrador
-        id: installer
-        command: ["sh", "-c", "if command -v dnf; then exec pkexec dnf install -y ptyxis; elif command -v pacman; then exec pkexec pacman -S --noconfirm ptyxis; else exit 9; fi >/dev/null 2>&1"]
-        onExited: code => { if (!code) fresh.start(); else if (code !== 126) Ui.say("info", code === 9 ? "Instale um terminal pela loja do sistema" : "O terminal não foi instalado"); }
-    }
+    function installTerminal() { asking = false; hoped = true; Ui.say("terminal", "Instalando o terminal"); Starter.install(["terminal"]); }
+    property bool hoped: false // pediram um terminal para usar agora: abre assim que instalar
+    Connections { target: Starter; function onFinished(ids, error) { if (!hoped || !ids.includes("terminal")) return; hoped = false; if (!error) fresh.start(); } }
     Timer { id: fresh; property int tries: 0; interval: 500; repeat: true; onTriggered: if (terminal || ++tries > 20) { stop(); tries = 0; if (terminal) openTerminal(); } }
     readonly property bool files: visible.some(e => (e.categories ?? []).includes("FileManager"))
     function icon(id) { return Quickshell.iconPath(find(id)?.icon ?? id, "application-x-executable"); }

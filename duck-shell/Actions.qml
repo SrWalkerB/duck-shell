@@ -30,6 +30,11 @@ Singleton {
         showDesk: ["Mostrar a área de trabalho", "desk", "", "minimizar todas esconder janelas voltar", () => Windows.toggleDesktop(), true]
     })
     function run(id) { const a = all[id]; if (a) a[4](); else if (id.startsWith("app:")) Apps.launch(Apps.find(id.slice(4))); }
+    // Teclas como a pessoa lê no teclado.
+    function pretty(k) {
+        const names = { Meta: "Super", Space: "Espaço", Print: "Print", PgUp: "Page Up", PgDown: "Page Down", Del: "Delete", Return: "Enter", Left: "←", Right: "→", Up: "↑", Down: "↓", Esc: "Esc", Ins: "Insert" };
+        const p = k.endsWith("++") ? [...k.slice(0, -2).split("+"), "+"] : k.split("+"); return p.map(x => names[x] ?? x).join(" + ");
+    }
     property bool ready: false
     Component.onCompleted: { for (const id in all) Shortcuts.add(id, all[id][0], all[id][2] ? [all[id][2]] : []); apps(); ready = true; }
     function apps() { Store.data.appKeys.forEach(id => Shortcuts.add("app:" + id, "Abrir " + (Apps.find(id)?.name ?? id), [])); }

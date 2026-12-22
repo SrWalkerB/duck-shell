@@ -109,6 +109,7 @@ Testes com mouse e teclado de verdade. Fecham apps e mudam ajustes, então rode 
     scripts/test-keyboard.py ftest     # adicionar, subir, tirar e usar teclados
     scripts/test-power.py ftest        # apagar a tela, senha na volta e botão de ligar; com "suspend" no fim, também suspende (reinicie a VM depois)
     scripts/test-anim.py ftest         # efeito das janelas e velocidade das animações
+    scripts/test-welcome.py ftest PARTE  # boas-vindas: steps, ou install, que instala de verdade fotos e vídeos e tira no fim
     scripts/test-crash.py ftest PARTE  # derruba uma peça e confere se volta: shell, freeze, settings, broken, kwin ou lock
 
 As ajudas dos testes novos ficam em `scripts/duck.py`. Para ver uma animação quadro a quadro, `scripts/film.py SEGUNDOS` roda dentro da VM e devolve um tar com os quadros que mudaram; com `AnimationDurationFactor` alto (em kdeglobals) dá para filmar em câmera lenta. Um teste por vez em cada VM: eles dividem o mesmo mouse.

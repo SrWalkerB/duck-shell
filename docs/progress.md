@@ -71,3 +71,4 @@ Cada etapa termina com testes nas duas VMs e a sua aprovação.
 - **2026-12-22**: o shell aguenta quedas (F27): volta sozinho, volta para a versão anterior se a nova não abrir, protege o arquivo de escolhas e ganha a página Problemas. A janela da VM não congela mais ao mudar de tamanho.
 - **2026-12-22**: pendrives (F20): prontos ao conectar, na área de trabalho, ejetar que espera terminar de gravar, e senha.
 - **2026-12-22**: barra de cima inteira e solta do topo, no lugar das três pílulas; título das janelas no meio e em seminegrito; VM `arch` com 2 GB.
+- **2026-12-22**: tela de boas-vindas (F18), que também oferece os apps básicos que faltam no computador.

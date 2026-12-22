@@ -8,7 +8,9 @@ fi
 if command -v pacman >/dev/null; then
   if [[ $1 == gnome ]]; then sudo pacman -Syu --noconfirm --needed gnome mesa pipewire-pulse networkmanager
   else sudo pacman -Syu --noconfirm --needed plasma konsole dolphin mesa pipewire-pulse networkmanager; fi
-  sudo systemctl disable systemd-time-wait-sync.service; sudo systemctl enable NetworkManager
+  # Um só cuidando da rede: com os dois ligados, às vezes a VM subia sem rede.
+  sudo systemctl disable systemd-time-wait-sync.service systemd-networkd systemd-networkd.socket systemd-networkd-wait-online; sudo systemctl enable NetworkManager
+  sudo rm -f /etc/systemd/network/10-cloud-init-eth0.network; echo "network: {config: disabled}" | sudo tee /etc/cloud/cloud.cfg.d/99-net.cfg >/dev/null
   sudo sed -i 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT=0/' /etc/default/grub; sudo grub-mkconfig -o /boot/grub/grub.cfg
 else sudo dnf install -y "@$1-desktop" "kernel-modules-$(uname -r)"; fi
 if [[ $1 == gnome ]]; then

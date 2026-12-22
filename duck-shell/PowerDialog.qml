@@ -13,6 +13,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     readonly property var choices: [["Bloquear", "lock", Session.lock], ["Suspender", "moon", Session.suspend], ["Sair", "logout", Session.logout], ["Reiniciar", "reload", Session.reboot], ["Desligar", "power", Session.off]]
+    readonly property int tile: Math.max(76, Math.min(128, (width - 152) / 5)) // em tela estreita os botões encolhem para os cinco caberem
     Rectangle { anchors.fill: parent; color: "#8c1e080f"; opacity: box.shown; MouseArea { anchors.fill: parent; onClicked: Ui.close() } }
     Glass {
         id: box
@@ -43,13 +44,13 @@ PanelWindow {
                         id: c
                         required property var modelData
                         required property int index
-                        width: 128; height: 128; radius: 22
+                        width: win.tile; height: win.tile; radius: 22
                         color: m.containsMouse || row.at === index ? Theme.hover : Theme.sunk
                         scale: m.pressed ? .96 : 1
                         Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
                         Accessible.role: Accessible.Button; Accessible.name: modelData[0]
-                        Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 28; name: c.modelData[1]; size: 36; stroke: 1.5 }
-                        Label { anchors.horizontalCenter: parent.horizontalCenter; y: 82; text: c.modelData[0]; bold: true; font.pixelSize: 15 }
+                        Icon { anchors.horizontalCenter: parent.horizontalCenter; y: c.height * .22; name: c.modelData[1]; size: win.tile < 110 ? 28 : 36; stroke: 1.5 }
+                        Label { anchors.horizontalCenter: parent.horizontalCenter; y: c.height * .64; text: c.modelData[0]; bold: true; font.pixelSize: win.tile < 110 ? 13 : 15 }
                         MouseArea { id: m; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onEntered: row.at = c.index; onClicked: row.run(c.index) }
                     }
                 }

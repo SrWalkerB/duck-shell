@@ -70,7 +70,7 @@ Memória da sessão sem apps, em 2026-12-21, VM com 8 núcleos e 8 GB. Uma ou du
 
 ## Duck Shell nas VMs
 
-    scripts/vm.sh -n fedora start      # abre a VM em janela; o Arch é -n kwin. Com o mouse nela, Super e os outros atalhos vão para a VM
+    scripts/vm.sh -n fedora start      # abre a VM em janela; o Arch é -n kwin. A tela da VM acompanha o tamanho da janela
     scripts/vm.sh -n fedora use duck   # entra na sessão do Duck Shell
     scripts/duck.sh fedora run         # recarrega depois de editar duck-shell/
     scripts/duck.sh fedora log         # erros do shell
@@ -105,6 +105,10 @@ As ajudas dos testes novos ficam em `scripts/duck.py`. Para ver uma animação q
 Memória só do shell depois dessas seis partes, sem apps abertos: 118 MB no Arch e 130 MB no Fedora (Pss), sem gastar processador em 15 s parado.
 
 A VM `fedora` fica só com o shell, sem app nenhum, para ver o que é nosso e o que falta. Para pôr ou tirar os apps de teste: `scripts/test-apps.sh fedora on` ou `off`.
+
+A VM é uma janela dentro do GNOME do PC, e o GNOME não faz parte do Duck Shell. O motor dele (Mutter 51.2) tem um defeito: às vezes para de atualizar a janela quando ela muda de tamanho, e parece que a VM travou, embora ela siga funcionando. Repetindo a troca de tamanho, aconteceu em menos de 130 vezes; por isso o `start` abre a janela pelo X11, que passou de 400 trocas sem congelar.
+
+O preço é que atalhos como Super + Espaço ficam com o PC. Para testar atalhos, abra com `scripts/vm.sh -n fedora start keys`: com o mouse na janela, eles vão para a VM. Nesse modo, evite mudar o tamanho da janela. Se congelar, use o `stop` abaixo; nada se perde além do que estava aberto.
 
 Desligue a VM com `scripts/vm.sh -n fedora stop` ou pelo botão de desligar do shell. Fechar a janela dela é como tirar da tomada: o que acabou de ser instalado pode se perder.
 

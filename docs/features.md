@@ -164,7 +164,9 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 ### F16 Bloqueio e desligar
 - [x] Bloqueio seguro, feito pelo KWin e não por uma janela nossa
 - [x] Nada digitado no bloqueio chega aos apps
-- [ ] Suspender, reiniciar, desligar e sair: a tela pergunta antes; falta testar cada ação
+- [x] A pergunta de desligar cabe em telas estreitas (a partir de 640 de largura)
+- [x] Desligar pelo botão, testado no Fedora e no Arch
+- [ ] Suspender, reiniciar e sair: a tela pergunta antes; falta testar cada ação
 - [x] Janela nossa que pede a senha de administrador quando um app quer mexer no sistema
 
 ### F17 Configurações

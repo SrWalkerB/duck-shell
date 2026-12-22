@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Uso: scripts/vm.sh [-n main|dms|kwin|fedora|ftest] [start|headless|stop|ssh [cmd]|use labwc|hyprland|kwin|dms|plasma|snapshot NOME|restore NOME|reset]
+# Uso: scripts/vm.sh [-n main|dms|kwin|fedora|ftest] [start [keys]|headless|stop|ssh [cmd]|use labwc|hyprland|kwin|dms|plasma|snapshot NOME|restore NOME|reset]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; NAME="${VM_NAME:-main}"
 if [[ ${1:-} == -n ]]; then NAME="$2"; shift 2; fi
@@ -33,7 +33,9 @@ start() {
   if running; then echo "A VM $NAME já está ligada"; return; fi
   echo "Ligando a VM $NAME, leva uns 10 segundos..."; ulimit -c 0 # o QEMU cai ao fechar, depois de o sistema já ter desligado; sem isto cada queda grava centenas de MB
   [[ -f $DISK ]] || qemu-img create -q -f qcow2 -F qcow2 -b "$BASE" "$DISK" 40G
-  qemu-system-x86_64 -name "mini-shell-$NAME" -enable-kvm -cpu host -smp 8 -m "${VM_MEM:-4G}" \
+  # Pelo Wayland, o GNOME do PC (Mutter 51.2) às vezes para de atualizar a janela quando ela muda de tamanho, e a VM parece travada. Pelo X11 não.
+  local x11=; [[ $1 != gtk* || $3 == keys || -z ${DISPLAY:-} ]] || x11=1
+  ${x11:+env GDK_BACKEND=x11} qemu-system-x86_64 -name "mini-shell-$NAME" -enable-kvm -cpu host -smp 8 -m "${VM_MEM:-4G}" \
     -drive file="$DISK",if=virtio,discard=unmap \
     -drive file="$SEED",media=cdrom,readonly=on \
     -device virtio-vga-gl,id=gpu0,xres=1600,yres=900 -display "$1" \
@@ -43,13 +45,14 @@ start() {
     -virtfs local,path="${VM_SRC:-$ROOT}",mount_tag=project,security_model=none,readonly=on \
     -qmp unix:"$VM/qmp.sock",server,nowait -serial file:"$VM/serial.log" \
     -pidfile "$PID" -daemonize
+  [[ -z $x11 ]] || "$ROOT/scripts/vm-window.py" "mini-shell-$NAME" 1600 927 || true # 900 da tela + 27 do menu
   local end=$((SECONDS + 60)); while ((SECONDS < end)); do answers && { echo "VM pronta"; return; }; running || { echo "A VM fechou enquanto ligava; veja $VM/serial.log" >&2; exit 1; }; sleep 1; done
   echo "SSH não respondeu; veja $VM/serial.log" >&2; exit 1
 }
 
 case "${1:-start}" in
-  start)    start gtk,gl=on,zoom-to-fit=on,grab-on-hover=on pipewire ;; # com o mouse na janela, as teclas (Super + Espaço) vão para a VM e não para o PC
-  headless) start egl-headless none ;;
+  start)    start gtk,gl=on,zoom-to-fit=on,grab-on-hover=on pipewire "${2:-}" ;; # start keys: com o mouse na janela, atalhos como Super + Espaço vão para a VM e não para o PC, mas a janela pode congelar
+  headless) start egl-headless none "" ;;
   stop)     running || { echo "A VM $NAME já está desligada"; exit 0; }; echo "Desligando a VM $NAME..."; "${SSH[@]}" sudo poweroff || true; for _ in $(seq 75); do running || { echo "VM desligada"; exit 0; }; sleep 1; done; echo "A VM não desligou" >&2; exit 1 ;;
   ssh)      shift; on; "${SSH[@]}" "$@" ;;
   use)      on; "${SSH[@]}" "echo '$2' > ~/.compositor && sudo systemctl restart getty@tty1" ;;

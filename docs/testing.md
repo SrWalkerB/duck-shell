@@ -16,13 +16,25 @@ Sempre com a VM recém-ligada, sem apps abertos, mesma memória e mesmos núcleo
 
 | Medida | Como |
 |---|---|
-| Memória da sessão e CPU parado | `scripts/session-mem.sh` |
-| Memória do sistema todo | `free -m` |
+| Memória da sessão, do sistema e CPU parado | `scripts/bench.sh run VM` |
+| Uso pesado: apps e até 20 abas em 4 GB | `scripts/bench.sh load VM` |
 | Tempo do login até a dock | criar |
 | Tempo para abrir menu | criar |
 | Quadros perdidos na animação | criar; o número que vale é o do PC |
 
 ## Resultados
+
+**Comparação com os outros desktops**, em 2026-12-21, com `scripts/bench.sh`. VM de 4 GB e 8 núcleos, recém-ligada, sem apps, 90 s depois de entrar; valor do meio de três medidas. GNOME e KDE são os completos de cada distro. "Sessão" é tudo que roda na conta da pessoa; "sistema" é o total ocupado.
+
+| Desktop | Fedora: sessão | Fedora: sistema | Arch: sessão | Arch: sistema |
+|---|---|---|---|---|
+| **Duck Shell** | 339 MB | 779 MB | 369 MB | 679 MB |
+| GNOME | 487 MB | 1.103 MB | 462 MB | 761 MB |
+| KDE Plasma | 861 MB | 1.496 MB | 608 MB | 893 MB |
+
+Processador parado: de 0,0% a 0,1% em todos.
+
+### Medidas antigas
 
 Memória da sessão sem apps, em 2026-12-21, VM com 8 núcleos e 8 GB. Uma ou duas medidas cada, então servem de ideia, não de prova.
 
@@ -35,9 +47,7 @@ Memória da sessão sem apps, em 2026-12-21, VM com 8 núcleos e 8 GB. Uma ou du
 | Hyprland + nosso shell | 334 MB | falta | perto de 0% |
 | Hyprland + DMS | 423 a 465 MB | falta | 0,0% a 4,4% |
 | KWin + Plasma | 564 a 708 MB | falta | 0,0% |
-| GNOME | falta | falta | falta |
 
-GNOME no PC, em uso real: cerca de 590 MB. Não dá para comparar direto com a VM, por isso ele também entra na lista.
 
 ## Duck Shell nas VMs
 

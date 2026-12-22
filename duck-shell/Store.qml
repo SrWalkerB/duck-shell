@@ -71,7 +71,7 @@ Singleton {
             property bool deskDisks: true  // pendrives na área de trabalho
             property bool diskOpen: false  // abrir a pasta ao conectar
             property list<string> appKeys: [] // apps com atalho próprio; as teclas ficam com o KWin
-            property list<string> pinned: ["org.mozilla.firefox", "org.gnome.Nautilus", "org.gnome.Ptyxis", "foot", "org.gnome.TextEditor", "org.gnome.Calculator", "duck-settings"] // só aparecem os que existem
+            property list<string> pinned: ["org.mozilla.firefox", "firefox", "org.gnome.Nautilus", "org.gnome.Ptyxis", "foot", "org.gnome.TextEditor", "org.gnome.Calculator", "duck-settings"] // só aparecem os que existem
             property list<string> order: []
             property string terminal // vazio: automático
             property real blankAfter: 5 // minutos sem mexer até apagar a tela; 0 é nunca

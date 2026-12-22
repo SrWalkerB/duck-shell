@@ -5,6 +5,7 @@
 | VM | Para quê | Estado |
 |---|---|---|
 | Arch | referência de velocidade, com Hyprland, e nosso shell no KWin | existe |
+| Arch com 2 GB (`arch`) | PC fraco: 2 GB, 4 núcleos, instalado só com a lista do README; para usar à mão | existe |
 | Fedora 45 | igual ao PC; é a que decide se vai para o PC | existe |
 | PC | teste final, com a placa de vídeo real | só na etapa 6 |
 
@@ -52,6 +53,13 @@ Processador parado: de 0,0% a 0,1% em todos.
 | Arch + KDE | 750 MB | 341 MB | 312 MB | fechado em 1 de 2 | Firefox fechado |
 
 O desktop não cresce com mais janelas abertas em nenhum deles; quem enche a memória é o navegador. O tempo parado esperando memória ficou abaixo de 5% em todos. Não mede a fluidez ao trocar de aba nem um processador fraco.
+
+**Arch com 2 GB**, em 2026-12-22, VM `arch`, 4 núcleos, mesmas páginas pesadas; uma rodada de cada. A VM ocupa uns 560 MB logo depois de ligar.
+
+| | Livre parado | Livre com 10 abas | 15 abas | 20 abas | Maior espera por memória |
+|---|---|---|---|---|---|
+| Como o Arch vem (troca de 512 MB em arquivo) | 1.335 MB | 208 MB | Firefox fechado | – | 6,5% |
+| Com memória comprimida (zram) | 1.373 MB | 480 MB | 263 MB | 269 MB | 3,3% |
 
 ### Medidas antigas
 
@@ -114,6 +122,10 @@ A VM `fedora` fica só com o shell, sem app nenhum, para ver o que é nosso e o 
 A VM é uma janela dentro do GNOME do PC, e o GNOME não faz parte do Duck Shell. O motor dele (Mutter 51.2) tem um defeito: às vezes para de atualizar a janela quando ela muda de tamanho, e parece que a VM travou, embora ela siga funcionando. Repetindo a troca de tamanho, aconteceu em menos de 130 vezes; por isso o `start` abre a janela pelo X11, que passou de 400 trocas sem congelar.
 
 O preço é que atalhos como Super + Espaço ficam com o PC. Para testar atalhos, abra com `scripts/vm.sh -n fedora start keys`: com o mouse na janela, eles vão para a VM. Nesse modo, evite mudar o tamanho da janela. Se congelar, use o `stop` abaixo; nada se perde além do que estava aberto.
+
+A janela também abre com `vblank_mode=0`. Sem isso, quando ela fica escondida atrás de outra, o GNOME só a atualiza uma vez por segundo, e a VM inteira anda nesse ritmo: um boot de 12 s passou de 3 minutos (visto em 2026-12-22).
+
+Para sentir um PC fraco: `scripts/vm.sh -n arch start` abre o Arch com 2 GB. Para outro tamanho: `VM_MEM=1536M scripts/vm.sh -n arch start`. Recriar: `scripts/vm.sh -n arch reset`, `headless`, `scripts/vm.sh -n arch ssh 'bash -s' < scripts/provision-arch.sh`, desligar, ligar e rodar o mesmo comando de novo.
 
 Para conectar um pendrive de mentira na VM: `scripts/usb.py fedora plug`. Para arrancar: `scripts/usb.py fedora pull`. O conteúdo fica guardado em `vm/usb/`.
 

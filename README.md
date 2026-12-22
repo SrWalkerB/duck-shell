@@ -44,7 +44,7 @@ Use uma máquina virtual. Se for testar no seu computador, saiba que ele muda í
 Fedora 45:
 
 ```sh
-sudo dnf install kwin quickshell kpipewire kf6-kconfig qt6-qtwayland qt6-qtsvg qt6-qtimageformats qt6-qt5compat \
+sudo dnf install kwin quickshell kpipewire kf6-kconfig qt6-qtwayland qt6-qtsvg qt6-qtimageformats qt6-qt5compat xorg-x11-server-Xwayland \
   pipewire wireplumber pipewire-pulseaudio NetworkManager bluez upower udisks2 xdg-desktop-portal-gtk libnotify \
   papirus-icon-theme adwaita-cursor-theme rsms-inter-fonts
 sudo dnf install cmake gcc-c++ pkgconf wayland-devel qt6-qtbase-devel qt6-qtbase-private-devel qt6-qtdeclarative-devel   # para compilar
@@ -53,9 +53,16 @@ sudo dnf install cmake gcc-c++ pkgconf wayland-devel qt6-qtbase-devel qt6-qtbase
 Arch:
 
 ```sh
-sudo pacman -S --needed kwin quickshell kpipewire kconfig qt6-wayland qt6-svg qt6-imageformats qt6-5compat \
+sudo pacman -S --needed kwin quickshell kpipewire kconfig qt6-wayland qt6-svg qt6-imageformats qt6-5compat xorg-xwayland \
   pipewire wireplumber pipewire-pulse networkmanager bluez upower udisks2 xdg-desktop-portal-gtk libnotify \
   papirus-icon-theme adwaita-cursors inter-font cmake gcc pkgconf
+```
+
+Com 2 a 4 GB de memória, ligue também a memória comprimida, que o Fedora já traz ligada. Num teste com 2 GB, sem ela o Firefox foi fechado pelo sistema antes de 15 abas pesadas; com ela, 20 abriram.
+
+```sh
+sudo pacman -S --needed zram-generator
+printf '[zram0]\nzram-size = min(ram, 8192)\ncompression-algorithm = zstd\n' | sudo tee /etc/systemd/zram-generator.conf   # vale depois de reiniciar
 ```
 
 **2. Compilar e preparar o bloqueio**

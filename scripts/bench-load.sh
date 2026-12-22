@@ -27,5 +27,5 @@ step parado 3
 app files nautilus --new-window; app text gnome-text-editor --standalone; app calc gnome-calculator; app term foot; step apps 12
 prof=$(mktemp -d); printf 'user_pref("browser.shell.checkDefaultBrowser", false);\nuser_pref("browser.aboutwelcome.enabled", false);\nuser_pref("datareporting.policy.dataSubmissionEnabled", false);\nuser_pref("browser.tabs.unloadOnLowMemory", false);\nuser_pref("termsofuse.bypassNotification", true);\n' > "$prof/user.js"
 n=0; tabs() { while ((n < $1)); do n=$((n + 1)); if ((n == 1)); then app web firefox --no-remote --profile "$prof" "http://127.0.0.$n:8099/"; sleep 6; else timeout 20 firefox --profile "$prof" --new-tab "http://127.0.0.$n:8099/" >/dev/null 2>&1; sleep .7; fi; done; }
-for t in 10 20 30 40 50; do tabs $t; step "abas$t" 8; done
+for t in ${TABS:-10 20 30 40 50}; do tabs $t; step "abas$t" 8; done
 systemctl --user stop benchapps.slice; kill $srv; rm -rf "$w" "$prof"

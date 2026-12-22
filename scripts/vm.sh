@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Uso: scripts/vm.sh [-n main|dms|kwin|fedora|ftest] [start [keys]|headless|stop|ssh [cmd]|use labwc|hyprland|kwin|dms|plasma|snapshot NOME|restore NOME|reset]
+# Uso: scripts/vm.sh [-n main|dms|kwin|fedora|ftest|arch] [start [keys]|headless|stop|ssh [cmd]|use labwc|hyprland|kwin|dms|plasma|snapshot NOME|restore NOME|reset]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; NAME="${VM_NAME:-main}"
 if [[ ${1:-} == -n ]]; then NAME="$2"; shift 2; fi
@@ -10,6 +10,7 @@ case "$NAME" in
   kwin) VM="$ROOT/vm/kwin"; PORT=2224; BASE="$ROOT/vm/golden.qcow2" ;;
   fedora) VM="$ROOT/vm/fedora"; PORT=2225; BASE="$VM/image/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2" ;;
   ftest)  VM="$ROOT/vm/ftest";  PORT=2226; BASE="$ROOT/vm/fedora/image/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2" ;; # Fedora para testes automáticos
+  arch)   VM="$ROOT/vm/arch";   PORT=2227; BASE="$ROOT/vm/Arch-Linux-x86_64-cloudimg.qcow2"; MEM=2G; CPUS=4 ;; # Arch limpo num PC fraco, para usar à mão
   # Só para comparar a memória com outros desktops (scripts/bench.sh); podem ser apagadas à vontade.
   arch-gnome) VM="$ROOT/vm/bench/$NAME"; PORT=2231; BASE="$ROOT/vm/Arch-Linux-x86_64-cloudimg.qcow2" ;;
   arch-hyprland) VM="$ROOT/vm/bench/$NAME"; PORT=2235; BASE="$ROOT/vm/golden.qcow2" ;;
@@ -34,8 +35,9 @@ start() {
   echo "Ligando a VM $NAME, leva uns 10 segundos..."; ulimit -c 0 # o QEMU cai ao fechar, depois de o sistema já ter desligado; sem isto cada queda grava centenas de MB
   [[ -f $DISK ]] || qemu-img create -q -f qcow2 -F qcow2 -b "$BASE" "$DISK" 40G
   # Pelo Wayland, o GNOME do PC (Mutter 51.2) às vezes para de atualizar a janela quando ela muda de tamanho, e a VM parece travada. Pelo X11 não.
+  # Sem vblank_mode=0, com a janela escondida atrás de outra, o QEMU espera 1 s por quadro e a VM inteira se arrasta.
   local x11=; [[ $1 != gtk* || $3 == keys || -z ${DISPLAY:-} ]] || x11=1
-  ${x11:+env GDK_BACKEND=x11} qemu-system-x86_64 -name "mini-shell-$NAME" -enable-kvm -cpu host -smp 8 -m "${VM_MEM:-4G}" \
+  ${x11:+env GDK_BACKEND=x11 vblank_mode=0} qemu-system-x86_64 -name "mini-shell-$NAME" -enable-kvm -cpu host -smp "${CPUS:-8}" -m "${VM_MEM:-${MEM:-4G}}" \
     -drive file="$DISK",if=virtio,discard=unmap \
     -drive file="$SEED",media=cdrom,readonly=on \
     -device virtio-vga-gl,id=gpu0,xres=1600,yres=900 -display "$1" \

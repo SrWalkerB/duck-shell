@@ -12,7 +12,7 @@ def filmed(secs, action):
     t.start(); time.sleep(.9); action(); t.join()
     tf = tarfile.open(fileobj=io.BytesIO(box.get("tar", b"")))
     frames = [Image.open(tf.extractfile(m)).convert("L").crop((150, 40, 650, 380)) for m in sorted(tf.getmembers(), key=lambda m: int(m.name.split(".")[0]))]
-    for f in frames: f.paste(0, (77, 58, 423, 80)) # a primeira linha do terminal, que ele escreve um pouco depois de abrir
+    for f in frames: f.paste(0, (76, 57, 424, 80)) # a primeira linha do terminal, que ele escreve um pouco depois de abrir
     if not frames: return -1
     if len(frames) < 3: return 0 # a filmagem só guarda quadros que mudaram
     differs = lambda a, b: ImageChops.difference(a, b).point(lambda v: 255 if v > 24 else 0).getbbox() is not None

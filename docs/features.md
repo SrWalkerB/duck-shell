@@ -92,7 +92,7 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 - [x] Botões à direita ou à esquerda, em ícones ou bolinhas: Configurações → Janelas
 - [x] Apps que desenham a própria barra continuam usáveis
 - [x] Minimizar, maximizar e fechar iguais em todos os apps, inclusive GTK (pedido seu)
-- [ ] (feito, falta testar no Fedora) App que parou de responder não abre aviso sozinho por cima da tela, como no GNOME; só pergunta quando a pessoa manda fechar (pedido seu)
+- [x] App que parou de responder não abre aviso sozinho por cima da tela, como no GNOME; só pergunta quando a pessoa manda fechar (pedido seu)
 
 ### F06 Áreas de trabalho
 - [ ] De 1 a 4, trocar por clique e por atalho

@@ -10,13 +10,47 @@ Singleton {
     readonly property var factory: ({ dark: false, accent: "#a3213f", glass: 0.74, night: false, nightTemp: 4300, motion: 1, buttons: "icons", buttonSide: "right", iconSize: 52, dockHide: "never", dockNames: false, wallpaper: "", deskIcons: true, deskPlaces: true, terminal: "", blankAfter: 5, suspendAfter: 0, askPassword: true, powerKey: "ask" })
     function same(keys) { return keys.every(k => String(adapter[k]) === String(factory[k])); }
     function restore(keys) { keys.forEach(k => adapter[k] = factory[k]); }
+    // Um arquivo estragado (falta de luz, disco cheio, edição à mão) não pode apagar as escolhas da pessoa: volta a última cópia boa.
+    // Um valor que não faz sentido volta sozinho ao de fábrica, sem mexer nos outros.
+    readonly property var limits: ({ glass: [.3, 1], nightTemp: [2500, 6000], motion: [0, 3], iconSize: [24, 128], blankAfter: [0, 1440], suspendAfter: [0, 1440] })
+    readonly property var allowed: ({ buttons: ["icons", "dots"], buttonSide: ["right", "left"], dockHide: ["never", "max", "auto"], powerKey: ["ask", "suspend", "off", "none"] })
+    readonly property var lists: ["appKeys", "pinned", "order"]
+    function parse(t) { try { const o = JSON.parse(t); return o && typeof o === "object" && !Array.isArray(o) ? o : null; } catch (e) { return null; } }
+    function fits(k, v) {
+        if (lists.includes(k)) return Array.isArray(v) && v.every(x => typeof x === "string");
+        if (!(k in factory)) return true;
+        if (typeof v !== typeof factory[k]) return false;
+        return limits[k] ? v >= limits[k][0] && v <= limits[k][1] : allowed[k] ? allowed[k].includes(v) : k === "accent" ? /^#[0-9a-f]{6}$/i.test(v) : true;
+    }
+    function save() { file.writeAdapter(); keep.restart(); }
+    property bool ready: false
+    function check(sure) {
+        const o = parse(file.text());
+        if (!o && ready && sure !== true) { again.restart(); return; } // quem grava por fora esvazia o arquivo antes de preencher; espera assentar
+        again.stop(); ready = true;
+        if (!o) {
+            const old = spare.text();
+            if (parse(old)) { console.warn("settings.json estragado; voltou a cópia"); file.setText(old); file.reload(); }
+            else { console.warn("settings.json vazio e sem cópia; gravou as escolhas atuais"); file.writeAdapter(); }
+            return;
+        }
+        const bad = Object.keys(o).filter(k => !fits(k, o[k]));
+        if (bad.length) { console.warn("settings.json: voltou ao de fábrica:", bad.join(", ")); bad.forEach(k => { if (k in factory) adapter[k] = factory[k]; }); Qt.callLater(save); }
+        else keep.restart();
+    }
+    Timer { id: again; interval: 700; onTriggered: { file.reload(); check(true); } }
+    Timer { id: keep; interval: 3000; onTriggered: { const t = file.text(); if (parse(t) && t !== spare.text()) spare.setText(t); } }
+    FileView { id: spare; path: file.path.replace(".json", ".bak.json"); blockLoading: true; printErrors: false }
     FileView {
+        id: file
         path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/duck-shell/settings.json"
         blockLoading: true
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
-        onAdapterUpdated: writeAdapter()
+        onAdapterUpdated: Qt.callLater(save) // uma gravação só quando várias escolhas mudam juntas; gravar pela metade traria de volta valores velhos
+        onLoaded: Qt.callLater(check)
+        onLoadFailed: ready = true // ainda não existe: primeiro uso
         JsonAdapter {
             id: adapter
             property bool dark: false

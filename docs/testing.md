@@ -99,10 +99,13 @@ Testes com mouse e teclado de verdade. Fecham apps e mudam ajustes, então rode 
     scripts/test-keyboard.py ftest     # adicionar, subir, tirar e usar teclados
     scripts/test-power.py ftest        # apagar a tela, senha na volta e botão de ligar; com "suspend" no fim, também suspende (reinicie a VM depois)
     scripts/test-anim.py ftest         # efeito das janelas e velocidade das animações
+    scripts/test-crash.py ftest PARTE  # derruba uma peça e confere se volta: shell, freeze, settings, broken, kwin ou lock
 
 As ajudas dos testes novos ficam em `scripts/duck.py`. Para ver uma animação quadro a quadro, `scripts/film.py SEGUNDOS` roda dentro da VM e devolve um tar com os quadros que mudaram; com `AnimationDurationFactor` alto (em kdeglobals) dá para filmar em câmera lenta. Um teste por vez em cada VM: eles dividem o mesmo mouse.
 
 Memória só do shell depois dessas seis partes, sem apps abertos: 118 MB no Arch e 130 MB no Fedora (Pss), sem gastar processador em 15 s parado.
+
+Religar o KWin quando ele cai custa mais 2 a 3 MB (medido em 2026-12-22).
 
 A VM `fedora` fica só com o shell, sem app nenhum, para ver o que é nosso e o que falta. Para pôr ou tirar os apps de teste: `scripts/test-apps.sh fedora on` ou `off`.
 

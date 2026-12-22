@@ -47,8 +47,9 @@ O que o shell faz, em que pé está e quando conta como pronto. Por que e com o 
 | F24 | [Desinstalar apps](#f24-desinstalar-apps) | pronto | ver | testar | testar | 2 |
 | F25 | [Terminal](#f25-terminal) | não | ver | pronto | pronto | 1 |
 | F26 | [Energia](#f26-energia) | não | ver | fazendo | fazendo | 1 |
+| F27 | [Quedas e registro](#f27-quedas-e-registro) | não | ver | fazendo | fazendo | 1 |
 
-**Falta no mock:** levar uma janela para outra área (F06), aviso e atalho ao conectar um pendrive (F20), e F21, F22, F23, F25 e F26 inteiras.
+**Falta no mock:** levar uma janela para outra área (F06), aviso e atalho ao conectar um pendrive (F20), e F21, F22, F23, F25, F26 e F27 inteiras.
 
 ## Pronto quando
 
@@ -236,3 +237,14 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 - [x] Botão de ligar do computador: perguntar (de fábrica), suspender, desligar ou nada
 - [ ] Testar com um navegador e um vídeo de verdade
 - [ ] Testar suspender e voltar no PC. Nas VMs suspende e acorda, mas a placa de vídeo virtual não volta e a tela trava
+
+### F27 Quedas e registro
+- [x] O shell cai: volta sozinho em cerca de 2 segundos, com os apps abertos
+- [x] O shell congela: é religado em cerca de 30 segundos
+- [x] Uma versão nova não abre: volta sozinho para a última que funcionou. Sem nenhuma guardada, abre um terminal com ajuda
+- [x] Arquivo de escolhas estragado: volta a última cópia boa; valor sem sentido volta ao de fábrica sem mexer nos outros
+- [x] O KWin cai: a sessão volta em 2 a 3 segundos e, se a tela estava bloqueada, continua bloqueada
+- [x] Um aviso conta o que houve, com "Ver detalhes"
+- [x] Configurações → Problemas: quedas dos últimos 30 dias por programa, com "Ver" e "Copiar". Nada sai do computador
+- [ ] Quando o KWin cai, os apps abertos fecham e o que não foi salvo se perde. Ver se dá para salvar pelo menos alguns
+- [ ] KWin congelado, sem cair: hoje nada percebe

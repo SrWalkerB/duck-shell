@@ -2,15 +2,24 @@
 Description=Duck Shell
 PartOf=graphical-session.target
 After=graphical-session-pre.target
+# Nunca desiste de religar; quem segura as quedas repetidas é o duck-run.sh.
+StartLimitIntervalSec=0
 
 [Service]
-ExecStart=/usr/bin/quickshell -p %h/.local/share/duck-shell
+ExecStart=/bin/sh %h/.local/share/duck-run.sh start
+ExecStopPost=/bin/sh %h/.local/share/duck-run.sh stop
+# O shell dá sinal de vida a cada 4 segundos (module/heart.cpp). Congelado por 30, é religado; menos que isso poderia ser só um computador fraco sem fôlego.
+WatchdogSec=30
+TimeoutAbortSec=10
+NotifyAccess=main
+Restart=always
+RestartSec=1
 # Sem isto a biblioteca de memória do Quickshell guarda 60 MB à toa.
 Environment=MALLOC_CONF=narenas:1,background_thread:true,dirty_decay_ms:1000,muzzy_decay_ms:0
+# Quem religa é só o systemd; o Quickshell tem um religador próprio que passaria por cima dele. E uma atualização pela metade não pode ser lida com o shell aberto.
+Environment=QS_DISABLE_CRASH_HANDLER=1 QS_DISABLE_FILE_WATCHER=1 QS_NO_RELOAD_POPUP=1
 # Nosso módulo em C++ (ver module/).
 Environment=QML_IMPORT_PATH=%h/.local/share/duck-shell/lib
 # O shell desenha tudo sozinho e não precisa imitar o tema de ninguém.
 UnsetEnvironment=QT_QPA_PLATFORMTHEME
-Restart=on-failure
-RestartSec=1
 Slice=session.slice

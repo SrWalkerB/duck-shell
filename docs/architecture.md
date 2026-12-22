@@ -53,9 +53,22 @@ O portal do GTK cuida de abrir arquivo, imprimir e avisos dos apps. Ainda sem do
 ## Como a sessão sobe
 
 1. `duck-shell/start.sh` chama o `install.sh`, que copia para a pasta da pessoa o que o sistema precisa achar lá: autorização, bloqueio, moldura, teclas e serviços. Não pede senha de administrador.
-2. O KWin abre e roda `duck-shell/session.sh`, que avisa o systemd que há uma sessão gráfica. Sem isso o compartilhamento de tela não funciona.
-3. O systemd sobe o shell (`duck-shell.service`) e religa se ele cair.
+2. O `kwin_wayland_wrapper`, que vem junto com o KWin, abre o KWin e o religa se ele cair. O KWin roda `duck-shell/session.sh`, que avisa o systemd que há uma sessão gráfica. Sem isso o compartilhamento de tela não funciona.
+3. O systemd sobe o shell (`duck-shell.service`) pelo `system/run.sh` e religa se ele cair.
 4. Cada app aberto pela dock ou pelo menu roda separado, no systemd. Por isso reiniciar o shell não fecha nada, e dá para saber a memória de cada um.
+
+### Quando algo cai
+
+| O que houve | Quem percebe | O que acontece |
+|---|---|---|
+| O shell caiu | systemd | religa em 1 s |
+| O shell congelou | systemd: o `Heart` do nosso módulo dá sinal a cada 4 s, e 30 s sem sinal conta como travado | derruba e religa |
+| Caiu 3 vezes em 90 s | `system/run.sh` | troca para a última versão boa, guardada quando uma versão passa 60 s no ar |
+| Caiu 6 vezes | `system/run.sh` | abre um terminal com ajuda e tenta de novo a cada 10 s |
+| `settings.json` estragado | `Store.qml` | volta a cópia `settings.bak.json`. Com o shell aberto, espera 0,7 s e lê de novo, porque quem grava por fora esvazia o arquivo antes de preencher |
+| O KWin caiu | `kwin_wayland_wrapper` | religa na mesma sessão, bloqueada se já estava. Os apps abertos fecham |
+
+As quedas ficam guardadas pelo `systemd-coredump`, que já vem no Fedora e no Arch; `problems.sh` lê de lá. O religador próprio do Quickshell fica desligado, para só o systemd cuidar disso.
 
 | Camada | Quem é |
 |---|---|

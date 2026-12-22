@@ -9,7 +9,7 @@ Singleton {
         ["Tela e som", [["screen", "Tela", "screen"], ["sound", "Som", "vol"]]],
         ["Visual", [["look", "Aparência", "brush"], ["dock", "Dock", "dock"], ["desk", "Área de trabalho", "desk"], ["win", "Janelas", "window"]]],
         ["Uso", [["notices", "Avisos", "bell"], ["keyboard", "Teclado", "keyb"], ["keys", "Atalhos", "spark"], ["apps", "Apps padrão", "grid"]]],
-        ["Computador", [["power", "Energia", "power"], ["system", "Sistema", "info"]]]]
+        ["Computador", [["power", "Energia", "power"], ["problems", "Problemas", "report"], ["system", "Sistema", "info"]]]]
     readonly property var list: [].concat(...groups.map(g => g[1]))
     function find(id) { return list.find(p => p[0] === id) ?? list.find(p => p[0] === "look"); }
     // [nome, página, outras palavras]
@@ -20,5 +20,5 @@ Singleton {
         ["Tema claro ou escuro", "look", "modo noite dark light"], ["Papel de parede", "look", "fundo imagem foto wallpaper"], ["Cor de destaque", "look", "carmim azul verde"], ["Animações", "look", "efeitos movimento velocidade rapido lento reduzir desligar"], ["Botões das janelas em ícones ou bolinhas", "win", "mac estilo fechar minimizar maximizar"], ["Lado dos botões das janelas", "win", "mac esquerda direita fechar minimizar maximizar"], ["Opacidade", "look", "vidro transparencia transparente"],
         ["Tamanho dos ícones da dock", "dock", "barra"], ["Esconder a dock", "dock", "ocultar automatica"], ["Dock com nomes", "dock", "estilo titulos barra de tarefas"],
         ["Ícones na área de trabalho", "desk", "arquivos pastas mostrar esconder"], ["Organizar os ícones", "desk", "nome tipo grade"],
-        ["Não perturbe", "notices", "silencio notificacoes"], ["Adicionar teclado", "keyboard", "layout idioma portugues ingles abnt abnt2 internacional"], ["Trocar o teclado", "keyboard", "layout idioma ordem tirar"], ["Terminal padrão", "apps", "console linha de comando"], ["Trocar atalhos", "keys", "teclas print super"], ["Apagar a tela", "power", "desligar monitor descanso tempo ocioso"], ["Suspender sozinho", "power", "dormir energia hibernar"], ["Pedir a senha ao voltar", "power", "bloquear bloqueio travar"], ["Botão de ligar", "power", "desligar"], ["Versão do sistema", "system", "memoria processador disco kernel sobre"]]
+        ["Não perturbe", "notices", "silencio notificacoes"], ["Adicionar teclado", "keyboard", "layout idioma portugues ingles abnt abnt2 internacional"], ["Trocar o teclado", "keyboard", "layout idioma ordem tirar"], ["Terminal padrão", "apps", "console linha de comando"], ["Trocar atalhos", "keys", "teclas print super"], ["Apagar a tela", "power", "desligar monitor descanso tempo ocioso"], ["Suspender sozinho", "power", "dormir energia hibernar"], ["Pedir a senha ao voltar", "power", "bloquear bloqueio travar"], ["Botão de ligar", "power", "desligar"], ["Programas que caíram", "problems", "crash erro travou fechou sozinho falha"], ["Registro do shell", "problems", "log logs erro diagnostico"], ["Versão do sistema", "system", "memoria processador disco kernel sobre"]]
 }

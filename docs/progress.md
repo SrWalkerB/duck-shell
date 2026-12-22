@@ -68,3 +68,4 @@ Cada etapa termina com testes nas duas VMs e a sua aprovação.
 - **2026-12-21**: primeira versão da janela de Configurações, com a engrenagem nos dois painéis. A VM Fedora ficou só com o shell, sem apps.
 - **2026-12-21**: print de tela, busca rápida, arquivos na área de trabalho, resto da dock, Alt + Tab com miniaturas e mais quatro partes das Configurações (resolução, papel de parede, área de trabalho e atalhos). A VM Arch também ficou sem o Plasma: 131 pacotes a menos.
 - **2026-12-21**: terminal integrado (F25). O projeto ganha README com fotos, `build.sh` e `start.sh`.
+- **2026-12-22**: o shell aguenta quedas (F27): volta sozinho, volta para a versão anterior se a nova não abrir, protege o arquivo de escolhas e ganha a página Problemas. A janela da VM não congela mais ao mudar de tamanho.

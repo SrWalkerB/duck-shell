@@ -28,11 +28,27 @@ Sempre com a VM recém-ligada, sem apps abertos, mesma memória e mesmos núcleo
 
 | Desktop | Fedora: sessão | Fedora: sistema | Arch: sessão | Arch: sistema |
 |---|---|---|---|---|
-| **Duck Shell** | 339 MB | 779 MB | 369 MB | 679 MB |
+| Duck Shell, antes dos cortes | 339 MB | 779 MB | 369 MB | 679 MB |
+| **Duck Shell**, primeiro corte (sem quatro telas do KDE) | 311 MB | 775 MB | 344 MB | 662 MB |
 | GNOME | 487 MB | 1.103 MB | 462 MB | 761 MB |
 | KDE Plasma | 861 MB | 1.496 MB | 608 MB | 893 MB |
+| Hyprland com Waybar, swaybg e mako | – | – | 268 MB | 559 MB |
 
 Processador parado: de 0,0% a 0,1% em todos.
+
+**Uso pesado em 4 GB**, com `scripts/bench.sh load VM`: quatro apps e páginas de teste iguais no Firefox, cada uma com uns 75 MB. Média de duas rodadas. "Reserva" é o que foi para a memória comprimida (Fedora) ou para o arquivo de troca de 512 MB (Arch).
+
+| Desktop | Livre com 20 abas | Livre com 30 | Reserva com 30 | 40 abas | 50 abas |
+|---|---|---|---|---|---|
+| **Fedora + Duck Shell** | 962 MB | 390 MB | 123 MB | ok | ok |
+| Fedora + GNOME | 516 MB | 445 MB | 894 MB | ok | ok |
+| Fedora + KDE | 546 MB | 504 MB | 1.488 MB | ok | ok |
+| Arch + Hyprland | 953 MB | 560 MB | 0 | ok | Firefox fechado |
+| **Arch + Duck Shell** | 1.026 MB | 430 MB | 0 | ok | Firefox fechado |
+| Arch + GNOME | 926 MB | 365 MB | 110 MB | fechado em 1 de 2 | Firefox fechado |
+| Arch + KDE | 750 MB | 341 MB | 312 MB | fechado em 1 de 2 | Firefox fechado |
+
+O desktop não cresce com mais janelas abertas em nenhum deles; quem enche a memória é o navegador. O tempo parado esperando memória ficou abaixo de 5% em todos. Não mede a fluidez ao trocar de aba nem um processador fraco.
 
 ### Medidas antigas
 

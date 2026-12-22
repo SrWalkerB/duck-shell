@@ -27,7 +27,7 @@ PanelWindow {
             property real shown: 0
             readonly property bool gone: Ui.leaving
             color: Theme.panel; radius: 18
-            x: win.kind === "apps" ? 20 : win.kind === "cal" ? (parent.width - width) / 2 : parent.width - width - 20
+            x: win.kind === "apps" ? Ui.edge : win.kind === "cal" ? (parent.width - width) / 2 : parent.width - width - Ui.edge
             y: 48
             width: (body.item?.wide ?? 0) + 32; height: Math.min(free.height - 12, (body.item?.implicitHeight ?? 0) + 32)
             clip: false

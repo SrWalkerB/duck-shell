@@ -19,7 +19,7 @@ def until(f, want=True, wait=5): # com o PC carregado a resposta atrasa; passa q
     return v
 night = lambda: sh("busctl --user get-property org.kde.KWin /org/kde/KWin/NightLight org.kde.KWin.NightLight running")
 def vol(): return round(float((sh("wpctl get-volume @DEFAULT_AUDIO_SINK@").split() + ["0", "0"])[1]) * 100)
-APPS, CLOCK, QUICK, POWER = (41, 23), (800, 23), (1507, 23), (1558, 23)
+APPS, CLOCK, QUICK, POWER = (34, 23), (800, 23), (1514, 23), (1566, 23)
 TILE = lambda c, r: (1307 + 174 * c, 93 + 66 * r)
 sh("pkill gnome-calculato; pkill -x foot; rm -f ~/.config/duck-shell/settings.json; wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ 40%"); duck("run")
 do("click", *APPS, "sleep", .6); eq("botão de apps abre", st()["open"], "apps")

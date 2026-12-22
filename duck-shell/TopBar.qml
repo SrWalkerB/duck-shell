@@ -6,7 +6,7 @@ import Quickshell.Services.SystemTray
 import Quickshell.Services.UPower
 import Duck
 
-// Três pílulas: apps e áreas à esquerda, relógio no meio, situação do computador à direita.
+// Uma barra de ponta a ponta, solta do topo: apps e áreas à esquerda, relógio no meio, situação do computador à direita.
 PanelWindow {
     id: bar
     WlrLayershell.namespace: "dock"
@@ -14,18 +14,17 @@ PanelWindow {
     implicitHeight: 80 // a barra ocupa 46; o resto é espaço para a sombra não ser cortada
     exclusiveZone: 46
     color: "transparent"
-    mask: region
-    Region { id: region; Region { item: left } Region { item: mid } Region { item: right } }
-    Loader { Component.onCompleted: setSource("BlurOn.qml", { win: bar, a: left, b: mid, c: right }) }
+    mask: Region { item: strip }
+    Loader { Component.onCompleted: setSource("BlurOn.qml", { win: bar, a: strip }) }
     SystemClock { id: clock; precision: SystemClock.Minutes }
     readonly property bool here: Ui.screen === bar.screen && !Ui.leaving
     function toggle(name) { Ui.toggle(name, bar.screen); }
 
     Glass {
-        id: left
-        x: 20; y: 6; width: start.width + 6; height: 34; radius: 17
+        id: strip
+        x: Ui.edge; y: 6; width: parent.width - 2 * x; height: 34; radius: 17
         Row {
-            id: start; x: 3; y: 4; spacing: 2
+            x: 4; y: 4; spacing: 2
             Pill { hint: "Aplicativos"; current: bar.here && Ui.open === "apps"; onClicked: bar.toggle("apps"); Icon { name: "grid"; color: parent.parent.current ? "#fff" : Theme.ink } }
             Rectangle { width: 1; height: 16; y: 5; color: Theme.line }
             Item {
@@ -47,21 +46,14 @@ PanelWindow {
                 }
             }
         }
-    }
-    Glass {
-        id: mid
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: 6; width: time.width + 6; height: 34; radius: 17
-        Pill { id: time; x: 3; y: 4; hint: "Calendário e avisos"; current: bar.here && Ui.open === "cal"; text: Qt.locale("pt_BR").toString(clock.date, "ddd, d MMM  HH:mm"); onClicked: bar.toggle("cal") }
-        Rectangle { visible: Notices.unread; anchors { right: parent.right; top: parent.top; margins: -1 } width: 11; height: 11; radius: 6; color: Theme.accent; border { width: 2; color: "#fff" } }
-    }
-    Glass {
-        id: right
-        anchors { right: parent.right; rightMargin: 20 }
-        y: 6; width: status.width + 6; height: 34; radius: 17
-        Behavior on width { NumberAnimation { duration: Theme.ms(180); easing.type: Easing.OutCubic } }
+        Pill {
+            id: time
+            anchors.horizontalCenter: parent.horizontalCenter; y: 4
+            hint: "Calendário e avisos"; current: bar.here && Ui.open === "cal"; text: Qt.locale("pt_BR").toString(clock.date, "ddd, d MMM  HH:mm"); onClicked: bar.toggle("cal")
+        }
+        Rectangle { visible: Notices.unread; anchors { left: time.right; top: parent.top; margins: 3; leftMargin: -8 } width: 11; height: 11; radius: 6; color: Theme.accent; border { width: 2; color: "#fff" } }
         Row {
-            id: status; x: 3; y: 4; spacing: 2
+            anchors { right: parent.right; rightMargin: 4 } y: 4; spacing: 2
             Pill { hint: "Busca rápida"; current: Ui.search; onClicked: Actions.run("search"); Icon { name: "search"; color: Ui.search ? "#fff" : Theme.ink } }
             // Fica à vista enquanto alguém recebe a imagem da tela; um clique corta.
             Pill { visible: Share.active.length > 0; current: true; hint: "Sua tela está sendo mostrada. Clique para parar"; onClicked: Share.stop(); Row { spacing: 6; Icon { name: "share"; anchors.verticalCenter: parent.verticalCenter; color: "#fff" } Text { text: "Parar"; color: "#fff"; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } } } }

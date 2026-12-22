@@ -25,5 +25,5 @@ do("click", 378, 89, "sleep", 1.2); a = look("max", (400, 60))[0]; do("click", 6
 sh("sed -i 's/\"dark\": false/\"dark\": true/' ~/.config/duck-shell/settings.json"); time.sleep(1.5); paint("no escuro", "dark", L + [R[0]], [RED, YELLOW, GREEN, BARDARK]); sh("sed -i 's/\"dark\": true/\"dark\": false/' ~/.config/duck-shell/settings.json")
 duck("run"); page(); paint("continua assim na próxima entrada", "again", L, [RED, YELLOW, GREEN])
 do("click", 1195, 151, "sleep", 1.3); eq("voltar ao padrão", (cfg("buttons"), cfg("buttonSide"), layout()), ("icons", "right", "':minimize,maximize,close'")); do("click", 1264, 89, "sleep", .8); eq("e o × volta para a direita", me(), [])
-do("click", 1415, 23); eq("a lupa abre a busca rápida", until(lambda: probe()["search"]), True); do("key", "esc"); eq("Esc fecha", until(lambda: probe()["search"], False), False)
+do("click", 1422, 23); eq("a lupa abre a busca rápida", until(lambda: probe()["search"]), True); do("key", "esc"); eq("Esc fecha", until(lambda: probe()["search"], False), False)
 end()

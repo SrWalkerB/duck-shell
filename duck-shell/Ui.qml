@@ -5,6 +5,7 @@ import Quickshell
 // Qual painel está aberto, e em qual tela: apps, quick, cal, back ou power.
 Singleton {
     id: ui
+    readonly property int edge: 12 // folga dos lados, igual na barra e nos painéis
     property string open
     property string page
     property var screen: null

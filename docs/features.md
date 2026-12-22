@@ -82,6 +82,7 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 - [ ] Atalho Super + D
 
 ### F04 Barra de cima
+- [x] Uma barra só, de ponta a ponta, solta do topo da tela (pedido seu)
 - [x] Esquerda: apps e áreas numeradas
 - [ ] Meio: relógio com data; em tela estreita, ou por escolha, ele vai para a direita
 - [x] Direita: bandeja, segundo plano, teclado, rede, som
@@ -89,6 +90,7 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 - [ ] Dá para escolher o que aparece
 
 ### F05 Janelas
+- [x] Título no meio da janela, em seminegrito, com a mesma letra do shell (pedido seu)
 - [ ] Mover, redimensionar, minimizar, maximizar, fechar
 - [ ] Encaixar ao encostar na borda
 - [x] Arrastar para o topo maximiza assim que a janela é empurrada contra a barra, com uma prévia de onde ela vai ficar (pedido seu)

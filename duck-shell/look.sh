@@ -2,7 +2,8 @@
 # Tema claro ou escuro e botões das janelas, nos apps e na moldura. Uso: look.sh light|dark [cor de destaque] [icons|dots] [right|left]
 dark=$([ "$1" = dark ] && echo Dark)
 dots=$([ "$3" = dots ] && echo Dots); here=$(dirname "$(realpath "$0")"); conf=${XDG_CONFIG_HOME:-$HOME/.config}
-if [ "$4" = left ]; then gtk=close,minimize,maximize: left=XIA right=; else gtk=:minimize,maximize,close left= right=IAX; fi
+# Os três espaços (_) do lado oposto têm a largura dos botões: assim o título fica no meio da janela.
+if [ "$4" = left ]; then gtk=close,minimize,maximize: left=XIA right=___; else gtk=:minimize,maximize,close left=___ right=IAX; fi
 # Os apps GTK leem este arquivo ao abrir.
 for v in 3 4; do [ -d "$conf/gtk-$v.0" ] && cp "$here/system/frame/gtk$v${dots:+-dots}.css" "$conf/gtk-$v.0/duck.css"; done
 icons=Papirus; [ "$dark" ] && [ -d /usr/share/icons/Papirus-Dark ] && icons=Papirus-Dark

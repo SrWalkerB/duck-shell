@@ -24,8 +24,8 @@ mouse("click", int(at(1)), Y, "sleep", 1.5, "move", 300, 400, "sleep", .5); duck
 mouse("move", int(at(1)), Y, "sleep", 1.3); duck("shot", str(OUT / f"{VM}-preview.png"))
 mouse("move", int(at(1)) - 20, 700, "sleep", .1, "click", int(at(1)) - 116, 700, "sleep", .7); a = win("foot"); eq("miniatura traz a janela", a.count("ativa"), 1)
 mouse("move", 300, 400, "sleep", .6, "move", int(at(1)), Y, "sleep", 1, "move", int(at(1)) + 60, 650, "click", int(at(1)) + 211, 629, "sleep", .9); eq("× fecha a janela", len(win("foot")), 1)
-mouse("move", 300, 400, "sleep", .5, "click", 120, 23, "sleep", .8); eq("troca de área", state()["desktop"], 1)
-mouse("click", 82, 23, "sleep", .8); eq("volta para a área 1", state()["desktop"], 0)
+mouse("move", 300, 400, "sleep", .5, "click", 113, 23, "sleep", .8); eq("troca de área", state()["desktop"], 1)
+mouse("click", 75, 23, "sleep", .8); eq("volta para a área 1", state()["desktop"], 0)
 def dock_visible():
     f = OUT / f"{VM}-hide.png"; duck("shot", str(f))
     return subprocess.run(["magick", str(f), "-crop", "1x1+%d+875" % (at(0) - 32), "-format", "%[hex:u.p{0,0}]", "info:"], capture_output=True, text=True).stdout

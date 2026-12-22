@@ -14,7 +14,7 @@ def start(x11): # aberto e já congelado; o emulador do Android é um app X11
 fresh(); duck("run")
 x11 = sys.argv[2] == "x11"; kind = "X11" if x11 else "Wayland"; start(x11)
 do("click", 800, 500, "sleep", .5, "click", 800, 520, "sleep", 7); eq(f"{kind}: congelado e clicado, nada aparece sozinho", (asked(), helper()), ("", "0"))
-do("click", 41, 23, "sleep", .6); eq(f"{kind}: o shell continua respondendo", status()["open"], "apps"); do("key", "esc", "sleep", .4)
+do("click", 34, 23, "sleep", .6); eq(f"{kind}: o shell continua respondendo", status()["open"], "apps"); do("key", "esc", "sleep", .4)
 invoke("Window Close"); eq(f"{kind}: ao mandar fechar, pergunta com a nossa janela", until(asked, "Text Editor", 14), "Text Editor"); time.sleep(.5); shot(kind); eq(f"{kind}: a do KWin foi embora", helper(), "0")
 do("key", "esc"); eq(f"{kind}: Esc espera", (until(asked, ""), any(w["app"] == EDITOR for w in windows())), ("", True))
 invoke("Window Close"); until(asked, "Text Editor", 14); time.sleep(.4); do("key", "ret"); eq(f"{kind}: Enter não encerra sem querer", any(w["app"] == EDITOR for w in windows()), True)

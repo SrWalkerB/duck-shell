@@ -8,7 +8,7 @@
 #include <QQmlEngine>
 #include <QVariantList>
 
-// Apagar as telas e saber quem pediu para o computador continuar acordado (filme, chamada, download).
+// Apagar as telas e saber quem pediu para o computador continuar acordado (filme, chamada, download) ou para não encerrar agora (arquivo sem salvar).
 // Os apps pedem por caminhos diferentes; todos chegam aqui: ScreenSaver (o KWin repassa), PowerManagement e o portal.
 class Power : public QDBusVirtualObject {
     Q_OBJECT
@@ -17,10 +17,11 @@ class Power : public QDBusVirtualObject {
     Q_PROPERTY(QVariantList holders READ holders NOTIFY changed) // { app, reason, screen }
     Q_PROPERTY(bool keepScreen READ keepScreen NOTIFY changed)   // alguém quer a tela ligada
     Q_PROPERTY(bool keepAwake READ keepAwake NOTIFY changed)     // alguém não quer que suspenda
+    Q_PROPERTY(QVariantList unsaved READ unsaved NOTIFY changed) // { app, reason }: quem perde algo se a sessão acabar agora
 public:
     static Power *create(QQmlEngine *, QJSEngine *);
     static Power *one();
-    QVariantList holders() const; bool keepScreen() const; bool keepAwake() const;
+    QVariantList holders() const; QVariantList unsaved() const; bool keepScreen() const; bool keepAwake() const;
     Q_INVOKABLE void screens(bool on);
     bool handleMessage(const QDBusMessage &m, const QDBusConnection &bus) override;
     QString introspect(const QString &path) const override;
@@ -31,7 +32,7 @@ signals:
 private slots:
     void sleeping(bool before);
 private:
-    struct Hold { QString app, reason, from, path; bool screen, sleep; };
+    struct Hold { QString app, reason, from, path; bool screen, sleep, leave = false; };
     Power();
     uint add(const Hold &h);
     QMap<uint, Hold> all; uint last = 0; QDBusServiceWatcher watch;

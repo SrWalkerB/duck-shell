@@ -546,5 +546,21 @@
  "Volume": "Volumen",
  "barra": "barra",
  "desligar": "apagar",
- "hz hertz taxa": "hz hertz tasa"
+ "hz hertz taxa": "hz hertz tasa",
+ "Parar a cópia": "Detener la copia",
+ "Movendo %1": "Moviendo %1",
+ "Copiando %1": "Copiando %1",
+ "%1 itens": "%1 elementos",
+ "Preparando": "Preparando",
+ "Espere, ainda há algo aberto": "Espera, todavía hay algo abierto",
+ "Tudo terminou": "Todo terminó",
+ "O que não foi salvo ou copiado até o fim se perde.": "Lo que no se haya guardado o copiado por completo se perderá.",
+ "Já dá para continuar.": "Ya puedes continuar.",
+ "%1 mesmo assim": "%1 de todos modos",
+ "Confiar em \"%1\"?": "¿Confiar en \"%1\"?",
+ "Este atalho roda o comando abaixo no seu computador. Só aceite se você sabe de onde ele veio.": "Este acceso directo ejecuta el comando de abajo en tu equipo. Acéptalo solo si sabes de dónde viene.",
+ "Não abrir": "No abrir",
+ "Confiar e abrir": "Confiar y abrir",
+ "Não há espaço para \"%1\".": "No hay espacio para \"%1\".",
+ "\"%1\" foi copiado, mas não deu para apagar o original.": "\"%1\" se copió, pero no se pudo borrar el original."
 }

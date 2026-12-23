@@ -9,6 +9,7 @@ RowLayout {
     property string source
     property string hint
     property bool dimmed: false
+    property bool rolls: false // muda com a rolagem do mouse; não use dentro de uma página que rola
     property string shown: Math.round(track.shown * 100) + "%"
     signal moved(real v)
     signal iconClicked()
@@ -32,7 +33,7 @@ RowLayout {
             function go(x) { s.moved(Math.max(0, Math.min(1, (x - 9) / (track.width - 18)))); }
             onPressed: e => go(e.x)
             onPositionChanged: e => go(e.x)
-            onWheel: e => s.moved(Math.max(0, Math.min(1, s.value + (e.angleDelta.y > 0 ? .05 : -.05))))
+            onWheel: e => { e.accepted = s.rolls; if (s.rolls) s.moved(Math.max(0, Math.min(1, s.value + (e.angleDelta.y > 0 ? .05 : -.05)))); }
         }
     }
     Label { text: s.shown; dim: true; horizontalAlignment: Text.AlignRight; Layout.preferredWidth: Math.max(38, implicitWidth) }

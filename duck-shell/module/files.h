@@ -31,6 +31,7 @@ class Files : public QObject {
     QML_SINGLETON
     Q_PROPERTY(QString desktop READ desktop CONSTANT)
     Q_PROPERTY(bool indexed MEMBER indexed NOTIFY indexedChanged)
+    Q_PROPERTY(QVariantList jobs READ jobs NOTIFY jobsChanged) // cópias que já passam de um instante: id, name, count, move, done e total
 public:
     static Files *create(QQmlEngine *, QJSEngine *);
     QString desktop() const;
@@ -44,6 +45,11 @@ public:
     Q_INVOKABLE void paste(const QString &dir);
     Q_INVOKABLE bool sameDisk(const QList<QUrl> &urls, const QString &dir) const;
     Q_INVOKABLE void put(const QList<QUrl> &urls, const QString &dir, bool move);
+    QVariantList jobs() const;
+    Q_INVOKABLE void stop(int job);
+    // Atalhos (.desktop) rodam um comando. Os do sistema são de confiança; os outros, só depois de a pessoa ver o comando e aceitar.
+    Q_INVOKABLE QVariantMap shortcut(const QString &path) const; // path, name, command, id (muda se o conteúdo mudar) e trusted
+    Q_INVOKABLE void trust(const QString &id);
     Q_INVOKABLE QStringList cut() const; // recortados e ainda não colados
     // Busca por nome. A lista só existe na memória enquanto a busca está aberta.
     Q_INVOKABLE void index();
@@ -53,10 +59,11 @@ public:
     Q_INVOKABLE void choosePicture();
     bool indexed = false;
 signals:
-    void failed(const QString &why); void indexedChanged(); void done(const QStringList &names, const QString &dir); void picked(const QString &path); void cutChanged();
+    void failed(const QString &why); void indexedChanged(); void done(const QStringList &names, const QString &dir); void picked(const QString &path); void cutChanged(); void jobsChanged();
 private slots:
     void answered(uint code, const QVariantMap &r);
 private:
     void send(const QStringList &from, const QString &dir, bool move, bool other); // other: nome repetido vira "nome 2"
+    struct Job; QList<std::shared_ptr<Job>> working; QTimer ticking;
     struct Index; std::shared_ptr<Index> all; int round = 0; QStringList cutting;
 };

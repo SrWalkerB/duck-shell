@@ -37,6 +37,9 @@ ShellRoot {
     LazyLoader { active: Screens.trial !== null; component: KeepScreen {} }
     LazyLoader { active: Apps.asking; component: NoTerminal {} }
     LazyLoader { active: Desktop.emptying; component: EmptyTrash {} }
+    LazyLoader { active: Desktop.doubts.length > 0; component: Trust {} }
+    LazyLoader { active: Session.leaving !== ""; component: Leave {} }
+    LazyLoader { active: Files.jobs.length > 0; component: Copies {} }
     LazyLoader { active: Disks.asking !== null; component: UnlockDisk {} }
     LazyLoader { active: Windows.frozen !== null; component: Frozen {} }
     LazyLoader { active: Ui.menu !== null; component: Menu {} }
@@ -63,7 +66,8 @@ ShellRoot {
         function close(): void { Ui.close(); }
         function act(id: string): void { Actions.run(id); }
         function status(): string { return JSON.stringify({ open: Ui.open, page: Ui.page, settings: Ui.settings, net: Net.label, wifi: Net.list, vol: Sound.volume, muted: Sound.muted, outs: Sound.outs.map(Sound.label), layouts: Session.layouts, layout: Session.layout, notices: Notices.list.map(n => n.summary), toasts: Notices.toasts.length, background: Background.list, units: Background.units, dnd: Store.data.dnd, night: Store.data.night, dark: Store.data.dark, apps: Apps.visible.map(a => a.id), sharing: Share.active, asking: polkit.isActive, polkit: polkit.isRegistered }); }
-        function probe(): string { return JSON.stringify({ welcome: Ui.welcome, missing: Starter.missing.map(k => k.id), installing: Starter.busy, installError: Starter.error, disks: Disks.shown, asking: Disks.asking?.name ?? "", blur: Theme.blur, frozen: Windows.frozen?.name ?? "", held: Power.holders, power: [Store.data.blankAfter, Store.data.suspendAfter, Store.data.askPassword, Store.data.powerKey, ...idle.now], said: Ui.said?.text ?? "", capture: Ui.capture, search: Ui.search, menu: (Ui.menu?.items ?? []).filter(i => i).map(i => i.text), can: (Ui.menu?.items ?? []).filter(i => i && !i.off).map(i => i.text), sel: Desktop.sel, cells: Desktop.cells, grid: [Desktop.cols, Desktop.rows], naming: Desktop.naming, trial: Screens.trial !== null, emptying: Desktop.emptying, noTerminal: Apps.asking, terminals: Apps.terminals.map(e => e.id), terminal: Apps.terminal?.id ?? "", dock: Ui.dock, screens: Displays.list.map(d => ({ mode: d.modes[d.mode], scale: d.scale })) }); }
+        function probe(): string { return JSON.stringify({ welcome: Ui.welcome, missing: Starter.missing.map(k => k.id), installing: Starter.busy, installError: Starter.error, disks: Disks.shown, asking: Disks.asking?.name ?? "", blur: Theme.blur, frozen: Windows.frozen?.name ?? "", held: Power.holders, power: [Store.data.blankAfter, Store.data.suspendAfter, Store.data.askPassword, Store.data.powerKey, ...idle.now], said: Ui.said?.text ?? "", capture: Ui.capture, search: Ui.search, menu: (Ui.menu?.items ?? []).filter(i => i).map(i => i.text), can: (Ui.menu?.items ?? []).filter(i => i && !i.off).map(i => i.text), sel: Desktop.sel, cells: Desktop.cells, grid: [Desktop.cols, Desktop.rows], naming: Desktop.naming, trial: Screens.trial !== null, emptying: Desktop.emptying, doubts: Desktop.doubts.map(d => d.command), leaving: Session.leaving, unsaved: Session.unsaved, jobs: Files.jobs, noTerminal: Apps.asking, terminals: Apps.terminals.map(e => e.id), terminal: Apps.terminal?.id ?? "", dock: Ui.dock, screens: Displays.list.map(d => ({ mode: d.modes[d.mode], scale: d.scale })) }); }
+        function put(path: string, dir: string, move: bool): void { Files.put([Qt.url("file://" + path)], dir, move); }
         function hide(mode: string): void { Store.data.dockHide = mode; }
     }
 }

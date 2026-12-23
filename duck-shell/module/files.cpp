@@ -1,24 +1,30 @@
 #include "files.h"
+#include "copy.h"
 #include "lang.h"
 #include <QClipboard>
+#include <QCryptographicHash>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
 #include <QDir>
 #include <QDirIterator>
+#include <QElapsedTimer>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QImageReader>
 #include <QMimeData>
 #include <QMimeDatabase>
+#include <QRegularExpression>
 #include <QStandardPaths>
 #include <QThreadPool>
+#include <QUuid>
 #include <algorithm>
 #include <dirent.h>
 #include <fcntl.h>
 #include <filesystem>
 #include <malloc.h>
 #include <sys/stat.h>
+#include <unistd.h>
 using namespace Qt::StringLiterals;
 namespace fs = std::filesystem;
 static QString where(QStandardPaths::StandardLocation l) { return QStandardPaths::writableLocation(l); }
@@ -94,9 +100,18 @@ bool Files::sameDisk(const QList<QUrl> &urls, const QString &dir) const {
     return std::all_of(urls.begin(), urls.end(), [&](const QUrl &u) { return u.isLocalFile() && !lstat(QFile::encodeName(u.toLocalFile()), &a) && a.st_dev == b.st_dev; });
 }
 void Files::put(const QList<QUrl> &urls, const QString &dir, bool move) { QStringList p; for (const auto &u : urls) if (u.isLocalFile()) p << u.toLocalFile(); send(p, dir, move, !move); }
+struct Files::Job : Copy { int id; QString name; int count; bool move; QElapsedTimer age; };
+QVariantList Files::jobs() const {
+    QVariantList l; for (const auto &j : working) if (j->age.hasExpired(700)) l << QVariantMap{{"id", j->id}, {"name", j->name}, {"count", j->count}, {"move", j->move}, {"done", qint64(j->done)}, {"total", qint64(j->total)}};
+    return l;
+}
+void Files::stop(int id) { for (const auto &j : working) if (j->id == id) j->stop = true; }
 void Files::send(const QStringList &from, const QString &dir, bool move, bool other) {
-    QThreadPool::globalInstance()->start([=, this] {
-        QStringList names, why; const auto to = QFileInfo(dir).canonicalFilePath();
+    static QThreadPool pool; static int last = 0; pool.setMaxThreadCount(4); // à parte: uma cópia longa não segura a busca nem o print
+    auto job = std::make_shared<Job>(); job->id = ++last; job->name = from.isEmpty() ? QString() : QFileInfo(from.first()).fileName(); job->count = from.size(); job->move = move; job->age.start(); working << job;
+    if (!ticking.isActive()) { ticking.callOnTimeout(this, &Files::jobsChanged, Qt::UniqueConnection); ticking.start(250); }
+    pool.start([=, this] {
+        QStringList names, why, rest; const auto to = QFileInfo(dir).canonicalFilePath();
         for (auto p : from) {
             while (p.size() > 1 && p.endsWith('/')) p.chop(1);
             const QFileInfo i(p); const auto n = i.fileName(); const bool folder = i.isDir() && !i.isSymLink();
@@ -104,16 +119,53 @@ void Files::send(const QStringList &from, const QString &dir, bool move, bool ot
             if (folder && (to + '/').startsWith(i.canonicalFilePath() + '/')) { why << say("Uma pasta não cabe dentro dela mesma."); continue; }
             if (move && QFileInfo(i.path()).canonicalFilePath() == to) { names << n; continue; }
             if (!other && there(to + '/' + n)) { why << say("Já existe \"%1\" nesta pasta. Nada foi trocado.").arg(n); continue; }
-            const auto name = freeName(to, n), dest = to + '/' + name; std::error_code e; const fs::path a = p.toStdU16String(), b = dest.toStdU16String();
-            if (move && !renameat2(AT_FDCWD, QFile::encodeName(p), AT_FDCWD, QFile::encodeName(dest), RENAME_NOREPLACE)) { names << name; continue; }
-            fs::copy(a, b, fs::copy_options::recursive | fs::copy_options::copy_symlinks, e);
-            if (e) { std::error_code x; fs::remove_all(b, x); why << say(move ? "Não deu para mover \"%1\"." : "Não deu para copiar \"%1\".").arg(n); continue; } // tira só a cópia incompleta que acabamos de criar
-            if (move) fs::remove_all(a, e); // outro disco: só apaga a origem depois de copiar tudo
-            names << name;
+            const auto name = freeName(to, n);
+            if (move && !renameat2(AT_FDCWD, QFile::encodeName(p), AT_FDCWD, QFile::encodeName(to + '/' + name), RENAME_NOREPLACE)) { names << name; continue; }
+            rest << p;
         }
-        QMetaObject::invokeMethod(this, [=, this] { if (!names.isEmpty()) emit done(names, dir); if (!why.isEmpty()) emit failed(why.first()); });
+        // Daqui em diante é copiar de verdade. A cópia nasce com um nome escondido e só ganha o nome certo inteira: se faltar luz, não fica um arquivo pela metade parecendo bom.
+        for (const auto &p : rest) job->total += Copy::weigh(QFile::encodeName(p).toStdString());
+        const int disk = open(QFile::encodeName(to), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+        for (const auto &p : rest) {
+            const auto n = QFileInfo(p).fileName(), half = to + u"/.duck-"_s + QUuid::createUuid().toString(QUuid::Id128); auto name = n;
+            struct stat a, b; job->far = !lstat(QFile::encodeName(p), &a) && !stat(QFile::encodeName(to), &b) && a.st_dev != b.st_dev;
+            int bad = job->tree(QFile::encodeName(p).toStdString(), QFile::encodeName(half).toStdString());
+            for (int tries = 0; !bad; tries++) {
+                if (other) name = freeName(to, n);
+                const auto dest = QFile::encodeName(to + '/' + name);
+                if (!renameat2(AT_FDCWD, QFile::encodeName(half), AT_FDCWD, dest, RENAME_NOREPLACE)) break;
+                if (errno == EINVAL && !there(to + '/' + name) && !::rename(QFile::encodeName(half), dest)) break; // disco de rede que não conhece o NOREPLACE
+                if (errno != EEXIST || !other || tries > 20) bad = errno;
+            }
+            std::error_code x;
+            if (bad) {
+                fs::remove_all(fs::path(half.toStdU16String()), x); // só a cópia incompleta que acabamos de criar
+                if (bad == ECANCELED) break;
+                why << (bad == ENOSPC || bad == EDQUOT ? say("Não há espaço para \"%1\".") : bad == EEXIST ? say("Já existe \"%1\" nesta pasta. Nada foi trocado.") : move ? say("Não deu para mover \"%1\".") : say("Não deu para copiar \"%1\".")).arg(n); continue;
+            }
+            names << name; if (!move) continue;
+            // Outro disco: só apaga a origem depois de tudo estar gravado lá.
+            if (disk < 0 || syncfs(disk) || (fs::remove_all(fs::path(p.toStdU16String()), x), x)) why << say("\"%1\" foi copiado, mas não deu para apagar o original.").arg(n);
+        }
+        if (disk >= 0) close(disk);
+        QMetaObject::invokeMethod(this, [=, this] { working.removeOne(job); if (working.isEmpty()) ticking.stop(); emit jobsChanged(); if (!names.isEmpty()) emit done(names, dir); if (!why.isEmpty()) emit failed(why.first()); });
     });
 }
+
+// ---- atalhos
+static QString trustedList() { return where(QStandardPaths::GenericConfigLocation) + u"/duck-shell/trusted"_s; }
+QVariantMap Files::shortcut(const QString &path) const {
+    QFile f(path); if (!f.open(QFile::ReadOnly) || f.size() > 1 << 20) return {}; // nenhum atalho de verdade passa de 1 MB
+    const auto all = f.readAll(); const auto id = QCryptographicHash::hash(all, QCryptographicHash::Sha256).toHex();
+    // Mostra todos os comandos do arquivo, mesmo os repetidos ou de outra parte: nada fica escondido.
+    static const QRegularExpression exec(u"^[ \\t]*Exec[ \\t]*=(.*)$"_s, QRegularExpression::MultilineOption), title(u"^[ \\t]*Name[ \\t]*=(.*)$"_s, QRegularExpression::MultilineOption);
+    const auto text = QString::fromUtf8(all); QStringList run;
+    for (auto i = exec.globalMatch(text); i.hasNext();) if (const auto c = i.next().captured(1).simplified(); !c.isEmpty() && !run.contains(c)) run << c;
+    const auto real = QFileInfo(path).canonicalFilePath(); struct stat s; const bool system = !stat(QFile::encodeName(real), &s) && !s.st_uid && !(s.st_mode & 022);
+    QFile list(trustedList()); const bool known = list.open(QFile::ReadOnly) && list.readAll().split('\n').contains(id);
+    return {{"path", path}, {"name", title.match(text).captured(1).simplified()}, {"command", run.join('\n')}, {"id", QString::fromLatin1(id)}, {"trusted", system || known || real.startsWith(where(QStandardPaths::GenericDataLocation) + u"/applications/"_s)}};
+}
+void Files::trust(const QString &id) { QFile f(trustedList()); if (f.open(QFile::Append)) f.write(id.toLatin1() + '\n'); }
 
 // ---- busca
 struct Files::Index { struct Entry { uint dir; bool folder; QString name, plain; }; QStringList dirs; QList<Entry> files; };

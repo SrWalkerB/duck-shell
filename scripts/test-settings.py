@@ -19,6 +19,13 @@ do("click", 739, 585, "sleep", .6); eq("cor de destaque", cfg("accent"), "#0b679
 do("click", 375, 481, "sleep", .6); eq("abre a página Dock", st()["settings"], "dock"); y = 275
 do("click", 1190, y, "sleep", .6); eq("tamanho dos ícones", cfg("iconSize") > 60, True); do("click", 1195, 151, "sleep", .6)
 do("click", 375, 330, "sleep", .6); do("click", 1235, 467, "sleep", 1.2); eq("luz noturna pela página Tela", duck("sh", "busctl --user get-property org.kde.KWin /org/kde/KWin/NightLight org.kde.KWin.NightLight running").strip(), "b true"); do("click", 1235, 467, "sleep", .8)
+def find(t, *a): do("click", 440, 145, "key", "ctrl-a", "text", t, "sleep", .5, *a, "sleep", 1)
+def welcome(): return [w["title"] for w in json.loads(duck("ipc", "state"))["windows"] if w["app"] == "duck-welcome"]
+def bye(): duck("sh", "systemctl --user restart duck-shell; sleep 2.5"); duck("ipc", "open", "settings", "look"); do("sleep", 1)
+find("resolu", "click", 440, 200); eq("clicar num resultado abre a página", st()["settings"], "screen")
+duck("ipc", "open", "settings", "system"); do("sleep", .6); find("boas", "click", 440, 200); eq("buscar Boas-vindas e clicar abre a janela", welcome(), ["Boas-vindas"]); bye()
+find("boas", "key", "ret"); eq("com Enter também", welcome(), ["Boas-vindas"]); bye()
+do(*["wheel", 1100, 682, "down"] * 3, "sleep", .8); a = cfg("glass"); do("wheel", 1100, 400, "up", "sleep", .4); eq("rolar a página sobre uma barra não muda o valor", (a, cfg("glass")), (0.74, 0.74))
 do("click", 1176, 89, "sleep", .8); eq("minimiza", wins(), ["min"])
 do("click", 34, 23, "sleep", .8); eq("apps abre", st()["open"], "apps"); do("click", 567, 602, "sleep", 1); eq("engrenagem dos apps traz a janela de volta", wins(), ["ativa"])
 do("click", 1264, 89, "sleep", .8); eq("× fecha", (st()["settings"], wins()), ("", []))

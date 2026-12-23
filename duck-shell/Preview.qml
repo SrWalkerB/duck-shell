@@ -27,7 +27,7 @@ Glass {
                 radius: 13; color: mouse.containsMouse || x_.containsMouse ? Theme.hover : modelData.active ? Theme.line : "transparent"
                 MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: e => e.button === Qt.RightButton ? pv.menuAsked(card.modelData, card) : pv.picked(card.modelData) }
                 IconImage { x: 9; y: 11; implicitSize: 18; source: Apps.icon(card.modelData.appId) }
-                Text { x: 35; y: 11; width: parent.width - 70; text: card.modelData.title; elide: Text.ElideRight; color: Theme.ink; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } }
+                Text { x: 35; y: 11; width: parent.width - 70; text: card.modelData.title; textFormat: Text.PlainText; elide: Text.ElideRight; color: Theme.ink; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } }
                 Rectangle {
                     anchors { right: parent.right; rightMargin: 6; top: parent.top; topMargin: 6 }
                     width: 28; height: 28; radius: 9; color: x_.containsMouse ? "#d3304a" : "transparent"

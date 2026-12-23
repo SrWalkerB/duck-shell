@@ -5,7 +5,7 @@ from duck import *
 def alive(): return duck("ipc", "probe").startswith("{")
 def pid(p="quickshell"): return sh(f"pgrep -x {p}")
 def fresh_pid(old, p="quickshell"): return until(lambda: pid(p) not in ("", old) and alive(), wait=15)
-def said(): return until(lambda: any("volt" in n.lower() for n in status().get("notices", [])), wait=6)
+def said(): return until(lambda: any(w in n.lower() for n in status().get("notices", []) for w in ("volt", "back", "volvi", "volví")), wait=6)
 def restart(): sh("systemctl --user reset-failed duck-shell; systemctl --user restart duck-shell"); time.sleep(.5); until(alive, wait=8)
 part = sys.argv[2]; S = "~/.config/duck-shell/settings.json"; D = "~/.local/share"
 sh("rm -f $XDG_RUNTIME_DIR/duck-falls* $XDG_RUNTIME_DIR/duck-back; pkill -x foot; gsettings get org.gnome.desktop.interface color-scheme >/dev/null"); until(alive, wait=8)

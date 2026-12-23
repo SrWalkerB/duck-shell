@@ -22,13 +22,13 @@ Testado no KWin 6.8.4 com o nosso shell, sem Plasma: listar janelas, saber quand
 | Peça do módulo | O que faz |
 |---|---|
 | `WindowList` | janelas abertas, focar, minimizar, fechar, trocar de área, mostrar a área de trabalho |
-| `IdleTimer`, `Power` | há quanto tempo ninguém mexe, apagar as telas e quem pediu para ficar acordado |
+| `IdleTimer`, `Power` | há quanto tempo ninguém mexe, apagar as telas, quem pediu para ficar acordado e quem tem algo por salvar |
 | `Keyboards` | teclados que o sistema conhece, com nome no idioma do shell |
 | `Lang` | idioma do shell e a lista de idiomas |
 | `Stream` | imagem ao vivo de uma janela, só enquanto está na tela |
 | `Share` | responde quando um navegador ou app de reunião pede a tela |
 | `Shot` | print de tela, pedido direto ao KWin; salva, copia e avisa |
-| `Files` e `Folder` | arquivos da área de trabalho: ver, criar, renomear, mover, lixeira, copiar e colar; e a busca de arquivos |
+| `Files` e `Folder` | arquivos da área de trabalho: ver, criar, renomear, mover, lixeira, copiar e colar; e a busca de arquivos. A cópia em si fica em `copy.cpp` |
 | `Shortcuts` | atalhos do shell e troca de qualquer atalho do KWin |
 | `Displays` | resolução, Hz e tamanho de tudo |
 | `duck-cast` | programinha à parte que pega a imagem compartilhada. Separado porque o KWin esconde do vídeo as janelas de quem pede, e sumiriam a barra, a dock e o fundo |
@@ -69,6 +69,7 @@ O portal do GTK cuida de abrir arquivo, imprimir e avisos dos apps. Ainda sem do
 | Caiu 3 vezes em 90 s | `system/run.sh` | troca para a última versão boa, guardada quando uma versão passa 60 s no ar |
 | Caiu 6 vezes | `system/run.sh` | abre um terminal com ajuda e tenta de novo a cada 10 s |
 | `settings.json` estragado | `Store.qml` | volta a cópia `settings.bak.json`. Com o shell aberto, espera 0,7 s e lê de novo, porque quem grava por fora esvazia o arquivo antes de preencher |
+| Shell fora do ar | `system/run.sh` | liga o bloqueio por tempo do KWin, um minuto depois do escolhido em Energia; com o shell 60 s no ar, desliga |
 | O KWin caiu | `kwin_wayland_wrapper` | religa na mesma sessão, bloqueada se já estava. Os apps abertos fecham |
 
 As quedas ficam guardadas pelo `systemd-coredump`, que já vem no Fedora e no Arch; `problems.sh` lê de lá. O religador próprio do Quickshell fica desligado, para só o systemd cuidar disso.

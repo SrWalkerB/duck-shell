@@ -85,12 +85,21 @@ Singleton {
         function onCutChanged() { d.cut = Files.cut(); }
         function onDone(names, dir) { if (dir !== Files.desktop) return; folder.refresh(); const to = d.want; d.want = null; if (to && names.length) d.place(d.landing(names, names[0], to)); d.sel = names; }
     }
+    function jobTitle(j) { return (j.move ? qsTr("Movendo %1") : qsTr("Copiando %1")).arg(j.count > 1 ? qsTr("%1 itens").arg(j.count) : j.name); }
+    function jobNote(j) { return j.total ? qsTr("%1 de %2").arg(Disks.size(Math.min(j.done, j.total))).arg(Disks.size(j.total)) : qsTr("Preparando"); }
     function trashUrls(urls) { Files.trash(urls.map(u => decodeURIComponent(String(u).replace("file://", "")))); }
     property bool emptying: false
     function empty() { trashFull ? emptying = true : Ui.say("trash", qsTr("A lixeira já está vazia")); }
 
     // ---- abrir. O app certo é escolhido pelo sistema, e roda separado do shell.
-    function open(path) { if (path.endsWith(".desktop")) opener.exec(["gio", "launch", path]); else opener.exec(["systemd-run", "--user", "--scope", "--quiet", "--collect", "--slice=app.slice", "gio", "open", path]); }
+    readonly property var apart: ["systemd-run", "--user", "--scope", "--quiet", "--collect", "--slice=app.slice", "gio"]
+    property var doubts: [] // atalhos esperando a pessoa dizer se confia (Trust.qml)
+    function open(path) {
+        const s = path.endsWith(".desktop") ? Files.shortcut(path) : null;
+        if (s?.command && !s.trusted) doubts = [...doubts.filter(d => d.path !== path), s];
+        else opener.exec([...apart, s?.trusted ? "launch" : "open", path]); // um atalho sem comando abre como texto
+    }
+    function trust() { const s = doubts[0]; if (!s) return; doubts = doubts.slice(1); Files.trust(s.id); open(s.path); } // se o arquivo mudou enquanto a pergunta estava na tela, pergunta de novo
     function openItem(i) { i.disk ? Disks.open(i.disk) : open(i.path); }
     function show(path) { Quickshell.execDetached(["sh", "-c", 'busctl --user call org.freedesktop.FileManager1 /org/freedesktop/FileManager1 org.freedesktop.FileManager1 ShowItems ass 1 "$1" "" || gio open "$(dirname "$2")"', "sh", "file://" + path.split("/").map(encodeURIComponent).join("/"), path]); }
     Process { id: opener; onExited: code => { if (code) Ui.say("info", qsTr("Nenhum app instalado abre isto")); } }

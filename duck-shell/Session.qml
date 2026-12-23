@@ -14,9 +14,14 @@ Singleton {
     function lock(quiet) { run("sh", "-c", "if [ -e /etc/pam.d/kde ] || [ -e /usr/lib/pam.d/kde ]; then busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver Lock; elif [ -z \"$1\" ]; then notify-send -a 'Duck Shell' \"$2\" \"$3\"; fi", "sh", quiet === true ? "1" : "", qsTr("Não dá para bloquear ainda"), qsTr("Falta o arquivo que confere a senha. Rode duck-shell/install-system.sh.")); }
     function powerKey() { const k = Store.data.powerKey; if (k === "ask") Ui.show("power", Quickshell.screens[0]); else if (k === "suspend") suspend(); else if (k === "off") off(); }
     function suspend() { run("systemctl", "suspend"); }
-    function reboot() { run("systemctl", "reboot"); }
-    function off() { run("systemctl", "poweroff"); }
-    function logout() { run("sh", "-c", "loginctl terminate-session \"${XDG_SESSION_ID:-$(loginctl show-user \"$USER\" -p Display --value)}\""); }
+    // Antes de encerrar, confere se um app pediu para esperar (arquivo sem salvar) ou se há cópia no meio.
+    property string leaving // logout | reboot | poweroff, enquanto a pergunta está na tela (Leave.qml)
+    readonly property var unsaved: [...Power.unsaved, ...Files.jobs.map(j => ({ copy: j }))]
+    function leave(how) { if (unsaved.length) leaving = how; else go(how); }
+    function reboot() { leave("reboot"); }
+    function off() { leave("poweroff"); }
+    function logout() { leave("logout"); }
+    function go(how) { leaving = ""; if (how !== "logout") run("systemctl", how); else run("sh", "-c", "loginctl terminate-session \"${XDG_SESSION_ID:-$(loginctl show-user \"$USER\" -p Display --value)}\""); }
 
     function applyNight() { run("sh", "-c", `kwriteconfig6 --file kwinrc --group NightColor --key Mode Constant; kwriteconfig6 --file kwinrc --group NightColor --key NightTemperature ${Store.data.nightTemp}; kwriteconfig6 --notify --file kwinrc --group NightColor --key Active ${Store.data.night}`); }
     function applyLook() { run("sh", Quickshell.shellPath("look.sh"), Store.data.dark ? "dark" : "light", Store.data.accent, Store.data.buttons, Store.data.buttonSide, Lang.now); }

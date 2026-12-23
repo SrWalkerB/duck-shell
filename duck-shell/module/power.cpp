@@ -30,11 +30,12 @@ void Power::screens(bool on) {
     }
 }
 
-QVariantList Power::holders() const { QVariantList r; for (const auto &h : all) r << QVariantMap{{u"app"_s, h.app}, {u"reason"_s, h.reason}, {u"screen"_s, h.screen}}; return r; }
+QVariantList Power::holders() const { QVariantList r; for (const auto &h : all) if (h.sleep) r << QVariantMap{{u"app"_s, h.app}, {u"reason"_s, h.reason}, {u"screen"_s, h.screen}}; return r; }
+QVariantList Power::unsaved() const { QVariantList r; for (const auto &h : all) if (h.leave) r << QVariantMap{{u"app"_s, h.app}, {u"reason"_s, h.reason}}; return r; }
 bool Power::keepScreen() const { return std::any_of(all.begin(), all.end(), [](const Hold &h) { return h.screen; }); }
-bool Power::keepAwake() const { return !all.isEmpty(); }
+bool Power::keepAwake() const { return std::any_of(all.begin(), all.end(), [](const Hold &h) { return h.sleep; }); }
 uint Power::add(const Hold &h) { all[++last] = h; if (!h.from.isEmpty()) watch.addWatchedService(h.from); emit changed(); return last; }
-void Power::hold(const QString &path, const QString &app, const QString &reason, uint flags) { if (flags & (4 | 8)) add({app, reason, {}, path, bool(flags & 8), true}); } // 4: não suspender, 8: não ficar ocioso
+void Power::hold(const QString &path, const QString &app, const QString &reason, uint flags) { if (flags & (1 | 4 | 8)) add({app, reason, {}, path, bool(flags & 8), bool(flags & (4 | 8)), bool(flags & 1)}); } // 1: não encerrar a sessão, 4: não suspender, 8: não ficar ocioso
 bool Power::release(const QString &path) { const bool did = all.removeIf([&](auto h) { return h->path == path; }); if (did) emit changed(); return did; }
 
 QString Power::introspect(const QString &path) const {

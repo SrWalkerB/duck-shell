@@ -19,7 +19,7 @@ if part == "steps":
     m = probe()["missing"]; do("key", "ret", "sleep", .7); eq("nada vem marcado: continuar não instala", (do("key", "ret", "sleep", .7) if m else None, probe()["installing"], status()["asking"]), (None, [], False))
     duck("shot", "/tmp/duck-tips.png"); eq("ainda não terminou", bool(cfg("welcomed")), False); do("key", "ret", "sleep", .8); eq("começar a usar fecha e guarda", (up(), cfg("welcomed")), (False, True))
     sh("systemctl --user restart duck-shell; sleep 4.5"); eq("não volta na próxima entrada", up(), False)
-    do("key", "meta_l-spc", "sleep", .7, "text", "boas", "sleep", .7, "key", "ret", "sleep", 1); do("click", 1232, 270, "sleep", 1); duck("ipc", "open", "welcome", "''"); eq("dá para abrir de novo, uma janela só", on(), ["Boas-vindas"]); duck("ipc", "open", "settings", "system"); time.sleep(1); eq("convive com as Configurações", sorted({w["app"] for w in windows()}), ["duck-settings", "duck-welcome"])
+    do("key", "meta_l-spc", "sleep", .7, "text", "boas", "sleep", .7, "key", "ret", "sleep", 1); eq("a busca rápida abre direto", on(), ["Boas-vindas"]); duck("ipc", "open", "welcome", "''"); eq("dá para abrir de novo, uma janela só", on(), ["Boas-vindas"]); duck("ipc", "open", "settings", "system"); time.sleep(1); eq("convive com as Configurações", sorted({w["app"] for w in windows()}), ["duck-settings", "duck-welcome"])
     first(); until(up); do("click", 1138, 115, "sleep", .8); eq("fechar no X também conta como visto", (up(), cfg("welcomed")), (False, True))
     first(); until(up); do("click", 800, 555, "sleep", 1, "click", *SKIP, "sleep", .8); eq("pular também", (up(), cfg("welcomed")), (False, True))
 else:

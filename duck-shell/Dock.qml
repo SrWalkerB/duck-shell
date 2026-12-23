@@ -176,6 +176,6 @@ PanelWindow {
         x: dock.tipItem ? bg.x + row.x + dock.tipItem.x + dock.tipItem.width / 2 - width / 2 : 0
         y: bg.y - height - 10
         width: tipText.width + 22; height: 32; radius: 10; color: "#241318"
-        Text { id: tipText; anchors.centerIn: parent; text: dock.tipItem?.label ?? ""; color: "#fff"; font { family: Theme.font; pixelSize: 13; weight: Font.Medium } }
+        Text { id: tipText; anchors.centerIn: parent; text: dock.tipItem?.label ?? ""; textFormat: Text.PlainText; color: "#fff"; font { family: Theme.font; pixelSize: 13; weight: Font.Medium } }
     }
 }

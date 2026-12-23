@@ -10,6 +10,6 @@ Rectangle {
     scale: m.pressed ? .97 : 1
     Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
     Accessible.role: Accessible.Button; Accessible.name: text
-    Text { id: t; anchors.centerIn: parent; width: Math.min(implicitWidth, b.width - 16); elide: Text.ElideRight; text: b.text; color: b.primary ? "#fff" : Theme.ink; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } }
+    Text { id: t; anchors.centerIn: parent; width: Math.min(implicitWidth, b.width - 16); elide: Text.ElideRight; text: b.text; textFormat: Text.PlainText; color: b.primary ? "#fff" : Theme.ink; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } }
     MouseArea { id: m; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: b.clicked() }
 }

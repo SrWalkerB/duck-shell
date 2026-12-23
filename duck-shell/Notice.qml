@@ -26,7 +26,7 @@ Rectangle {
             RoundButton { implicitWidth: 26; implicitHeight: 26; icon: "x"; hint: qsTr("Dispensar"); flat: true; onClicked: n.note.dismiss() }
         }
         Label { Layout.fillWidth: true; bold: true; text: n.note?.summary ?? ""; textFormat: Text.PlainText; maximumLineCount: 2; wrapMode: Text.Wrap }
-        Label { Layout.fillWidth: true; Layout.topMargin: -6; visible: text; text: n.note?.body ?? ""; textFormat: Text.StyledText; font.pixelSize: 13; maximumLineCount: 4; wrapMode: Text.Wrap }
+        Label { Layout.fillWidth: true; Layout.topMargin: -6; visible: text; text: (n.note?.body ?? "").replace(/<\s*img\b[^>]*>?/gi, " "); textFormat: Text.StyledText; font.pixelSize: 13; maximumLineCount: 4; wrapMode: Text.Wrap }
         RowLayout {
             visible: buttons.count > 0; spacing: 8
             Repeater { id: buttons; model: n.acts.filter(a => a.identifier !== "default").slice(0, 3); TextButton { required property var modelData; required property int index; primary: index === 0; text: modelData.text; onClicked: n.answer(modelData) } }

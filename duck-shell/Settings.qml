@@ -17,8 +17,9 @@ FloatingWindow {
 
     readonly property var page: Pages.find(Ui.settings)
     property string wanted // texto da busca
+    function pick(hit) { if (!hit) return; find.text = ""; Pages.open(hit[1], hit[3]); }
     function plain(t) { return t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
-    readonly property var hits: { const q = plain(wanted.trim()); if (!q) return []; const ok = (n, x) => plain(n).includes(q) || plain(x ?? "").split(" ").some(w => w.startsWith(q)); return [...Pages.list.filter(p => ok(p[1])).map(p => [p[1], p[0], ""]), ...Pages.items.filter(i => ok(i[0], i[2])).map(i => [i[0], i[1], Pages.find(i[1])[1]])].slice(0, 12); }
+    readonly property var hits: { const q = plain(wanted.trim()); if (!q) return []; const ok = (n, x) => plain(n).includes(q) || plain(x ?? "").split(" ").some(w => w.startsWith(q)); return [...Pages.list.filter(p => ok(p[1])).map(p => [p[1], p[0], ""]), ...Pages.items.filter(i => ok(i[0], i[2])).map(i => [i[0], i[1], Pages.find(i[1])[1], i[3]])].slice(0, 12); }
     readonly property var pages: ({ net: netC, bt: btC, screen: screenC, sound: soundC, look: lookC, dock: dockC, desk: deskC, win: winC, keys: keysC, apps: appsC, notices: noticesC, keyboard: keyboardC, lang: langC, power: powerC, problems: problemsC, disks: disksC, system: systemC })
 
     component Page: ColumnLayout { spacing: 24 }
@@ -35,7 +36,7 @@ FloatingWindow {
                 x: 38; width: parent.width - 48; height: parent.height; verticalAlignment: TextInput.AlignVCenter; clip: true; selectByMouse: true; color: Theme.ink; selectionColor: Theme.accent; selectedTextColor: "#fff"; font { family: Theme.font; pixelSize: 14 }
                 Accessible.name: qsTr("Buscar nas configurações")
                 onTextChanged: win.wanted = text
-                onAccepted: if (win.hits.length) { Ui.settings = win.hits[0][1]; text = ""; }
+                onAccepted: win.pick(win.hits[0])
                 Keys.onEscapePressed: text = ""
                 Label { anchors.fill: parent; verticalAlignment: Text.AlignVCenter; visible: !find.text; text: qsTr("Buscar"); color: Theme.dim }
             }
@@ -45,7 +46,7 @@ FloatingWindow {
             contentHeight: win.wanted.trim() ? found.implicitHeight : menu.implicitHeight; clip: true; boundsBehavior: Flickable.StopAtBounds
             ColumnLayout {
                 id: found; visible: win.wanted.trim() !== ""; width: parent.width; spacing: 2
-                Repeater { model: win.hits; MenuRow { required property var modelData; icon: Pages.find(modelData[1])[2]; text: modelData[0]; detail: modelData[2]; onClicked: Ui.settings = modelData[1] } }
+                Repeater { model: win.hits; MenuRow { required property var modelData; icon: Pages.find(modelData[1])[2]; text: modelData[0]; detail: modelData[2]; onClicked: win.pick(modelData) } }
                 Label { visible: !win.hits.length; Layout.margins: 12; dim: true; text: qsTr("Nada com esse nome") }
             }
             ColumnLayout {

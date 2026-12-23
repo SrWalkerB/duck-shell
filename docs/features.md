@@ -133,6 +133,9 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 - [x] Nome repetido é recusado, sem apagar nada
 - [x] Apagar vai para a lixeira do sistema e dá para restaurar
 - [x] Mudança feita por outro app aparece sozinha
+- [x] Copiar e mover guardam a data e as permissões. O que demora mostra o andamento, com um × para parar, e nada fica pela metade com o nome certo
+- [x] Mover para outro disco só apaga o original depois de tudo gravado lá
+- [x] Atalho (.desktop) que não é do sistema mostra o comando e pergunta antes de rodar; se o arquivo mudar, pergunta de novo
 - [x] Esvaziar a lixeira pergunta antes e esvazia de verdade, mesmo o que o GNOME esquece por ter nome repetido
 
 ### F11 Ícones em grade
@@ -156,6 +159,7 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 ### F13 Avisos
 - [x] Aparece no canto, some sozinho, fica na lista; os botões do aviso respondem ao app
 - [x] Não perturbe
+- [x] Título de janela, aviso, rede e arquivo são só texto: nenhum faz o shell buscar algo na internet
 - [ ] Escolha por app
 
 ### F14 Apps em segundo plano
@@ -173,7 +177,8 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 - [x] Nada digitado no bloqueio chega aos apps
 - [x] A pergunta de desligar cabe em telas estreitas (a partir de 640 de largura)
 - [x] Desligar pelo botão, testado no Fedora e no Arch
-- [ ] Suspender, reiniciar e sair: a tela pergunta antes; falta testar cada ação
+- [x] Sair, reiniciar e desligar esperam se um app avisou que tem algo por salvar, ou se há cópia no meio; dá para seguir mesmo assim. App que não avisa o sistema não entra nessa conta
+- [ ] Suspender e reiniciar: a tela pergunta antes; falta testar cada ação. Sair já passou
 - [x] Janela nossa que pede a senha de administrador quando um app quer mexer no sistema
 
 ### F17 Configurações
@@ -194,7 +199,7 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 - [x] Abertura animada (pedido seu): "Olá" grande em seis idiomas, letra por letra, com manchas de cor passeando devagar pelo fundo todo. Sem ícone nem mascote. Com as animações em Nenhuma, fica parada
 - [x] Um assunto por passo, e o idioma sempre primeiro: idioma, teclado, internet, visual, dock e janelas, apps que faltam, atalhos. Cada parte entra subindo, uma depois da outra
 - [x] O passo da internet só aparece quando há o que escolher; com cabo ligado e sem Wi-Fi, some
-- [x] Aparece uma vez e dá para abrir de novo em Configurações → Sistema ou pela busca das Configurações; pular ou fechar também conta como visto
+- [x] Aparece uma vez e dá para abrir de novo em Configurações → Sistema ou pela busca, tanto a rápida quanto a das Configurações, que abrem a janela direto; pular ou fechar também conta como visto
 - [x] Apps que faltam (pedido seu): navegador, arquivos, terminal, bloco de notas, fotos e vídeos. Só mostra o que o computador não tem, com nada marcado; se não falta nada, o passo nem aparece
 - [x] Instala pelo dnf ou pelo pacman, com a senha do sistema; dá para continuar usando, e fechar a janela ou o shell reiniciar não interrompe
 - [x] Se não der certo, diz o motivo: sem internet, senha cancelada, sem espaço, sistema desatualizado ou outro programa instalando
@@ -218,7 +223,7 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 - [x] Com a tela bloqueada, nada que se conecte é aberto
 - [x] FAT e exFAT, os formatos mais comuns
 - [ ] Pendrive sem formatar: hoje não acontece nada; dizer o que houve
-- [ ] Mostrar o andamento de uma cópia grande
+- [x] Mostrar o andamento de uma cópia grande
 - [ ] Testar NTFS, CD, cartão de memória e um pendrive de verdade
 
 ### F21 Histórico do que foi copiado
@@ -262,6 +267,7 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 ### F27 Quedas e registro
 - [x] O shell cai: volta sozinho em cerca de 2 segundos, com os apps abertos
 - [x] O shell congela: é religado em cerca de 30 segundos
+- [x] Enquanto o shell está fora do ar, o KWin bloqueia a tela parada no lugar dele
 - [x] Uma versão nova não abre: volta sozinho para a última que funcionou. Sem nenhuma guardada, abre um terminal com ajuda
 - [x] Arquivo de escolhas estragado: volta a última cópia boa; valor sem sentido volta ao de fábrica sem mexer nos outros
 - [x] O KWin cai: a sessão volta em 2 a 3 segundos e, se a tela estava bloqueada, continua bloqueada

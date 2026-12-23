@@ -113,6 +113,7 @@ Testes com mouse e teclado de verdade. Fecham apps e mudam ajustes, então rode 
     scripts/test-lang.py ftest PARTE   # idioma: shell, ou apps, que instala o espanhol no sistema, sai e entra, e desfaz no fim
     scripts/test-vmkeys.py kwin        # o ajudante que solta teclas presas na VM aberta em janela
     scripts/test-words.py              # traduções completas; não usa VM
+    scripts/test-safety.py ftest PARTE  # não perder nada nem rodar o que não se conhece: trust, text, copy, leave (sai da sessão) ou lock
     scripts/test-crash.py ftest PARTE  # derruba uma peça e confere se volta: shell, freeze, settings, broken, kwin ou lock
 
 As ajudas dos testes novos ficam em `scripts/duck.py`. Para ver uma animação quadro a quadro, `scripts/film.py SEGUNDOS` roda dentro da VM e devolve um tar com os quadros que mudaram; com `AnimationDurationFactor` alto (em kdeglobals) dá para filmar em câmera lenta. Um teste por vez em cada VM: eles dividem o mesmo mouse.

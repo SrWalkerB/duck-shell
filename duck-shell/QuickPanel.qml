@@ -44,13 +44,13 @@ ColumnLayout {
         }
         RowLayout {
             Layout.fillWidth: true; spacing: 4
-            Slide { hint: qsTr("Volume"); icon: Sound.icon; value: Sound.volume; dimmed: Sound.muted; onMoved: v => Sound.set(v); onIconClicked: if (Sound.ready) Sound.out.audio.muted = !Sound.out.audio.muted }
+            Slide { rolls: true; hint: qsTr("Volume"); icon: Sound.icon; value: Sound.volume; dimmed: Sound.muted; onMoved: v => Sound.set(v); onIconClicked: if (Sound.ready) Sound.out.audio.muted = !Sound.out.audio.muted }
             RoundButton { icon: "fwd"; hint: qsTr("Opções de som"); flat: true; onClicked: Ui.page = "snd" }
         }
         RowLayout {
             visible: Sound.mic !== null
             Layout.fillWidth: true; Layout.topMargin: -4; spacing: 4
-            Slide { hint: qsTr("Microfone"); icon: Sound.micIcon; value: Sound.micVolume; dimmed: Sound.micMuted; onMoved: v => Sound.setMic(v); onIconClicked: Sound.muteMic() }
+            Slide { rolls: true; hint: qsTr("Microfone"); icon: Sound.micIcon; value: Sound.micVolume; dimmed: Sound.micMuted; onMoved: v => Sound.setMic(v); onIconClicked: Sound.muteMic() }
             RoundButton { icon: "fwd"; hint: qsTr("Escolher o microfone"); flat: true; onClicked: Ui.page = "snd" }
         }
         Rule { visible: q.player !== null }

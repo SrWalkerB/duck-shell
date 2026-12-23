@@ -73,3 +73,5 @@ Cada etapa termina com testes nas duas VMs e a sua aprovação.
 - **2026-12-22**: barra de cima inteira e solta do topo, no lugar das três pílulas; título das janelas no meio e em seminegrito; VM `arch` com 2 GB.
 - **2026-12-22**: tela de boas-vindas (F18), que também oferece os apps básicos que faltam no computador.
 - **2026-12-22**: idioma (F28): o shell fala português, inglês e espanhol e troca na hora. Boas-vindas refeita: abertura animada, um assunto por passo, idioma primeiro, teclados de arrastar.
+- **2026-12-22**: revisão geral e cinco correções: atalho desconhecido pergunta antes de rodar, HTML em títulos e avisos não busca nada na internet, desligar espera quem tem algo por salvar, a tela bloqueia mesmo sem o shell, e copiar guarda as datas e mostra o andamento.
+- **2026-12-23**: buscar "Boas-vindas" abre a janela, em vez de só a página Sistema; rolar uma página das Configurações com o mouse sobre uma barra deslizante não muda mais o valor.

@@ -32,7 +32,7 @@ PanelWindow {
         Disks.shown.forEach(d => { const im = Quickshell.iconPath(d.icon, d.plain); add(0, rank(d.name, qsTr("pendrive usb disco")), { name: d.name, note: qsTr("Pendrive ou disco externo"), image: im, run: () => Disks.open(d.id) }); add(1, rank(qsTr("Ejetar %1").arg(d.name), qsTr("tirar remover pendrive usb")), { name: qsTr("Ejetar %1").arg(d.name), note: qsTr("Ação"), icon: "eject", run: () => Disks.eject(d.id) }); });
         for (const id in Actions.all) { const a = Actions.all[id]; if (a[5]) add(2, rank(a[0], a[3]), { name: a[0], note: qsTr("Ação"), icon: a[1], run: a[4] }); }
         Pages.list.forEach(p => add(3, rank(p[1]), { name: p[1], note: qsTr("Configurações"), icon: p[2], run: () => Ui.openSettings(p[0]) }));
-        Pages.items.forEach(i => add(5, rank(i[0], i[2]), { name: i[0], note: qsTr("Configurações, %1").arg(Pages.find(i[1])[1]), icon: Pages.find(i[1])[2], run: () => Ui.openSettings(i[1]) }));
+        Pages.items.forEach(i => add(5, rank(i[0], i[2]), { name: i[0], note: qsTr("Configurações, %1").arg(Pages.find(i[1])[1]), icon: Pages.find(i[1])[2], run: () => Pages.open(i[1], i[3]) }));
         if (Files.indexed) Files.find(query, 6).forEach(f => add(4, Math.floor(f.rank / 100), { name: f.name, note: f.dir, image: Quickshell.iconPath(f.icon, f.plain), run: () => Desktop.open(f.path) }));
         out.sort((a, b) => a.rank - b.rank);
         const url = "https://duckduckgo.com/?q=" + encodeURIComponent(query); // montado já: ao abrir, a busca não existe mais

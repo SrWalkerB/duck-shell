@@ -546,5 +546,21 @@
  "Volume": "Volume",
  "barra": "bar taskbar",
  "desligar": "shut down power off",
- "hz hertz taxa": "hz hertz rate fps"
+ "hz hertz taxa": "hz hertz rate fps",
+ "Parar a cópia": "Stop copying",
+ "Movendo %1": "Moving %1",
+ "Copiando %1": "Copying %1",
+ "%1 itens": "%1 items",
+ "Preparando": "Preparing",
+ "Espere, ainda há algo aberto": "Wait, something is still open",
+ "Tudo terminou": "Everything is done",
+ "O que não foi salvo ou copiado até o fim se perde.": "Anything not saved or fully copied will be lost.",
+ "Já dá para continuar.": "You can continue now.",
+ "%1 mesmo assim": "%1 anyway",
+ "Confiar em \"%1\"?": "Trust \"%1\"?",
+ "Este atalho roda o comando abaixo no seu computador. Só aceite se você sabe de onde ele veio.": "This shortcut runs the command below on your computer. Only accept if you know where it came from.",
+ "Não abrir": "Don't open",
+ "Confiar e abrir": "Trust and open",
+ "Não há espaço para \"%1\".": "There is no space for \"%1\".",
+ "\"%1\" foi copiado, mas não deu para apagar o original.": "\"%1\" was copied, but the original could not be deleted."
 }

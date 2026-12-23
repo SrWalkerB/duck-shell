@@ -21,7 +21,7 @@ Drives::Drives() {
     qDBusRegisterMetaType<Interfaces>(); qDBusRegisterMetaType<Objects>();
     // Qualquer novidade no udisks: lê tudo de novo, uma vez só para várias mudanças seguidas.
     soon.setSingleShot(true); soon.setInterval(120);
-    connect(&soon, &QTimer::timeout, this, [this] { fetch([this](const Objects &all) { volumes = read(all); show(); }); });
+    connect(&soon, &QTimer::timeout, this, [this] { fetch([this](const Objects &all, bool) { volumes = read(all); show(); }); });
     auto bus = QDBusConnection::systemBus(); const auto om = u"org.freedesktop.DBus.ObjectManager"_s;
     bus.connect(Service, Root, om, u"InterfacesAdded"_s, this, SLOT(stir())); bus.connect(Service, Root, om, u"InterfacesRemoved"_s, this, SLOT(stir()));
     bus.connect(Service, {}, u"org.freedesktop.DBus.Properties"_s, u"PropertiesChanged"_s, this, SLOT(stir()));
@@ -38,8 +38,8 @@ void Drives::call(const QString &path, const char *interface, const char *method
     auto w = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(m, INT_MAX), this); // sem limite: terminar de gravar num pendrive lento leva minutos
     connect(w, &QDBusPendingCallWatcher::finished, this, [w, then] { then(w->reply()); w->deleteLater(); });
 }
-void Drives::fetch(std::function<void(const Objects &)> then) {
-    call(Root, "org.freedesktop.DBus.ObjectManager", "GetManagedObjects", {}, [then](const QDBusMessage &r) { then(r.type() == QDBusMessage::ReplyMessage ? qdbus_cast<Objects>(r.arguments().value(0)) : Objects()); });
+void Drives::fetch(std::function<void(const Objects &, bool)> then) {
+    call(Root, "org.freedesktop.DBus.ObjectManager", "GetManagedObjects", {}, [then](const QDBusMessage &r) { const bool ok = r.type() == QDBusMessage::ReplyMessage; then(ok ? qdbus_cast<Objects>(r.arguments().value(0)) : Objects(), ok); });
 }
 
 static QString sized(qulonglong b) { const double g = b / 1e9; return g < 1 ? u"%1 MB"_s.arg(qRound(b / 1e6)) : g < 1000 ? u"%1 GB"_s.arg(qRound(g)) : u"%1 TB"_s.arg(g / 1000, 0, 'f', 1); }
@@ -81,7 +81,7 @@ void Drives::mount(const QString &id) {
     call(v->object, "org.freedesktop.UDisks2.Filesystem", "Mount", {QVariantMap()}, [=, this, object = v->object](const QDBusMessage &r) {
         const bool already = r.errorName().endsWith(u"AlreadyMounted"); if (r.type() == QDBusMessage::ErrorMessage && !already) { qWarning("Duck: %s", qPrintable(r.errorMessage())); emit failed(id, u"mount"_s, {}); return; }
         // Só avisa depois de a lista já ter a pasta nova.
-        fetch([=, this](const Objects &all) { volumes = read(all); show(); emit mounted(id, already ? find(id) ? find(id)->path : QString() : r.arguments().value(0).toString()); });
+        fetch([=, this](const Objects &all, bool) { volumes = read(all); show(); emit mounted(id, already ? find(id) ? find(id)->path : QString() : r.arguments().value(0).toString()); });
     });
 }
 void Drives::unlock(const QString &id, const QString &password) {
@@ -92,9 +92,9 @@ void Drives::unlock(const QString &id, const QString &password) {
 // ---- ejetar
 void Drives::eject(const QString &id) { const auto v = find(id); if (!v || busy.contains(v->drive)) return; const auto d = v->drive; busy << d; show(); release(id, d, 0); }
 void Drives::release(const QString &id, const QString &drive, int tries) {
-    fetch([=, this](const Objects &all) {
+    fetch([=, this](const Objects &all, bool ok) {
         const auto l = read(all); const auto stop = [=, this](const QString &what, const QStringList &who) { busy.remove(drive); stir(); show(); if (what.isEmpty()) emit ejected(id); else emit failed(id, what, who); };
-        if (tries > 30) return stop(u"eject"_s, {});
+        if (!ok || tries > 30) return stop(u"eject"_s, {}); // sem resposta, não dá para afirmar que já pode tirar
         const auto next = [=, this](const QString &path) { return [=, this](const QDBusMessage &r) {
             const auto e = r.type() == QDBusMessage::ErrorMessage ? r.errorName() : QString();
             if (e.endsWith(u"DeviceBusy")) stop(u"busy"_s, users(path)); else if (!e.isEmpty() && !e.endsWith(u"NotMounted")) { qWarning("Duck: %s", qPrintable(r.errorMessage())); stop(u"eject"_s, {}); }

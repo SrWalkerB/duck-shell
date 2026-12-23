@@ -18,7 +18,7 @@ static QVariant codes(const QStringList &keys) {
 static QStringList names(const QList<int> &l) { QStringList r; for (int k : l) if (k) r << QKeySequence(k).toString(QKeySequence::PortableText); return r; }
 
 Keys *Keys::create(QQmlEngine *, QJSEngine *) { static auto one = new Keys; QJSEngine::setObjectOwnership(one, QJSEngine::CppOwnership); return one; }
-Keys::Keys() { QDBusConnection::sessionBus().connect(u"org.kde.kglobalaccel"_s, QString(), u"org.kde.kglobalaccel.Component"_s, u"globalShortcutPressed"_s, this, SLOT(fire(QString,QString,qlonglong))); }
+Keys::Keys() { QDBusConnection::sessionBus().connect(u"org.kde.kglobalaccel"_s, QString(), u"org.kde.kglobalaccel.Component"_s, u"globalShortcutPressed"_s, this, SLOT(fire(QString,QString,qlonglong))); listen(false); } // se o shell caiu enquanto gravava um atalho, os do KWin ficaram desligados
 void Keys::fire(const QString &c, const QString &id, qlonglong) { if (c == Me) emit pressed(id); }
 void Keys::add(const QString &id, const QString &name, const QStringList &keys) {
     auto bus = QDBusConnection::sessionBus(); const QStringList who{Me, id, u"Duck Shell"_s, name};

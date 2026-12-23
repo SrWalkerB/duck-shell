@@ -68,7 +68,10 @@ bool Share::handleMessage(const QDBusMessage &m, const QDBusConnection &bus) {
     m.setDelayedReply(true); waiting << m; if (waiting.size() == 1) next();
     return true;
 }
-void Share::next() { choosing = !waiting.isEmpty(); emit requestChanged(); }
+void Share::next() {
+    // Quem desistiu enquanto esperava a vez não tem mais sessão, e travaria a fila.
+    while (!waiting.isEmpty() && !sessions.contains(text(waiting.first(), 1))) QDBusConnection::sessionBus().send(waiting.takeFirst().createReply({2u, QVariantMap()}));
+    choosing = !waiting.isEmpty(); emit requestChanged(); }
 QVariantMap Share::request() const {
     if (!choosing || waiting.isEmpty()) return {};
     const auto s = sessions.find(text(waiting.first(), 1)); if (s == sessions.end()) return {};

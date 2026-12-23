@@ -46,12 +46,13 @@ void Folder::setPath(const QString &p) {
 }
 void Folder::refresh() {
     static const QMimeDatabase db; QVariantList l;
-    const auto all = path.isEmpty() ? QFileInfoList{} : QDir(path).entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::System, QDir::Name | QDir::LocaleAware | QDir::DirsFirst);
+    if (light) { if (QDirIterator it(path, QDir::AllEntries | QDir::NoDotAndDotDot | QDir::System | QDir::Hidden); it.hasNext()) l << QVariantMap{{"path", it.next()}}; }
+    const auto all = light || path.isEmpty() ? QFileInfoList{} : QDir(path).entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::System, QDir::Name | QDir::LocaleAware | QDir::DirsFirst);
     for (const auto &i : all) {
         const auto m = db.mimeTypeForFile(i); const bool d = i.isDir();
         l << QVariantMap{{"name", i.fileName()}, {"path", i.filePath()}, {"folder", d}, {"icon", d ? u"folder"_s : m.iconName()}, {"plain", d ? u"folder"_s : m.genericIconName()}, {"type", d ? QString() : m.name()}, {"image", !d && m.name().startsWith(u"image/") && i.size() < 40000000}};
     }
-    if (!path.isEmpty() && watch.directories().isEmpty()) watch.addPath(path);
+    if (!path.isEmpty() && watch.directories().isEmpty()) { QDir().mkpath(path); watch.addPath(path); } // apagaram a pasta; sem ela não há o que vigiar
     if (l != entries || l.isEmpty()) { entries = l; emit changed(); }
 }
 
@@ -90,7 +91,8 @@ static bool copied(QStringList &paths, bool &cut) {
     for (const auto &u : urls) if (u.isLocalFile()) paths << u.toLocalFile();
     return !paths.isEmpty();
 }
-bool Files::canPaste() const { QStringList p; bool c; return copied(p, c); }
+// Só olha o tipo. Ler o conteúdo travaria o shell se o app que copiou não responde.
+bool Files::canPaste() const { const auto m = QGuiApplication::clipboard()->mimeData(); return m && (m->hasFormat(u"x-special/gnome-copied-files"_s) || m->hasFormat(u"text/uri-list"_s)); }
 void Files::paste(const QString &dir) {
     QStringList p; bool cut = false; if (!copied(p, cut)) return;
     send(p, dir, cut, !cut); if (cut) { QGuiApplication::clipboard()->clear(); cutting.clear(); emit cutChanged(); }
@@ -201,7 +203,7 @@ QVariantList Files::find(const QString &text, int max) const {
     }
     max = std::min<int>(max, hits.size()); std::partial_sort(hits.begin(), hits.begin() + max, hits.end(), [](auto &a, auto &b) { return a.rank < b.rank; });
     static const QMimeDatabase db; QVariantList l; const auto home = QDir::homePath();
-    for (int i = 0; i < max; i++) { auto e = hits[i].e; auto d = all->dirs[e->dir]; const auto p = d + '/' + e->name; const auto m = db.mimeTypeForFile(e->name, QMimeDatabase::MatchExtension); l << QVariantMap{{"name", e->name}, {"path", p}, {"dir", d == home ? u"Pasta pessoal"_s : d.mid(home.size() + 1)}, {"rank", hits[i].rank}, {"icon", e->folder ? u"folder"_s : m.iconName()}, {"plain", e->folder ? u"folder"_s : m.genericIconName()}}; }
+    for (int i = 0; i < max; i++) { auto e = hits[i].e; auto d = all->dirs[e->dir]; const auto p = d + '/' + e->name; const auto m = db.mimeTypeForFile(e->name, QMimeDatabase::MatchExtension); l << QVariantMap{{"name", e->name}, {"path", p}, {"dir", d == home ? say("Pasta pessoal") : d.mid(home.size() + 1)}, {"rank", hits[i].rank}, {"icon", e->folder ? u"folder"_s : m.iconName()}, {"plain", e->folder ? u"folder"_s : m.genericIconName()}}; }
     return l;
 }
 
@@ -218,12 +220,12 @@ void Files::choosePicture() {
     const auto path = u"/org/freedesktop/portal/desktop/request/"_s + bus.baseService().mid(1).replace('.', '_') + '/' + token;
     bus.connect(u"org.freedesktop.portal.Desktop"_s, path, u"org.freedesktop.portal.Request"_s, u"Response"_s, this, SLOT(answered(uint,QVariantMap)));
     auto m = QDBusMessage::createMethodCall(u"org.freedesktop.portal.Desktop"_s, u"/org/freedesktop/portal/desktop"_s, u"org.freedesktop.portal.FileChooser"_s, u"OpenFile"_s);
-    m << QString() << u"Escolher papel de parede"_s << QVariantMap{{"handle_token", token}, {"accept_label", u"Usar"_s}}; bus.asyncCall(m);
+    m << QString() << say("Escolher papel de parede") << QVariantMap{{"handle_token", token}, {"accept_label", say("Usar")}}; bus.asyncCall(m);
 }
 void Files::answered(uint code, const QVariantMap &r) {
     const auto u = r.value(u"uris"_s).toStringList(); if (code || u.isEmpty()) return;
     const auto p = QUrl(u.first()).toLocalFile(); static const QMimeDatabase db;
     if (!db.mimeTypeForFile(p).name().startsWith(u"image/")) emit failed(say("Este arquivo não é uma imagem."));
-    else if (!QImageReader(p).canRead()) emit failed(u"Falta no sistema o suporte a imagens .%1."_s.arg(QFileInfo(p).suffix().toLower()));
+    else if (!QImageReader(p).canRead()) emit failed(say("Falta no sistema o suporte a imagens .%1.").arg(QFileInfo(p).suffix().toLower()));
     else emit picked(p);
 }

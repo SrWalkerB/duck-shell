@@ -24,9 +24,9 @@ static const org_kde_plasma_window_listener windowEvents{
     },
     .virtual_desktop_changed = nothing,
     .themed_icon_name_changed = [](void *, W *, const char *) {},
-    .unmapped = [](void *d, W *) { auto w = self(d); w->list->all.removeOne(w); w->list->update(); w->deleteLater(); },
-    .initial_state = [](void *d, W *) { self(d)->ready = true; self(d)->list->update(); },
-    .parent_window = [](void *d, W *, W *p) { self(d)->parentWindow = p ? static_cast<Window *>(wl_proxy_get_user_data(reinterpret_cast<wl_proxy *>(p))) : nullptr; self(d)->list->update(); },
+    .unmapped = [](void *d, W *) { auto w = self(d); w->list->all.removeOne(w); if (w->parentWindow) emit w->parentWindow->changed(); w->list->update(); w->deleteLater(); },
+    .initial_state = [](void *d, W *) { self(d)->ready = true; if (self(d)->parentWindow) emit self(d)->parentWindow->changed(); self(d)->list->update(); },
+    .parent_window = [](void *d, W *, W *p) { self(d)->parentWindow = p ? static_cast<Window *>(wl_proxy_get_user_data(reinterpret_cast<wl_proxy *>(p))) : nullptr; if (self(d)->parentWindow) emit self(d)->parentWindow->changed(); self(d)->list->update(); },
     .geometry = [](void *d, W *, int32_t x, int32_t y, uint32_t w, uint32_t h) { self(d)->rect = QRect(x, y, w, h); },
     .icon_changed = [](void *, W *) {},
     .pid_changed = [](void *d, W *, uint32_t p) { put(self(d), self(d)->pid, int(p)); self(d)->list->update(); },
@@ -79,12 +79,12 @@ using D = org_kde_plasma_virtual_desktop;
 static const org_kde_plasma_virtual_desktop_listener desktopEvents{
     .desktop_id = [](void *, D *, const char *) {},
     .name = [](void *, D *, const char *) {},
-    .activated = [](void *d, D *h) { list(d)->desktop = list(d)->handles.key(h); emit list(d)->desktopChanged(); },
+    .activated = [](void *d, D *h) { list(d)->activated = list(d)->handles.key(h); list(d)->settle(); },
     .deactivated = [](void *, D *) {},
     .done = [](void *, D *) {},
     .removed = [](void *, D *) {},
     .position = [](void *d, D *h, uint32_t i) { auto l = list(d); const auto id = l->handles.key(h); const int from = l->desktops.indexOf(id); if (from >= 0 && int(i) < l->desktops.size() && from != int(i)) { l->desktops.move(from, i); emit l->desktopsChanged(); } },
-    .output_entered = [](void *, D *, const char *) {},
+    .output_entered = [](void *d, D *h, const char *screen) { list(d)->shown[QString::fromUtf8(screen)] = list(d)->handles.key(h); list(d)->settle(); },
 };
 using DM = org_kde_plasma_virtual_desktop_management;
 static const org_kde_plasma_virtual_desktop_management_listener desktopManagerEvents{
@@ -110,6 +110,11 @@ WindowList::WindowList() {
     auto &k = KWin::get();
     if (k.windows) org_kde_plasma_window_management_add_listener(k.windows, &managerEvents, this);
     if (k.desktops) org_kde_plasma_virtual_desktop_management_add_listener(k.desktops, &desktopManagerEvents, this);
+}
+// Ao entrar de novo na sessão, o KWin volta para a área de antes mas ainda diz que a ativa é a primeira. Só vale se alguma tela a mostra mesmo.
+void WindowList::settle() {
+    const auto v = shown.values(); const auto now = v.isEmpty() || v.contains(activated) ? activated : v.first();
+    if (now != desktop) { desktop = now; emit desktopChanged(); }
 }
 QList<Window *> WindowList::windows() const { return last; }
 void WindowList::update() {

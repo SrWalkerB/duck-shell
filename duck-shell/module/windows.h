@@ -65,9 +65,10 @@ public:
     Q_INVOKABLE void goDesktop(const QString &id);
     Q_INVOKABLE Window *at(const QPointF &p) const; // a janela de cima neste ponto da tela
     void showDesktop(bool on);
+    void settle(); // decide qual é a área em uso
     void update(); // refaz a lista uma vez só, depois que o KWin terminar de falar
 
-    QList<Window *> all; QStringList desktops; QHash<QString, org_kde_plasma_virtual_desktop *> handles; QStringList stack; QString desktop; bool showing = false;
+    QList<Window *> all; QStringList desktops; QHash<QString, org_kde_plasma_virtual_desktop *> handles; QStringList stack; QString desktop, activated; QHash<QString, QString> shown; bool showing = false; // shown: tela → área que ela mostra
 signals:
     void killerChanged();
     void windowsChanged(); void desktopsChanged(); void desktopChanged(); void showingChanged();

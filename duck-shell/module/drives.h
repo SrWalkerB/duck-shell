@@ -34,7 +34,7 @@ private slots:
 private:
     struct Volume { QString id, object, drive, path, clear, from, name, icon, plain; qulonglong size; bool encrypted, writable; };
     Drives();
-    void fetch(std::function<void(const Objects &)> then);
+    void fetch(std::function<void(const Objects &, bool ok)> then);
     void call(const QString &path, const char *interface, const char *method, const QVariantList &args, std::function<void(const QDBusMessage &)> then);
     static QList<Volume> read(const Objects &all);
     static QStringList users(const QString &path);

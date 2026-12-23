@@ -21,7 +21,7 @@ static void global(void *data, wl_registry *r, uint32_t name, const char *iface,
         if (!to && !strcmp(iface, i.name)) to = static_cast<std::remove_reference_t<decltype(to)>>(wl_registry_bind(r, name, &i, std::min(version, max)));
     };
     take(k->windows, org_kde_plasma_window_management_interface, 16);
-    take(k->desktops, org_kde_plasma_virtual_desktop_management_interface, 3);
+    take(k->desktops, org_kde_plasma_virtual_desktop_management_interface, 4);
     take(k->cast, zkde_screencast_unstable_v1_interface, 5); // a 6 troca o número do vídeo por outro que o portal não usa
     take(k->idle, ext_idle_notifier_v1_interface, 1);
     take(k->dpms, org_kde_kwin_dpms_manager_interface, 1);

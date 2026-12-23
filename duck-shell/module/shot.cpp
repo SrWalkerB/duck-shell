@@ -49,7 +49,7 @@ static void grab(QObject *owner, const QString &method, QVariantList args, std::
 static const auto Bus = u"org.freedesktop.Notifications"_s;
 void Shot::tell(const QString &title, const QString &body, const QString &file) {
     auto m = QDBusMessage::createMethodCall(Bus, u"/org/freedesktop/Notifications"_s, Bus, u"Notify"_s);
-    m << u"Duck Shell"_s << 0u << u"camera-photo"_s << title << body << QStringList{u"default"_s, u"Abrir"_s, u"open"_s, u"Abrir"_s, u"folder"_s, u"Mostrar na pasta"_s} << QVariantMap{{u"image-path"_s, file}, {u"transient"_s, true}} << 7000;
+    m << u"Duck Shell"_s << 0u << u"camera-photo"_s << title << body << QStringList{u"default"_s, say("Abrir"), u"open"_s, say("Abrir"), u"folder"_s, say("Mostrar na pasta")} << QVariantMap{{u"image-path"_s, file}, {u"transient"_s, true}} << 7000;
     auto w = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(m), this);
     connect(w, &QDBusPendingCallWatcher::finished, this, [this, w, file] { const QDBusPendingReply<uint> r = *w; w->deleteLater(); if (!r.isError()) told[r.value()] = file; });
 }

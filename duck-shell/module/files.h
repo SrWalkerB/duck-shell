@@ -12,12 +12,13 @@ class Folder : public QObject {
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(QString path MEMBER path WRITE setPath NOTIFY changed)
+    Q_PROPERTY(bool light MEMBER light) // só quer saber se há algo dentro: para no primeiro item. Declare antes de path
     Q_PROPERTY(QVariantList entries MEMBER entries NOTIFY changed) // name, path, folder, icon, image, type
 public:
     Folder();
     void setPath(const QString &p);
     Q_INVOKABLE void refresh();
-    QString path; QVariantList entries;
+    QString path; QVariantList entries; bool light = false;
 signals:
     void changed();
 private:

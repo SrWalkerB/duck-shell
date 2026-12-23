@@ -20,7 +20,7 @@ PanelWindow {
     Component.onCompleted: Files.index() // a lista de arquivos só fica na memória enquanto a busca está aberta
     Component.onDestruction: Files.forget()
     function plain(s) { return (s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
-    function copy(text) { Files.copyText(text); Ui.say("check", text + " copiado"); }
+    function copy(text) { Files.copyText(text); Ui.say("check", qsTr("%1 copiado").arg(text)); }
 
     // Cada resultado: { name, note, icon ou image, run, rank }. Nome que começa com o texto vem antes.
     readonly property var found: {
@@ -35,9 +35,10 @@ PanelWindow {
         Pages.items.forEach(i => add(5, rank(i[0], i[2]), { name: i[0], note: qsTr("Configurações, %1").arg(Pages.find(i[1])[1]), icon: Pages.find(i[1])[2], run: () => Ui.openSettings(i[1]) }));
         if (Files.indexed) Files.find(query, 6).forEach(f => add(4, Math.floor(f.rank / 100), { name: f.name, note: f.dir, image: Quickshell.iconPath(f.icon, f.plain), run: () => Desktop.open(f.path) }));
         out.sort((a, b) => a.rank - b.rank);
+        const url = "https://duckduckgo.com/?q=" + encodeURIComponent(query); // montado já: ao abrir, a busca não existe mais
         const sum = Calc.run(query), list = out.slice(0, sum ? 3 : 6);
         if (sum) list.unshift({ name: sum, note: qsTr("Resultado. Enter copia"), icon: "calc", sum: true, now: true, run: () => win.copy(sum) });
-        else list.push({ name: qsTr("Pesquisar \"%1\" na web").arg(query), note: qsTr("Abre no navegador"), icon: "globe", run: () => Desktop.open("https://duckduckgo.com/?q=" + encodeURIComponent(query)) });
+        else list.push({ name: qsTr("Pesquisar \"%1\" na web").arg(query), note: qsTr("Abre no navegador"), icon: "globe", run: () => Desktop.open(url) });
         return list;
     }
     onQueryChanged: at = 0

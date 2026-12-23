@@ -13,4 +13,5 @@ ask("desligar o nao"); eq("faz uma ação, sem precisar de acento", until(lambda
 do("key", "meta_l-spc", "sleep", .7, "key", "1", "key", "2", "key", "shift-8", "key", "3", "sleep", .4, "key", "ret"); eq("faz conta e copia", (until(lambda: probe()["said"], "36 copiado"), "texto 36" in sh("timeout 6 python3 /mnt/project/scripts/clip.py")), ("36 copiado", True))
 ask("convite"); eq("acha e abre um arquivo", until(lambda: "org.gnome.TextEditor" in apps(), wait=6), True)
 sh("pkill -f [g]nome-text-editor"); ask("nova pasta"); eq("ação cria pasta já renomeando", until(lambda: probe()["naming"], "Nova pasta"), "Nova pasta"); do("key", "esc")
+sh("pkill -f [f]irefox; true"); ask("zzyy qwk"); eq("pesquisa na web", until(lambda: any("irefox" in a for a in apps()), wait=15), True); sh("pkill -f [f]irefox; true")
 end()

@@ -48,6 +48,7 @@ start() {
     -qmp unix:"$VM/qmp.sock",server,nowait -serial file:"$VM/serial.log" \
     -pidfile "$PID" -daemonize
   [[ -z $x11 ]] || "$ROOT/scripts/vm-window.py" "mini-shell-$NAME" 1600 927 || true # 900 da tela + 27 do menu
+  [[ -z $x11 ]] || setsid -f "$ROOT/scripts/vm-window.py" "mini-shell-$NAME" "$VM/qmp.sock" </dev/null >/dev/null 2>&1 # solta na VM as teclas que o PC já soltou
   local end=$((SECONDS + 60)); while ((SECONDS < end)); do answers && { echo "VM pronta"; return; }; running || { echo "A VM fechou enquanto ligava; veja $VM/serial.log" >&2; exit 1; }; sleep 1; done
   echo "SSH não respondeu; veja $VM/serial.log" >&2; exit 1
 }

@@ -111,6 +111,7 @@ Testes com mouse e teclado de verdade. Fecham apps e mudam ajustes, então rode 
     scripts/test-anim.py ftest         # efeito das janelas e velocidade das animações
     scripts/test-welcome.py ftest PARTE  # boas-vindas: steps, ou install, que instala de verdade fotos e vídeos e tira no fim
     scripts/test-lang.py ftest PARTE   # idioma: shell, ou apps, que instala o espanhol no sistema, sai e entra, e desfaz no fim
+    scripts/test-vmkeys.py kwin        # o ajudante que solta teclas presas na VM aberta em janela
     scripts/test-words.py              # traduções completas; não usa VM
     scripts/test-crash.py ftest PARTE  # derruba uma peça e confere se volta: shell, freeze, settings, broken, kwin ou lock
 
@@ -125,6 +126,8 @@ A VM `fedora` fica só com o shell, sem app nenhum, para ver o que é nosso e o 
 A VM é uma janela dentro do GNOME do PC, e o GNOME não faz parte do Duck Shell. O motor dele (Mutter 51.2) tem um defeito: às vezes para de atualizar a janela quando ela muda de tamanho, e parece que a VM travou, embora ela siga funcionando. Repetindo a troca de tamanho, aconteceu em menos de 130 vezes; por isso o `start` abre a janela pelo X11, que passou de 400 trocas sem congelar.
 
 O preço é que atalhos como Super + Espaço ficam com o PC (no GNOME, ele troca o teclado do PC, e a busca não abre na VM). Para testar atalhos, abra com `scripts/vm.sh -n fedora start keys`: com o mouse na janela, eles vão para a VM. Nesse modo, evite mudar o tamanho da janela. Se congelar, use o `stop` abaixo; nada se perde além do que estava aberto.
+
+Outro efeito disso: quando o GNOME pega um atalho no meio (Super + Espaço, Alt + Tab), o QEMU pode não ver a tecla subir, e ela fica presa dentro da VM. Com Alt e Super presas, o terminal não escreve nada, mas a busca das Configurações aceita as letras (visto em 2026-12-23). Por isso o `start` deixa rodando o `scripts/vm-window.py`, que solta na VM o que o PC já soltou e fecha junto com a janela. No `start keys` ele não roda.
 
 A janela também abre com `vblank_mode=0`. Sem isso, quando ela fica escondida atrás de outra, o GNOME só a atualiza uma vez por segundo, e a VM inteira anda nesse ritmo: um boot de 12 s passou de 3 minutos (visto em 2026-12-22). Mesmo assim, a imagem da VM pode parar enquanto a janela está escondida e volta quando ela reaparece; por isso os testes automáticos rodam com `headless`.
 

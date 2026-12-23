@@ -562,5 +562,14 @@
  "Não abrir": "No abrir",
  "Confiar e abrir": "Confiar y abrir",
  "Não há espaço para \"%1\".": "No hay espacio para \"%1\".",
- "\"%1\" foi copiado, mas não deu para apagar o original.": "\"%1\" se copió, pero no se pudo borrar el original."
+ "\"%1\" foi copiado, mas não deu para apagar o original.": "\"%1\" se copió, pero no se pudo borrar el original.",
+ "minimizada": "minimizada",
+ "%1 conectados": "%1 conectados",
+ "%1 conectado": "%1 conectado",
+ "A senha tem pelo menos 8 letras ou números.": "La contraseña tiene al menos 8 letras o números.",
+ "Pasta pessoal": "Carpeta personal",
+ "Escolher papel de parede": "Elegir fondo de pantalla",
+ "Usar": "Usar",
+ "Falta no sistema o suporte a imagens .%1.": "Al sistema le falta soporte para imágenes .%1.",
+ "Mostrar na pasta": "Mostrar en la carpeta"
 }

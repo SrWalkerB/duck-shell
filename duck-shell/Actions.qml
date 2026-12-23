@@ -8,13 +8,13 @@ Singleton {
     id: root
     // id: [nome, ícone, atalho de fábrica, palavras para a busca, o que fazer, aparece na busca]
     readonly property var all: ({
-        search: [qsTr("Busca rápida"), "search", "Meta+Space", "", () => { Ui.close(); Ui.search = !Ui.search; }, false],
+        search: [qsTr("Busca rápida"), "search", "Meta+Space", "", () => { Ui.menu = null; Ui.close(); Ui.search = !Ui.search; }, false],
         apps: [qsTr("Abrir a tela de apps"), "grid", "Meta", "", () => { Ui.search = false; Ui.toggle("apps", Quickshell.screens[0]); }, false],
         quick: [qsTr("Controles rápidos"), "gear", "Meta+S", "", () => Ui.toggle("quick", Quickshell.screens[0]), false],
         cal: [qsTr("Calendário e avisos"), "bell", "Meta+N", qsTr("notificacoes data"), () => Ui.toggle("cal", Quickshell.screens[0]), true],
         settings: [qsTr("Configurações"), "gear", "Meta+I", "", () => Ui.openSettings(), false],
-        files: [qsTr("Abrir os arquivos"), "folder", "Meta+E", "", () => Desktop.open(Files.place("home")), false],
-        terminal: [qsTr("Abrir o terminal"), "terminal", "Meta+Return", qsTr("console linha de comando prompt"), () => Apps.openTerminal(), true],
+        files: [qsTr("Abrir os arquivos"), "folder", "Meta+E", "", () => { Ui.clear(); Desktop.open(Files.place("home")); }, false],
+        terminal: [qsTr("Abrir o terminal"), "terminal", "Meta+Return", qsTr("console linha de comando prompt"), () => { Ui.clear(); Apps.openTerminal(); }, true],
         shot: [qsTr("Capturar a tela"), "camera", "Print", qsTr("print foto imagem pedaco janela"), () => root.capture("area"), true],
         shotScreen: [qsTr("Print da tela inteira"), "screen", "Shift+Print", qsTr("captura foto"), () => root.now("screen"), false],
         shotWindow: [qsTr("Print da janela em uso"), "window", "Alt+Print", qsTr("captura foto"), () => root.now("window"), false],
@@ -29,7 +29,7 @@ Singleton {
         dock: [qsTr("Esconder ou mostrar a dock"), "dock", "", qsTr("ocultar automatica sempre visivel mais tela"), () => Store.data.dockHide = Store.data.dockHide === "never" ? "auto" : "never", true],
         showDesk: [qsTr("Mostrar a área de trabalho"), "desk", "", qsTr("minimizar todas esconder janelas voltar"), () => Windows.toggleDesktop(), true]
     })
-    function run(id) { const a = all[id]; if (a) a[4](); else if (id.startsWith("app:")) Apps.launch(Apps.find(id.slice(4))); }
+    function run(id) { const a = all[id]; if (a) a[4](); else if (id.startsWith("app:")) { Ui.clear(); Apps.launch(Apps.find(id.slice(4))); } }
     // Teclas como a pessoa lê no teclado.
     function pretty(k) {
         const names = { Meta: "Super", Space: qsTr("Espaço"), Print: "Print", PgUp: "Page Up", PgDown: "Page Down", Del: "Delete", Return: "Enter", Left: "←", Right: "→", Up: "↑", Down: "↓", Esc: "Esc", Ins: "Insert" };
@@ -48,6 +48,7 @@ Singleton {
     property string direct
     function capture(mode) { if (Ui.capture) return; Ui.search = false; wanted = mode; direct = ""; Shot.take(); }
     function now(what) {
+        if (Ui.capture) return; // a tela de escolha está usando as imagens
         if (what === "screen") { direct = "screen"; return Shot.take(); }
         const w = Windows.list.find(w => w.active && !w.minimized); w ? Shot.saveWindow(w.uuid) : Ui.say("window", qsTr("Nenhuma janela em uso"));
     }
@@ -58,5 +59,5 @@ Singleton {
         function onFailed(why) { root.wanted = root.direct = ""; Ui.say("camera", why); }
         function onAsked(action, path) { action === "folder" ? Desktop.show(path) : Desktop.open(path); }
     }
-    Connections { target: Files; function onFailed(why) { Ui.say("info", why); } }
+    Connections { target: Files; function onFailed(why) { Ui.say("info", why); } function onPicked(path) { Store.data.wallpaper = path; } } // a página pode já ter fechado quando a pessoa escolhe
 }

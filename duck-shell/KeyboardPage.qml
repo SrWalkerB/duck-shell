@@ -42,9 +42,11 @@ ColumnLayout {
             property int over: -1
             property real at: 0
             Layout.fillWidth: true; implicitHeight: Session.layouts.length * pitch - 4
-            function move(i, by) { const to = i + by; if (to >= 0 && to < Session.layouts.length) page.put(i, to); }
+            function move(i, by) { const to = i + by; if (to >= 0 && to < Session.layouts.length) { page.put(i, to); Qt.callLater(focusRow, to); } }
+            function focusRow(n) { rows.itemAt(n)?.forceActiveFocus(); } // a lista é refeita, e a linha perdia as setas depois do primeiro passo
             NumberAnimation { id: landing; target: rack; property: "at"; duration: Theme.ms(140); easing.type: Easing.OutCubic; onFinished: { const i = rack.held, to = rack.over; rack.held = -1; if (i !== to) page.put(i, to); } }
             Repeater {
+                id: rows
                 model: Session.layouts
                 Rectangle {
                     id: row

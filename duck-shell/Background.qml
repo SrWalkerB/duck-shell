@@ -25,5 +25,6 @@ Singleton {
     }
     // Só confere quando uma janela abre ou fecha, com folga para o app terminar de sair.
     Connections { target: Windows; function onListChanged() { later.restart(); } }
+    Timer { interval: 30000; repeat: true; running: bg.list.length > 0; onTriggered: bg.refresh() } // o app pode sair sozinho, sem janela nenhuma mudar
     Timer { id: later; interval: 2500; onTriggered: bg.refresh() }
 }

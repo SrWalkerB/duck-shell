@@ -562,5 +562,14 @@
  "Não abrir": "Don't open",
  "Confiar e abrir": "Trust and open",
  "Não há espaço para \"%1\".": "There is no space for \"%1\".",
- "\"%1\" foi copiado, mas não deu para apagar o original.": "\"%1\" was copied, but the original could not be deleted."
+ "\"%1\" foi copiado, mas não deu para apagar o original.": "\"%1\" was copied, but the original could not be deleted.",
+ "minimizada": "minimized",
+ "%1 conectados": "%1 connected",
+ "%1 conectado": "%1 connected",
+ "A senha tem pelo menos 8 letras ou números.": "The password has at least 8 letters or numbers.",
+ "Pasta pessoal": "Home folder",
+ "Escolher papel de parede": "Choose wallpaper",
+ "Usar": "Use",
+ "Falta no sistema o suporte a imagens .%1.": "The system can't open .%1 images.",
+ "Mostrar na pasta": "Show in folder"
 }

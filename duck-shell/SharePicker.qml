@@ -19,7 +19,7 @@ Dialog {
     function done() { const p = choices.filter(c => picked.includes(c.key)); if (p.length) Share.choose(p.map(c => c.screen).filter(s => s), p.map(c => c.window).filter(w => w)); }
     ColumnLayout {
         width: parent.width; spacing: 16; focus: true
-        Keys.onReturnPressed: d.done()
+        Keys.onReturnPressed: d.done(); Keys.onEnterPressed: d.done()
         Label { Layout.fillWidth: true; text: qsTr("O que você quer mostrar?"); font { pixelSize: 22; weight: Font.Bold } }
         Label { Layout.fillWidth: true; dim: true; wrapMode: Text.Wrap; text: qsTr("%1 vai receber a imagem do que você escolher.").arg(Apps.find(d.ask.app)?.name ?? qsTr("Um app")) + (d.ask.multiple ? " " + qsTr("Dá para marcar mais de um.") : "") }
         Flickable {
@@ -28,7 +28,7 @@ Dialog {
                 id: grid
                 columns: 3; spacing: 12
                 Repeater {
-                    model: d.choices
+                    model: ScriptModel { values: d.choices; objectProp: "key" } // um título que muda não recria os cartões
                     Rectangle {
                         id: c
                         required property var modelData

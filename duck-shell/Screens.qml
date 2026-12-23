@@ -8,7 +8,7 @@ Singleton {
     id: s
     property var trial: null // { name, mode, scale }: como estava antes
     property int left: 0
-    function hz(v) { return `${Math.round(v * 100) / 100} Hz`.replace(".", ","); }
+    function hz(v) { return `${Math.round(v * 100) / 100} Hz`.replace(".", Qt.locale(Lang.locale).decimalPoint); }
     // Resoluções sem repetir, da maior para a menor, e as taxas de cada uma.
     function sizes(d) { const seen = {}; return d.modes.map((m, i) => Object.assign({ i }, m)).filter(m => !m.gone).sort((a, b) => b.width * b.height - a.width * a.height || b.hz - a.hz).filter(m => { const k = m.width + "x" + m.height; if (seen[k]) return false; seen[k] = true; return true; }).map(m => [m.width + "x" + m.height, `${m.width} × ${m.height}` + (m.best ? qsTr(" (ideal)") : "")]); }
     function rates(d) { const n = d.modes[d.mode], seen = {}; return !n ? [] : d.modes.map((m, i) => [i, m]).filter(x => !x[1].gone && x[1].width === n.width && x[1].height === n.height).sort((a, b) => b[1].hz - a[1].hz).filter(x => { const k = hz(x[1].hz); if (seen[k]) return false; seen[k] = true; return true; }).map(x => [x[0], hz(x[1].hz)]); }

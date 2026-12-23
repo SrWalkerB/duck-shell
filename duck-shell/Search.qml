@@ -23,7 +23,13 @@ PanelWindow {
     function copy(text) { Files.copyText(text); Ui.say("check", qsTr("%1 copiado").arg(text)); }
 
     // Cada resultado: { name, note, icon ou image, run, rank }. Nome que começa com o texto vem antes.
-    readonly property var found: {
+    // Refeito só quando a pesquisa muda: um título que muda sozinho, como o de um vídeo, recriava a lista e perdia o clique.
+    property var found: []
+    function look() { found = search(); }
+    Connections { target: Files; function onIndexedChanged() { win.look(); } }
+    Connections { target: Windows; function onListChanged() { win.look(); } }
+    Connections { target: Disks; function onShownChanged() { win.look(); } }
+    function search() {
         const q = plain(query), out = []; if (!q) return [];
         const rank = (n, extra) => { const p = plain(n); return p.startsWith(q) ? 0 : (" " + p.replace(/[.\/\-_]+/g, " ")).includes(" " + q) ? 1 : q.length > 1 && p.includes(q) ? 2 : extra && q.length > 1 && plain(extra).split(/\s+/).some(x => x.startsWith(q)) ? 3 : -1; };
         const add = (base, r, o) => { if (r >= 0) { o.rank = r * 10 + base; out.push(o); } };
@@ -36,12 +42,12 @@ PanelWindow {
         if (Files.indexed) Files.find(query, 6).forEach(f => add(4, Math.floor(f.rank / 100), { name: f.name, note: f.dir, image: Quickshell.iconPath(f.icon, f.plain), run: () => Desktop.open(f.path) }));
         out.sort((a, b) => a.rank - b.rank);
         const url = "https://duckduckgo.com/?q=" + encodeURIComponent(query); // montado já: ao abrir, a busca não existe mais
-        const sum = Calc.run(query), list = out.slice(0, sum ? 3 : 6);
+        const sum = Calc.run(query, Qt.locale(Lang.locale).decimalPoint), list = out.slice(0, sum ? 3 : 6);
         if (sum) list.unshift({ name: sum, note: qsTr("Resultado. Enter copia"), icon: "calc", sum: true, now: true, run: () => win.copy(sum) });
         else list.push({ name: qsTr("Pesquisar \"%1\" na web").arg(query), note: qsTr("Abre no navegador"), icon: "globe", run: () => Desktop.open(url) });
         return list;
     }
-    onQueryChanged: at = 0
+    onQueryChanged: { at = 0; look(); }
     function run(i) { const r = found[i]; if (!r) return; const go = r.run; if (r.now) go(); Qt.callLater(() => { Ui.search = false; if (!r.now) Qt.callLater(go); }); }
 
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: Ui.search = false }

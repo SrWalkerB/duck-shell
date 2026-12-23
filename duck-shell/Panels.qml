@@ -34,14 +34,16 @@ PanelWindow {
             opacity: shown; scale: .9 + .1 * shown
             transformOrigin: win.kind === "apps" ? Item.TopLeft : win.kind === "cal" ? Item.Top : Item.TopRight
             Behavior on height { enabled: box.shown === 1; NumberAnimation { duration: Theme.ms(200); easing.type: Easing.OutCubic } }
-            NumberAnimation on shown { running: true; to: 1; duration: Theme.ms(180); easing.type: Easing.OutCubic }
-            onGoneChanged: if (gone) fade.start()
+            NumberAnimation on shown { id: rise; running: true; to: 1; duration: Theme.ms(180); easing.type: Easing.OutCubic }
+            onGoneChanged: if (gone) { rise.stop(); fade.start(); } else { fade.stop(); rise.start(); } // reaberto no meio da saída: sem isto ficava invisível, segurando o teclado
             NumberAnimation { id: fade; target: box; property: "shown"; to: 0; duration: Theme.ms(120); easing.type: Easing.InCubic }
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
             Item {
                 anchors { fill: parent; margins: 16 }
                 clip: true
-                Loader { id: body; focus: true; anchors { left: parent.left; right: parent.right; top: parent.top } source: ({ apps: "AppsPanel.qml", quick: "QuickPanel.qml", cal: "CalendarPanel.qml", back: "BackgroundPanel.qml" })[win.kind] ?? "" }
+                // Rola quando não cabe, como em uma lista comprida de aparelhos ou de apps com som.
+                Flickable { id: roll; anchors.fill: parent; contentHeight: body.item?.implicitHeight ?? 0; interactive: contentHeight > height + 1; boundsBehavior: Flickable.StopAtBounds
+                Loader { id: body; focus: true; width: roll.width; source: ({ apps: "AppsPanel.qml", quick: "QuickPanel.qml", cal: "CalendarPanel.qml", back: "BackgroundPanel.qml" })[win.kind] ?? "" } }
             }
         }
     }

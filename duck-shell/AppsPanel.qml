@@ -11,7 +11,8 @@ ColumnLayout {
     function plain(s) { return (s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
     readonly property var found: { const q = plain(query); return !q ? Apps.visible : Apps.visible.filter(e => plain(Apps.name(e)).includes(q) || plain(e.genericName).includes(q) || (e.keywords ?? []).some(k => plain(k).startsWith(q))).sort((a, b) => plain(b.name).startsWith(q) - plain(a.name).startsWith(q)); }
     function run(e) { Ui.close(); Apps.launch(e); }
-    onFoundChanged: grid.currentIndex = 0
+    onFoundChanged: Qt.callLater(first) // depois de a lista mudar de lugar; antes, o marcado andava junto com o app
+    function first() { grid.currentIndex = 0; }
 
     Field {
         id: field

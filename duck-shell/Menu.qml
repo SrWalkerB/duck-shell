@@ -17,7 +17,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     function run(i) { const it = items[i]; if (!it || it.off) return; Ui.menu = null; it.run(); }
-    function step(d) { let i = at; for (let n = 0; n < items.length; n++) { i = (i + d + items.length) % items.length; if (items[i] && !items[i].off) break; } at = i; }
+    function step(d) { let i = at < 0 && d < 0 ? items.length : at; for (let n = 0; n < items.length; n++) { i = (i + d + items.length) % items.length; if (items[i] && !items[i].off && !items[i].title) break; } at = i; }
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: Ui.menu = null }
     FocusScope {
         anchors.fill: parent; focus: true

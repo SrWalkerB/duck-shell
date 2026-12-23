@@ -149,7 +149,8 @@ PanelWindow {
                     onDropped: dock.drop(true)
                     function publish() { windows.forEach(w => Windows.publish(w, it)); dock.report(); }
                     onWindowsChanged: Qt.callLater(publish)
-                    onXChanged: settle.restart()
+                    readonly property real spot: bg.x + row.x + x // a fileira se centraliza de novo quando um ícone entra ou sai
+                    onSpotChanged: settle.restart()
                     Timer { id: settle; interval: 300; running: true; onTriggered: it.publish() }
                 }
             }

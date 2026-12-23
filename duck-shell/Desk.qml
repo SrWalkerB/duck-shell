@@ -28,7 +28,7 @@ FocusScope {
             items.push(null, { icon: "eject", text: qsTr("Ejetar"), off: d?.busy ?? true, run: () => Disks.eject(it.disk) });
         } else if (it?.fixed) { items.push({ icon: "folder", text: qsTr("Abrir"), run: () => Desktop.open(it.path) }); if (k !== ":trash") items.push({ icon: "terminal", text: qsTr("Abrir no terminal"), run: () => Apps.openTerminal(it.path) }); if (k === ":trash") items.push({ icon: "trash", text: qsTr("Esvaziar a lixeira"), bad: true, off: !Desktop.trashFull, run: () => Desktop.empty() }); }
         else if (it) {
-            if (n > 1) items.push({ title: true, text: n + " itens" });
+            if (n > 1) items.push({ title: true, text: qsTr("%1 itens").arg(n) });
             items.push({ icon: it.folder ? "folder" : "file", text: qsTr("Abrir"), key: "Enter", run: () => desk.openAll() }, null, { icon: "cut", text: qsTr("Recortar"), key: "Ctrl X", run: () => Desktop.copy(true) }, { icon: "copy", text: qsTr("Copiar"), key: "Ctrl C", run: () => Desktop.copy(false) });
             if (n === 1 && it.folder && can) items.push({ icon: "paste", text: qsTr("Colar dentro"), run: () => Desktop.paste(it.path) });
             if (n === 1 && it.folder) items.push({ icon: "terminal", text: qsTr("Abrir no terminal"), run: () => Apps.openTerminal(it.path) });
@@ -50,7 +50,7 @@ FocusScope {
             for (const k in Desktop.cells) { const u = Desktop.cells[k][0] - a[0], v = Desktop.cells[k][1] - a[1], go = u * dir[0] + v * dir[1], off = Math.abs(u * dir[1]) + Math.abs(v * dir[0]); if (!cur ? go + off < bd : go > 0 && go + off * 3 < bd) { bd = go + off * (cur ? 3 : 1); best = k; } }
             if (best) Desktop.sel = [best];
         } else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) openAll();
-        else if (e.key === Qt.Key_F2 && Desktop.chosen.length === 1) Desktop.naming = cur;
+        else if (e.key === Qt.Key_F2 && Desktop.chosen.length === 1) Desktop.naming = Desktop.chosen[0].key; // e não o último marcado, que pode ser a pasta Documentos
         else if (e.key === Qt.Key_Delete) Desktop.trash();
         else if (e.key === Qt.Key_Escape) Desktop.sel = [];
         else if (ctrl && e.key === Qt.Key_A) Desktop.sel = Object.keys(Desktop.cells);

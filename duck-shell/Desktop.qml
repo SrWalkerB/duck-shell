@@ -18,7 +18,7 @@ Singleton {
     property var cut: []
 
     Folder { id: folder; path: Store.data.deskIcons ? Files.desktop : "" }
-    Folder { id: bin; path: Quickshell.env("HOME") + "/.local/share/Trash/files" }
+    Folder { id: bin; light: true; path: Quickshell.env("HOME") + "/.local/share/Trash/files" }
     readonly property bool trashFull: bin.entries.length > 0
     readonly property string trashIcon: trashFull ? "user-trash-full" : "user-trash"
     readonly property var disks: !Store.data.deskDisks ? [] : Disks.shown.map(d => ({ key: ":disk-" + d.id, name: d.busy ? qsTr("Não tire ainda") : d.name, path: d.path, folder: d.path !== "" && d.writable, fixed: true, disk: d.id, icon: d.icon, plain: d.plain }))
@@ -97,10 +97,11 @@ Singleton {
     function open(path) {
         const s = path.endsWith(".desktop") ? Files.shortcut(path) : null;
         if (s?.command && !s.trusted) doubts = [...doubts.filter(d => d.path !== path), s];
-        else opener.exec([...apart, s?.trusted ? "launch" : "open", path]); // um atalho sem comando abre como texto
+        else openC.createObject(d, { command: [...apart, s?.trusted ? "launch" : "open", path] }); // um atalho sem comando abre como texto
     }
     function trust() { const s = doubts[0]; if (!s) return; doubts = doubts.slice(1); Files.trust(s.id); open(s.path); } // se o arquivo mudou enquanto a pergunta estava na tela, pergunta de novo
     function openItem(i) { i.disk ? Disks.open(i.disk) : open(i.path); }
     function show(path) { Quickshell.execDetached(["sh", "-c", 'busctl --user call org.freedesktop.FileManager1 /org/freedesktop/FileManager1 org.freedesktop.FileManager1 ShowItems ass 1 "$1" "" || gio open "$(dirname "$2")"', "sh", "file://" + path.split("/").map(encodeURIComponent).join("/"), path]); }
-    Process { id: opener; onExited: code => { if (code) Ui.say("info", qsTr("Nenhum app instalado abre isto")); } }
+    // Um para cada arquivo: num só, abrir o segundo interrompia o primeiro.
+    Component { id: openC; Process { running: true; onExited: code => { if (code) Ui.say("info", qsTr("Nenhum app instalado abre isto")); destroy(); } } }
 }

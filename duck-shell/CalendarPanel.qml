@@ -13,7 +13,7 @@ RowLayout {
     readonly property var pt: Qt.locale(Lang.locale)
     SystemClock { id: clock; precision: SystemClock.Hours }
     function go(d) { month = new Date(month.getFullYear(), month.getMonth() + d, 1); slip.x = d * 30; slip.opacity = 0; back.restart(); }
-    Component.onCompleted: { Notices.unread = false; Notices.now = new Date(); }
+    Component.onCompleted: { Notices.toasts.forEach(Notices.hide); Notices.unread = false; Notices.now = new Date(); }
 
     ColumnLayout {
         Layout.preferredWidth: 350; Layout.fillWidth: true; Layout.alignment: Qt.AlignTop; spacing: 10

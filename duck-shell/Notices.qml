@@ -28,7 +28,7 @@ Singleton {
             n.tracked = true;
             root.times = Object.assign({}, root.times, { [n.id]: new Date() }); root.now = new Date();
             if (Ui.open !== "cal" && !n.transient) root.unread = true;
-            if (!Store.data.dnd || n.urgency === NotificationUrgency.Critical) root.popped = [n.id, ...root.popped.filter(i => i !== n.id)];
+            if ((Ui.open !== "cal" || n.transient) && (!Store.data.dnd || n.urgency === NotificationUrgency.Critical)) root.popped = [n.id, ...root.popped.filter(i => i !== n.id)];
         }
     }
     Timer { interval: 30000; repeat: true; running: root.list.length > 0; onTriggered: root.now = new Date() }

@@ -22,5 +22,4 @@ Section {
         }
     }
     RowLayout { Layout.topMargin: 6; spacing: 14; TextButton { text: qsTr("Escolher arquivo"); onClicked: Files.choosePicture() } Label { Layout.fillWidth: true; dim: true; text: qsTr("Aqui aparecem as fotos da sua pasta Imagens") } }
-    Connections { target: Files; function onPicked(path) { Store.data.wallpaper = path; } }
 }

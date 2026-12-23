@@ -17,5 +17,5 @@ Rectangle {
     Accessible.role: Accessible.Button; Accessible.name: hint
     Text { id: label; anchors.centerIn: parent; visible: pill.text; text: pill.text; textFormat: Text.PlainText; color: pill.current ? "#fff" : Theme.ink; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold; features: ({ "tnum": 1 }) } }
     Item { id: slot; anchors.centerIn: parent; width: childrenRect.width; height: childrenRect.height }
-    MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: e => e.button === Qt.RightButton ? pill.menuAsked() : pill.clicked(); onWheel: e => pill.scrolled(e.angleDelta.y > 0 ? 1 : -1) }
+    MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: e => e.button === Qt.RightButton ? pill.menuAsked() : pill.clicked(); onWheel: e => { const y = e.angleDelta.y; turned = turned * y < 0 ? y : turned + y; if (Math.abs(turned) >= 120) { pill.scrolled(turned > 0 ? 1 : -1); turned = 0; } } property real turned: 0 } // o touchpad manda muitos passos pequenos; vale um a cada volta de roda
 }

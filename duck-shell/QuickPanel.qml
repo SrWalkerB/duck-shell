@@ -36,7 +36,7 @@ ColumnLayout {
         GridLayout {
             columns: 2; columnSpacing: 8; rowSpacing: 8; Layout.fillWidth: true
             Tile { icon: Net.icon; title: qsTr("Rede"); detail: Net.label; on: Net.online; more: true; onClicked: Net.wifi && !Net.cable ? Net.setRadio(!Net.radio) : opened(); onOpened: Ui.page = "net" }
-            Tile { icon: "bt"; title: "Bluetooth"; detail: !q.bt ? qsTr("Sem adaptador") : !q.bt.enabled ? qsTr("Desligado") : (n => n ? n + (n > 1 ? " conectados" : " conectado") : qsTr("Ligado"))(q.bt.devices.values.filter(d => d.connected).length); on: q.bt?.enabled ?? false; more: q.bt !== null; onClicked: if (q.bt) q.bt.enabled = !q.bt.enabled; onOpened: Ui.page = "bt" }
+            Tile { icon: "bt"; title: "Bluetooth"; detail: !q.bt ? qsTr("Sem adaptador") : !q.bt.enabled ? qsTr("Desligado") : (n => n ? (n > 1 ? qsTr("%1 conectados") : qsTr("%1 conectado")).arg(n) : qsTr("Ligado"))(q.bt.devices.values.filter(d => d.connected).length); on: q.bt?.enabled ?? false; more: q.bt !== null; onClicked: if (q.bt) q.bt.enabled = !q.bt.enabled; onOpened: Ui.page = "bt" }
             Tile { icon: Store.data.dnd ? "belloff" : "bell"; title: qsTr("Não perturbe"); detail: on ? qsTr("Ligado") : qsTr("Desligado"); on: Store.data.dnd; onClicked: Store.data.dnd = !on }
             Tile { icon: "moon"; title: qsTr("Luz noturna"); detail: on ? qsTr("Ligada") : qsTr("Desligada"); on: Store.data.night; onClicked: Store.data.night = !on }
             Tile { icon: "sun"; title: qsTr("Tema escuro"); detail: on ? qsTr("Ligado") : qsTr("Desligado"); on: Store.data.dark; onClicked: Store.data.dark = !on }

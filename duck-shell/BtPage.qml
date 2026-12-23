@@ -7,6 +7,10 @@ ColumnLayout {
     id: q
     readonly property var bt: Bluetooth.defaultAdapter
     spacing: 12
+    // Procurar gasta bateria e pode picotar o som do fone: para quando a página some.
+    function rest() { if (bt?.discovering) bt.discovering = false; }
+    onVisibleChanged: if (!visible) rest()
+    Component.onDestruction: rest()
     Repeater {
         model: q.bt?.enabled ? q.bt.devices : null
         MenuRow {

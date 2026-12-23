@@ -36,10 +36,10 @@ Glass {
                 }
                 ClippingRectangle {
                     x: 9; y: 39; width: pv.thumbW; height: Math.round(pv.thumbW * .6); radius: 8; color: Theme.line
-                    Stream { id: cast; window: card.modelData.minimized ? "" : card.modelData.uuid }
+                    Stream { id: cast; window: !pv.visible || card.modelData.minimized ? "" : card.modelData.uuid } // some junto com a miniatura, para não guardar imagem à toa
                     PipeWire.PipeWireSourceItem { id: live; anchors.fill: parent; nodeId: cast.node; opacity: ready ? 1 : 0 } // invisível não recebe imagem
                     IconImage { visible: !live.ready; anchors.centerIn: parent; implicitSize: 48; source: Apps.icon(card.modelData.appId) }
-                    Rectangle { visible: card.modelData.minimized; anchors { bottom: parent.bottom; bottomMargin: 8; horizontalCenter: parent.horizontalCenter } width: tag.width + 18; height: 19; radius: 9; color: "#241318"; Text { id: tag; anchors.centerIn: parent; text: "minimizada"; color: "#fff"; font { family: Theme.font; pixelSize: 11; weight: Font.DemiBold } } }
+                    Rectangle { visible: card.modelData.minimized; anchors { bottom: parent.bottom; bottomMargin: 8; horizontalCenter: parent.horizontalCenter } width: tag.width + 18; height: 19; radius: 9; color: "#241318"; Text { id: tag; anchors.centerIn: parent; text: qsTr("minimizada"); color: "#fff"; font { family: Theme.font; pixelSize: 11; weight: Font.DemiBold } } }
                 }
             }
         }

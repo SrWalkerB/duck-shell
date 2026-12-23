@@ -29,6 +29,7 @@ Singleton {
     }
     property string starting // app que acabou de ser pedido; o ícone dele pulsa até a janela chegar
     Timer { id: patience; interval: 8000; onTriggered: starting = "" }
+    Connections { target: Windows; function onListChanged() { if (starting && Windows.list.some(w => w.appId === starting || find(w.appId)?.id === starting)) starting = ""; } }
     function run(e, command, dir) {
         starting = e.id; patience.restart();
         const name = e.id.replace(/[^A-Za-z0-9:_.]/g, c => "\\x" + c.charCodeAt(0).toString(16).padStart(2, "0"));

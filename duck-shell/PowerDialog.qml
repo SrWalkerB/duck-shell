@@ -21,8 +21,8 @@ PanelWindow {
         readonly property bool gone: Ui.leaving
         anchors.centerIn: parent; width: col.implicitWidth + 56; height: col.implicitHeight + 56; radius: 26; color: Theme.panel
         opacity: shown; scale: .92 + .08 * shown
-        NumberAnimation on shown { running: true; to: 1; duration: Theme.ms(200); easing.type: Easing.OutCubic }
-        onGoneChanged: if (gone) fade.start()
+        NumberAnimation on shown { id: rise; running: true; to: 1; duration: Theme.ms(200); easing.type: Easing.OutCubic }
+        onGoneChanged: if (gone) { rise.stop(); fade.start(); } else { fade.stop(); rise.start(); }
         NumberAnimation { id: fade; target: box; property: "shown"; to: 0; duration: Theme.ms(120) }
         MouseArea { anchors.fill: parent }
         ColumnLayout {
@@ -36,8 +36,8 @@ PanelWindow {
                 Keys.onEscapePressed: Ui.close()
                 Keys.onLeftPressed: at = Math.max(0, at - 1)
                 Keys.onRightPressed: at = Math.min(4, at + 1)
-                Keys.onReturnPressed: run(at)
-                function run(i) { const f = win.choices[i][2]; Ui.close(); f(); }
+                Keys.onReturnPressed: run(at); Keys.onEnterPressed: run(at)
+                function run(i) { if (Ui.leaving) return; const f = win.choices[i][2]; Ui.close(); f(); }
                 Repeater {
                     model: win.choices
                     Rectangle {

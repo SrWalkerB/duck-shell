@@ -17,7 +17,7 @@ def spans(text, call): # onde começa e termina o que está dentro dos parêntes
         yield m.end(), i
 def plain(t): return t.replace('\\"', '"').replace("\\n", "\n")
 used, loose = {}, []
-own = {"Welcome.qml": {"Olá"}} # palavras que ficam no próprio idioma
+own = {"Welcome.qml": {"Olá"}, "QuickPanel.qml": {"Bluetooth"}, "Settings.qml": {"Bluetooth", "Duck Shell", "Terminal"}, "Pages.qml": {"Bluetooth"}} # palavras que ficam no próprio idioma
 for f in sorted([*SHELL.glob("*.qml"), *SHELL.glob("module/*.cpp")]):
     text = f.read_text(); inside = list(spans(text, r"(?<![\w.])say\((?!const)" if f.suffix == ".cpp" else r"\bqsTr\("))
     for m in STR.finditer(text):
@@ -26,6 +26,7 @@ for f in sorted([*SHELL.glob("*.qml"), *SHELL.glob("module/*.cpp")]):
         before = text[text.rfind("\n", 0, m.start()) + 1:m.start()]
         if any(a <= m.start() < b for a, b in inside): used.setdefault(plain(t), f.name)
         elif re.search("[À-ÿ]", re.sub(r"\$\{[^}]*\}", "", t).replace("×", "")) and t not in own.get(f.name, ()) and not re.search(r"console\.warn|qWarning|fputs", before) and "--why" not in t: loose.append(f"{f.name}: {t[:90]}")
+        elif f.suffix == ".qml" and re.search(r"[a-z]{3}", t) and t not in own.get(f.name, ()) and (re.search(r"\b(text|title|detail|note|hint|placeholder|label): *$", before) and re.match(r"[A-Za-z]", t) or re.fullmatch(r" [a-z]{4,}s?", t)): loose.append(f"{f.name}: {t[:90]}") # sem acento, mas vai para a tela
 words = {l: json.loads((SHELL / f"lang/{l}.json").read_text()) for l in ("en", "es")}
 if sys.argv[1:] == ["missing"]: print(json.dumps([k for k in used if any(k not in w for w in words.values())], ensure_ascii=False, indent=0)); sys.exit()
 for l, w in words.items():

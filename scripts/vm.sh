@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Uso: scripts/vm.sh [-n main|dms|kwin|fedora|ftest|arch] [start [keys]|headless|stop|ssh [cmd]|use labwc|hyprland|kwin|dms|plasma|snapshot NOME|restore NOME|reset]
+# Uso: scripts/vm.sh [-n main|dms|kwin|fedora|ftest|arch|atest] [start [keys]|headless [gpu]|stop|ssh [cmd]|use labwc|hyprland|kwin|dms|plasma|snapshot NOME|restore NOME|reset]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; NAME="${VM_NAME:-main}"
 if [[ ${1:-} == -n ]]; then NAME="$2"; shift 2; fi
@@ -11,6 +11,7 @@ case "$NAME" in
   fedora) VM="$ROOT/vm/fedora"; PORT=2225; BASE="$VM/image/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2" ;;
   ftest)  VM="$ROOT/vm/ftest";  PORT=2226; BASE="$ROOT/vm/fedora/image/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2" ;; # Fedora para testes automáticos
   arch)   VM="$ROOT/vm/arch";   PORT=2227; BASE="$ROOT/vm/Arch-Linux-x86_64-cloudimg.qcow2"; MEM=2G; CPUS=4 ;; # Arch limpo num PC fraco, para usar à mão
+  atest)  VM="$ROOT/vm/atest";  PORT=2238; BASE="$ROOT/vm/Arch-Linux-x86_64-cloudimg.qcow2"; MEM=2G; CPUS=4 ;; # cópia da arch para testes: cp --reflink vm/arch/disk.qcow2 vm/atest/
   # Só para comparar a memória com outros desktops (scripts/bench.sh); podem ser apagadas à vontade.
   arch-gnome) VM="$ROOT/vm/bench/$NAME"; PORT=2231; BASE="$ROOT/vm/Arch-Linux-x86_64-cloudimg.qcow2" ;;
   arch-hyprland) VM="$ROOT/vm/bench/$NAME"; PORT=2235; BASE="$ROOT/vm/golden.qcow2" ;;
@@ -55,7 +56,7 @@ start() {
 
 case "${1:-start}" in
   start)    start gtk,gl=on,zoom-to-fit=on,grab-on-hover=on pipewire "${2:-}" ;; # start keys: com o mouse na janela, atalhos como Super + Espaço vão para a VM e não para o PC, mas a janela pode congelar
-  headless) start egl-headless none "" ;;
+  headless) if [[ ${2:-} == gpu ]]; then export SDL_VIDEODRIVER=offscreen; start sdl,gl=on none ""; else start egl-headless none ""; fi ;; # headless gpu: sem copiar cada quadro para a memória, para medir fluidez
   # O pedido se perde se ela ainda está ligando, por isso repete.
   stop)     running || { echo "A VM $NAME já está desligada"; exit 0; }; echo "Desligando a VM $NAME..."; for i in $(seq 0 74); do running || { echo "VM desligada"; exit 0; }; ((i % 5)) || "${SSH[@]}" sudo poweroff || true; sleep 1; done; echo "A VM não desligou" >&2; exit 1 ;;
   ssh)      shift; on; "${SSH[@]}" "$@" ;;

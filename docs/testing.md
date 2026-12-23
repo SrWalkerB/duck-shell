@@ -109,6 +109,8 @@ Testes com mouse e teclado de verdade. Fecham apps e mudam ajustes, então rode 
     scripts/test-keyboard.py ftest     # adicionar, arrastar, tirar e usar teclados
     scripts/test-power.py ftest        # apagar a tela, senha na volta e botão de ligar; com "suspend" no fim, também suspende (reinicie a VM depois)
     scripts/test-anim.py ftest         # efeito das janelas e velocidade das animações
+    scripts/test-regress.py ftest      # defeitos já corrigidos que não podem voltar
+    scripts/test-fluid.py ftest PARTE  # quadros perdidos em cada animação: shell, windows, settings ou welcome; "off" desliga o registro
     scripts/test-welcome.py ftest PARTE  # boas-vindas: steps, ou install, que instala de verdade fotos e vídeos e tira no fim
     scripts/test-lang.py ftest PARTE   # idioma: shell, ou apps, que instala o espanhol no sistema, sai e entra, e desfaz no fim
     scripts/test-vmkeys.py kwin        # o ajudante que solta teclas presas na VM aberta em janela
@@ -117,6 +119,20 @@ Testes com mouse e teclado de verdade. Fecham apps e mudam ajustes, então rode 
     scripts/test-crash.py ftest PARTE  # derruba uma peça e confere se volta: shell, freeze, settings, broken, kwin ou lock
 
 As ajudas dos testes novos ficam em `scripts/duck.py`. Para ver uma animação quadro a quadro, `scripts/film.py SEGUNDOS` roda dentro da VM e devolve um tar com os quadros que mudaram; com `AnimationDurationFactor` alto (em kdeglobals) dá para filmar em câmera lenta. Um teste por vez em cada VM: eles dividem o mesmo mouse.
+
+### Fluidez
+
+O `test-fluid.py` liga o registro de desempenho do próprio KWin e conta, em cada animação, os quadros que faltaram. Ele mede o que a VM desenha. Para a janela da VM não entrar na conta, ligue com `scripts/vm.sh -n ftest headless gpu`, que usa a placa de vídeo sem abrir janela.
+
+Medido em 2026-12-23, com 2 GB e 4 núcleos, numa cópia da VM `arch`:
+
+| Situação do PC | Quadros perdidos |
+|---|---|
+| Livre, VM em janela | 2% (14 de 781) |
+| Livre, painéis, Configurações e boas-vindas | 1% (14 de 1399) |
+| Ocupado com outros programas (carga de 13 a 27, em 32 núcleos) | 10 a 33%, com paradas de até 0,1 s |
+
+O número só vale com o PC livre: confira com `uptime` antes de comparar duas versões, e alterne as duas em vez de medir uma de cada vez. Uma melhora que parecia grande sumiu quando medimos assim. Falta repetir no computador de verdade, onde não há o custo da VM.
 
 Memória só do shell depois dessas seis partes, sem apps abertos: 118 MB no Arch e 130 MB no Fedora (Pss), sem gastar processador em 15 s parado.
 

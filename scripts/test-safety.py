@@ -37,7 +37,7 @@ if part == "copy":
     sh("chmod -R u+w /tmp/origem ~/Desktop/caixa; rm -rf /tmp/origem/album ~/Desktop/caixa/*"); sh(make.format("/tmp/origem").replace("chmod 555", "chmod 755")); was = stamp("/tmp/origem")
     paste(True, "/tmp/origem/album", "/home/dev/Desktop/caixa"); eq("mover para outro disco leva tudo e apaga a origem", (until(lambda: sh("ls /tmp/origem | wc -l"), "0"), stamp("~/Desktop/caixa")), ("0", was))
     # Pendrive lento: 8 MB por segundo
-    (ROOT / f"vm/usb/{VM}-LENTO.img").unlink(missing_ok=True) # novo a cada vez: arrancado sem ejetar, o exFAT perde espaço
+    run("scripts/usb.py", VM, "pull", "LENTO"); (ROOT / f"vm/usb/{VM}-LENTO.img").unlink(missing_ok=True) # novo a cada vez: arrancado sem ejetar, o exFAT perde espaço
     run("scripts/usb.py", VM, "plug", "LENTO", "exfat", "256", "8"); G = "/run/media/dev/LENTO"; until(lambda: sh(f"test -d {G} && echo sim"), "sim", 10); sh(f"rm -rf {G}/* {G}/.duck-*; head -c 120000000 /dev/urandom > ~/Desktop/filme.bin; touch -d 2020-02-02 ~/Desktop/filme.bin"); time.sleep(.5)
     paste(False, "/home/dev/Desktop/filme.bin", G); j = until(lambda: len(probe()["jobs"]), 1, 6) and probe()["jobs"]; time.sleep(2); k = probe()["jobs"]; shot("copy")
     eq("a cópia longa mostra o andamento", (j[0]["name"], j[0]["total"], 0 < j[0]["done"] <= k[0]["done"] < j[0]["total"]), ("filme.bin", 120000000, True)); eq("pela metade não aparece com o nome certo", (sh(f"ls {G}"), hidden(G)), ("", "1"))

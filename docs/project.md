@@ -11,8 +11,8 @@ Um shell leve e bonito para usar no Fedora: dock, barra, menus, busca, avisos e 
 | Computador mínimo | 4 GB de RAM, com navegador e alguns apps abertos sem travar | 30 abas e 4 apps em VM sem fechar nada; falta um computador fraco de verdade |
 | Memória da sessão, sem apps | até 400 MB com tudo pronto, sempre abaixo do GNOME | 312 MB no Fedora e 340 MB no Arch; GNOME 487 e 462 MB |
 | CPU parado | perto de 0% | 0,0% |
-| Abrir menu, painel ou busca | menos de 100 ms | falta medir |
-| Animação | sem quadro perdido no monitor do PC | falta medir |
+| Abrir menu, painel ou busca | menos de 100 ms | cerca de 30 ms em VM até o primeiro quadro, mais 2 quadros até a tela |
+| Animação | sem quadro perdido no monitor do PC | 1 a 2% perdidos em VM com o PC livre; falta medir na placa de vídeo real |
 | Do login até a dock aparecer | igual ou mais rápido que o Hyprland | falta medir |
 
 A primeira versão do nosso shell é simples; o número vai subir com as telas novas, e por isso o teto é 400 MB. A comparação completa e o jeito de medir estão em [testing.md](testing.md).

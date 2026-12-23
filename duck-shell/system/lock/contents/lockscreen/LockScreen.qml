@@ -11,30 +11,38 @@ Item {
 
     readonly property color accent: "#a3213f"
     readonly property string face: "Inter"
-    property string pending // digitada enquanto a anterior ainda era conferida (o sistema segura uns 2 s depois de um erro)
+    property string pending // digitada e ainda não entregue: o sistema segura uns 2 s depois de um erro e demora um instante ao bloquear
+    property bool ready: false // o sistema está esperando a senha. Entregue antes disso, ele a joga fora
     property bool checking: false
     property string message
+    property string said // o que o sistema disse, como "a senha vence em 5 dias"
+    property bool blocked: false // muitas senhas erradas: por uns minutos nem a certa abre
     property bool leaving: false
 
-    function submit() {
-        if (!field.text) return;
-        const p = field.text; field.text = ""; message = "";
-        if (checking) pending = p; else { checking = true; authenticator.respond(p); }
+    function submit() { if (!field.text) return; pending = field.text; field.text = ""; message = ""; checking = true; send(); }
+    function send() { if (!ready || !pending) return; const p = pending; pending = ""; ready = false; authenticator.respond(p); }
+    function asked() { if (checking && !pending) checking = false; ready = true; send(); }
+    function heard(text) {
+        if (!text) return;
+        said = said ? said + " " + text : text; const m = said.match(/\((\d+) /);
+        if (m) { blocked = true; said = "Muitas senhas erradas. Espere %1 min e tente de novo.".replace("%1", m[1]); }
     }
     Connections {
         target: authenticator
+        function onPromptForSecretChanged() { if (authenticator.promptForSecret) Qt.callLater(root.asked); } // o aviso chega um instante antes de ele aceitar a resposta
+        function onInfoMessageChanged() { root.heard(authenticator.infoMessage); }
+        function onErrorMessageChanged() { root.heard(authenticator.errorMessage); }
         function onFailed(kind) {
             if (kind) return;
-            authenticator.startAuthenticating();
-            if (root.pending) { retry.start(); return; }
+            root.ready = false; root.said = ""; root.blocked = false; authenticator.startAuthenticating();
+            if (root.pending) return;
             root.checking = false; root.message = "Senha errada. Tente de novo."; shake.restart(); field.forceActiveFocus();
         }
         function onSucceeded() { authenticator.stopAuthenticating(); root.leaving = true; quit.start(); }
     }
-    Timer { id: retry; interval: 250; onTriggered: { const p = root.pending; root.pending = ""; authenticator.respond(p); } }
     Timer { interval: 1000; repeat: true; running: !root.leaving; triggeredOnStart: true; onTriggered: authenticator.startAuthenticating() } // mantém a conferência pronta
     Timer { id: quit; interval: 260; onTriggered: Qt.quit() }
-    Component.onCompleted: field.forceActiveFocus()
+    Component.onCompleted: { field.forceActiveFocus(); if (authenticator.promptForSecret) ready = true; }
 
     Rectangle { anchors.fill: parent; color: "#2a1a22" }
     Item {
@@ -90,7 +98,7 @@ Item {
                     MouseArea { id: go; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.submit() }
                 }
             }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; width: 400; height: 20; horizontalAlignment: Text.AlignHCenter; text: root.message || root.notification; color: "#fff"; font { family: root.face; pixelSize: 14; weight: Font.Medium } }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; width: 400; height: 20; horizontalAlignment: Text.AlignHCenter; text: root.blocked ? root.said : root.message || root.said || root.notification; color: "#fff"; font { family: root.face; pixelSize: 14; weight: Font.Medium } }
         }
     }
 }

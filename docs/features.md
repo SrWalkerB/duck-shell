@@ -208,6 +208,7 @@ Marcar só depois de passar nas **duas** VMs. O que já passa no mock não conta
 - [x] Efeito próprio no KWin (`duck-shell/system/effect`): abrir, fechar, minimizar até o ícone da dock, maximizar e encaixar, com os tempos da tabela em [architecture.md](architecture.md)
 - [x] Os efeitos do KDE que fariam o mesmo ficam desligados; os painéis do shell não ganham animação dobrada
 - [x] Minimizar e voltar podem ser interrompidos no meio, sem pulo
+- [x] De uma metade da tela para a outra, a janela desliza em vez de saltar
 - [x] Ícone da dock pulsa enquanto o app abre
 - [x] Velocidade: Nenhuma, Rápidas, Normais e Lentas, para janelas e shell juntos
 - [ ] Sem quadro perdido no monitor do PC

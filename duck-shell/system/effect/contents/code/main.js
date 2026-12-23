@@ -60,10 +60,10 @@ function snapped(w, r) { // ocupa a tela de ponta a ponta, ou metade dela encost
     return (left && right) || ((left || right) && near(r.width, a.width / 2));
 }
 function reshaped(w, old) {
-    const g = w.geometry; if (g.width === old.width && g.height === old.height) return;
+    const g = w.geometry, same = g.width === old.width && g.height === old.height; if (same && g.x === old.x && g.y === old.y) return;
     if (busy() || !normal(w) || !w.visible || w.move || w.resize || w.fullScreen || !old.width) return;
     const s = state(w); if (s.open) return; // o app ainda está escolhendo o tamanho com que abre
-    if (!snapped(w, g) && !snapped(w, old)) return; // mudança de tamanho feita pelo próprio app
+    if (same ? !snapped(w, g) || !snapped(w, old) : !snapped(w, g) && !snapped(w, old)) return; // mudança feita pelo próprio app; de uma metade para a outra só muda o lugar
     stop(s, "stretch");
     s.stretch = run(w, STRETCH, Curve.OutCubic, between(g, old, g));
 }
